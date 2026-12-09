@@ -1,0 +1,37 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\NTP Proje\\SmartFashionInventory\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{9B20970D-F014-373F-1E43-AB28E303004A}|SmartFashionInventory\\SmartFashionInventory.csproj|c:\\ntp proje\\smartfashioninventory\\smartfashioninventory\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9B20970D-F014-373F-1E43-AB28E303004A}|SmartFashionInventory\\SmartFashionInventory.csproj|solutionrelative:smartfashioninventory\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Form1.cs",
+              "DocumentMoniker": "C:\\NTP Proje\\SmartFashionInventory\\SmartFashionInventory\\Form1.cs",
+              "RelativeDocumentMoniker": "SmartFashionInventory\\Form1.cs",
+              "ToolTip": "C:\\NTP Proje\\SmartFashionInventory\\SmartFashionInventory\\Form1.cs",
+              "RelativeToolTip": "SmartFashionInventory\\Form1.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-09T15:13:53.369Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

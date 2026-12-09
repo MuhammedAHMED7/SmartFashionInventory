@@ -1,0 +1,3867 @@
+{
+  "version": 4,
+  "targets": {
+    "net10.0-windows": {
+      "DevExpress.Charts/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Charts.Core": "[26.1.7]",
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.DataVisualization.Core": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.XtraCharts.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.XtraCharts.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Charts.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.Charts.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.Charts.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.CodeParser/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.CodeParser.v26.1.dll": {}
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.CodeParser.v26.1.dll": {}
+        }
+      },
+      "DevExpress.Data/26.1.7": {
+        "type": "package",
+        "compile": {
+          "lib/net8.0/DevExpress.Data.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.Data.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Data.Desktop/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "System.Data.OleDb": "8.0.1"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.Data.Desktop.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.Data.Desktop.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/net8.0-windows/DevExpress.Data.Desktop.props": {}
+        }
+      },
+      "DevExpress.DataAccess/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.CodeParser": "[26.1.7]",
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Office.Core": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.RichEdit.Core": "[26.1.7]",
+          "DevExpress.Xpo": "[26.1.7]",
+          "Microsoft.Extensions.Configuration": "8.0.0",
+          "Microsoft.Extensions.Configuration.Abstractions": "8.0.0",
+          "Microsoft.Extensions.Configuration.Json": "8.0.1"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.DataAccess.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.DataAccess.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.DataAccess.UI/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.CodeParser": "[26.1.7]",
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.DataAccess": "[26.1.7]",
+          "DevExpress.Diagram.Core": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.RichEdit.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Utils.UI": "[26.1.7]",
+          "DevExpress.Win.Diagram": "[26.1.7]",
+          "DevExpress.Win.Grid": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]",
+          "DevExpress.Win.RichEdit": "[26.1.7]",
+          "DevExpress.Win.TreeList": "[26.1.7]",
+          "DevExpress.Xpo": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.DataAccess.v26.1.UI.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.DataAccess.v26.1.UI.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.DataVisualization.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.DataVisualization.v26.1.Core.dll": {}
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.DataVisualization.v26.1.Core.dll": {}
+        }
+      },
+      "DevExpress.Diagram.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.Diagram.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.Diagram.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/net8.0-windows/DevExpress.Diagram.Core.props": {}
+        }
+      },
+      "DevExpress.Drawing/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.Drawing.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.Drawing.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Gauges.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.XtraGauges.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.XtraGauges.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Images/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.Images.v26.1.dll": {}
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.Images.v26.1.dll": {}
+        }
+      },
+      "DevExpress.Map.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.Map.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.Map.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Mvvm/26.1.7": {
+        "type": "package",
+        "compile": {
+          "lib/net8.0-windows/DevExpress.Mvvm.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.Mvvm.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Office.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Pdf.Core": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.Office.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.Office.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Pdf.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.Pdf.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.Pdf.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Pdf.Drawing/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Pdf.Core": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.Pdf.v26.1.Drawing.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.Pdf.v26.1.Drawing.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.PivotGrid.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "System.Data.OleDb": "8.0.1"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.PivotGrid.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.PivotGrid.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Printing.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Pdf.Core": "[26.1.7]",
+          "DevExpress.Pdf.Drawing": "[26.1.7]",
+          "System.ServiceModel.Http": "8.1.2"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.Printing.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.Printing.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Reporting.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Charts": "[26.1.7]",
+          "DevExpress.Charts.Core": "[26.1.7]",
+          "DevExpress.CodeParser": "[26.1.7]",
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.DataAccess": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Gauges.Core": "[26.1.7]",
+          "DevExpress.Office.Core": "[26.1.7]",
+          "DevExpress.Pdf.Core": "[26.1.7]",
+          "DevExpress.Pdf.Drawing": "[26.1.7]",
+          "DevExpress.PivotGrid.Core": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.RichEdit.Core": "[26.1.7]",
+          "DevExpress.RichEdit.Export": "[26.1.7]",
+          "DevExpress.Sparkline.Core": "[26.1.7]",
+          "DevExpress.Xpo": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.XtraReports.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.XtraReports.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net8.0/DevExpress.Reporting.Core.targets": {}
+        }
+      },
+      "DevExpress.RichEdit.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Office.Core": "[26.1.7]",
+          "DevExpress.Pdf.Core": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.RichEdit.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.RichEdit.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.RichEdit.Export/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Office.Core": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.RichEdit.Core": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.RichEdit.v26.1.Export.dll": {}
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.RichEdit.v26.1.Export.dll": {}
+        }
+      },
+      "DevExpress.Scheduler.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.XtraScheduler.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.XtraScheduler.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Scheduler.CoreDesktop/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Images": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Scheduler.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Core.Desktop.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Core.Desktop.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Sparkline.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.Sparkline.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.Sparkline.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.SpellChecker.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.SpellChecker.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.SpellChecker.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Spreadsheet.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.DataAccess": "[26.1.7]",
+          "DevExpress.DataVisualization.Core": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Office.Core": "[26.1.7]",
+          "DevExpress.Pdf.Core": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Sparkline.Core": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.Spreadsheet.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.Spreadsheet.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.TreeMap/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.DataVisualization.Core": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.TreeMap.Core": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.XtraTreeMap.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.XtraTreeMap.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.TreeMap.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.TreeMap.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.TreeMap.v26.1.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Utils/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.Utils.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.Utils.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Utils.UI/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.DataAccess": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.RichEdit.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]",
+          "DevExpress.Win.RichEdit": "[26.1.7]",
+          "DevExpress.Win.TreeList": "[26.1.7]",
+          "DevExpress.Win.VerticalGrid": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.Utils.v26.1.UI.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.Utils.v26.1.UI.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.RichEdit.Export": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Grid": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.PivotGrid": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]",
+          "DevExpress.Win.TreeList": "[26.1.7]",
+          "DevExpress.Win.VerticalGrid": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraNavBar.v26.1.dll": {
+            "related": ".xml"
+          },
+          "lib/net8.0-windows/DevExpress.XtraWizard.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraNavBar.v26.1.dll": {
+            "related": ".xml"
+          },
+          "lib/net8.0-windows/DevExpress.XtraWizard.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.Charts/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Charts": "[26.1.7]",
+          "DevExpress.Charts.Core": "[26.1.7]",
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.DataAccess.UI": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Utils.UI": "[26.1.7]",
+          "DevExpress.Win": "[26.1.7]",
+          "DevExpress.Win.Grid": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]",
+          "DevExpress.Win.TreeList": "[26.1.7]",
+          "DevExpress.Win.VerticalGrid": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraCharts.v26.1.Extensions.dll": {},
+          "lib/net8.0-windows/DevExpress.XtraCharts.v26.1.UI.dll": {
+            "related": ".xml"
+          },
+          "lib/net8.0-windows/DevExpress.XtraCharts.v26.1.Wizard.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraCharts.v26.1.Extensions.dll": {},
+          "lib/net8.0-windows/DevExpress.XtraCharts.v26.1.UI.dll": {
+            "related": ".xml"
+          },
+          "lib/net8.0-windows/DevExpress.XtraCharts.v26.1.Wizard.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.Design/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Mvvm": "[26.1.7]",
+          "DevExpress.Win": "[26.1.7]",
+          "DevExpress.Win.Charts": "[26.1.7]",
+          "DevExpress.Win.Diagram": "[26.1.7]",
+          "DevExpress.Win.Dialogs": "[26.1.7]",
+          "DevExpress.Win.Gantt": "[26.1.7]",
+          "DevExpress.Win.Gauges": "[26.1.7]",
+          "DevExpress.Win.Map": "[26.1.7]",
+          "DevExpress.Win.PdfViewer": "[26.1.7]",
+          "DevExpress.Win.Reporting": "[26.1.7]",
+          "DevExpress.Win.RichEdit": "[26.1.7]",
+          "DevExpress.Win.SchedulerExtensions": "[26.1.7]",
+          "DevExpress.Win.SpellChecker": "[26.1.7]",
+          "DevExpress.Win.Spreadsheet": "[26.1.7]",
+          "DevExpress.Win.TreeMap": "[26.1.7]",
+          "DevExpress.Xpo": "[26.1.7]"
+        }
+      },
+      "DevExpress.Win.Diagram/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Diagram.Core": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Pdf.Core": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]",
+          "DevExpress.Win.VerticalGrid": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraDiagram.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraDiagram.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.Dialogs/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Dialogs.Core": "[26.1.7]",
+          "DevExpress.Win.Grid": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.TreeList": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraDialogs.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraDialogs.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.Dialogs.Core/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.Dialogs.v26.1.Core.dll": {}
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.Dialogs.v26.1.Core.dll": {}
+        }
+      },
+      "DevExpress.Win.Gantt/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]",
+          "DevExpress.Win.TreeList": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraGantt.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraGantt.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.Gauges/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Gauges.Core": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraGauges.v26.1.Presets.dll": {
+            "related": ".xml"
+          },
+          "lib/net8.0-windows/DevExpress.XtraGauges.v26.1.Win.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraGauges.v26.1.Presets.dll": {
+            "related": ".xml"
+          },
+          "lib/net8.0-windows/DevExpress.XtraGauges.v26.1.Win.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.Grid/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraGrid.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraGrid.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.Map/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Map.Core": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]",
+          "System.Data.SqlClient": "4.8.6"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraMap.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraMap.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.Navigation/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Sparkline.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraBars.v26.1.dll": {
+            "related": ".xml"
+          },
+          "lib/net8.0-windows/DevExpress.XtraEditors.v26.1.dll": {
+            "related": ".xml"
+          },
+          "lib/net8.0-windows/DevExpress.XtraLayout.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraBars.v26.1.dll": {
+            "related": ".xml"
+          },
+          "lib/net8.0-windows/DevExpress.XtraEditors.v26.1.dll": {
+            "related": ".xml"
+          },
+          "lib/net8.0-windows/DevExpress.XtraLayout.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/net8.0-windows/DevExpress.Win.Navigation.targets": {}
+        }
+      },
+      "DevExpress.Win.PdfViewer/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Pdf.Core": "[26.1.7]",
+          "DevExpress.Pdf.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.TreeList": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraPdfViewer.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraPdfViewer.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.PivotGrid/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.PivotGrid.Core": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraPivotGrid.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraPivotGrid.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.Printing/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.RichEdit.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.TreeList": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraPrinting.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraPrinting.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.Reporting/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Charts": "[26.1.7]",
+          "DevExpress.Charts.Core": "[26.1.7]",
+          "DevExpress.CodeParser": "[26.1.7]",
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.DataAccess": "[26.1.7]",
+          "DevExpress.DataAccess.UI": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Gauges.Core": "[26.1.7]",
+          "DevExpress.Office.Core": "[26.1.7]",
+          "DevExpress.PivotGrid.Core": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Reporting.Core": "[26.1.7]",
+          "DevExpress.RichEdit.Core": "[26.1.7]",
+          "DevExpress.Sparkline.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Utils.UI": "[26.1.7]",
+          "DevExpress.Win": "[26.1.7]",
+          "DevExpress.Win.Charts": "[26.1.7]",
+          "DevExpress.Win.Grid": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.PivotGrid": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]",
+          "DevExpress.Win.RichEdit": "[26.1.7]",
+          "DevExpress.Win.TreeList": "[26.1.7]",
+          "DevExpress.Win.VerticalGrid": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraReports.v26.1.Extensions.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraReports.v26.1.Extensions.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.RichEdit/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Images": "[26.1.7]",
+          "DevExpress.Office.Core": "[26.1.7]",
+          "DevExpress.Pdf.Core": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.RichEdit.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Grid": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraRichEdit.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraRichEdit.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.Scheduler/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Scheduler.Core": "[26.1.7]",
+          "DevExpress.Scheduler.CoreDesktop": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Grid": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.SchedulerExtensions/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Reporting.Core": "[26.1.7]",
+          "DevExpress.Scheduler.Core": "[26.1.7]",
+          "DevExpress.Scheduler.CoreDesktop": "[26.1.7]",
+          "DevExpress.SpellChecker.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]",
+          "DevExpress.Win.Reporting": "[26.1.7]",
+          "DevExpress.Win.Scheduler": "[26.1.7]",
+          "DevExpress.Win.SchedulerReporting": "[26.1.7]",
+          "DevExpress.Win.SpellChecker": "[26.1.7]",
+          "DevExpress.Win.TreeList": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Extensions.dll": {
+            "related": ".xml"
+          },
+          "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Reporting.Extensions.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Extensions.dll": {
+            "related": ".xml"
+          },
+          "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Reporting.Extensions.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.SchedulerReporting/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Reporting.Core": "[26.1.7]",
+          "DevExpress.Scheduler.Core": "[26.1.7]",
+          "DevExpress.Scheduler.CoreDesktop": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]",
+          "DevExpress.Win.Scheduler": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Reporting.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Reporting.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.SpellChecker/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.SpellChecker.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraSpellChecker.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraSpellChecker.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.Spreadsheet/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Charts": "[26.1.7]",
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.DataAccess": "[26.1.7]",
+          "DevExpress.DataAccess.UI": "[26.1.7]",
+          "DevExpress.DataVisualization.Core": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Images": "[26.1.7]",
+          "DevExpress.Office.Core": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.RichEdit.Core": "[26.1.7]",
+          "DevExpress.Spreadsheet.Core": "[26.1.7]",
+          "DevExpress.TreeMap": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Utils.UI": "[26.1.7]",
+          "DevExpress.Win": "[26.1.7]",
+          "DevExpress.Win.Grid": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]",
+          "DevExpress.Win.RichEdit": "[26.1.7]",
+          "DevExpress.Win.TreeList": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraSpreadsheet.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraSpreadsheet.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.TreeList/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraTreeList.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraTreeList.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.TreeMap/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.TreeMap": "[26.1.7]",
+          "DevExpress.TreeMap.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraTreeMap.v26.1.UI.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraTreeMap.v26.1.UI.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Win.VerticalGrid/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "DevExpress.Data.Desktop": "[26.1.7]",
+          "DevExpress.Drawing": "[26.1.7]",
+          "DevExpress.Printing.Core": "[26.1.7]",
+          "DevExpress.Utils": "[26.1.7]",
+          "DevExpress.Win.Navigation": "[26.1.7]",
+          "DevExpress.Win.Printing": "[26.1.7]"
+        },
+        "compile": {
+          "lib/net8.0-windows/DevExpress.XtraVerticalGrid.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0-windows/DevExpress.XtraVerticalGrid.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "DevExpress.Xpo/26.1.7": {
+        "type": "package",
+        "dependencies": {
+          "DevExpress.Data": "[26.1.7]",
+          "Microsoft.Extensions.DependencyInjection": "8.0.1",
+          "System.ServiceModel.Http": "8.1.2",
+          "System.ServiceModel.NetTcp": "8.1.2"
+        },
+        "compile": {
+          "lib/net8.0/DevExpress.Xpo.v26.1.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/DevExpress.Xpo.v26.1.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Microsoft.Extensions.Configuration/8.0.0": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "8.0.0",
+          "Microsoft.Extensions.Primitives": "8.0.0"
+        },
+        "compile": {
+          "lib/net8.0/Microsoft.Extensions.Configuration.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Configuration.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net6.0/_._": {}
+        }
+      },
+      "Microsoft.Extensions.Configuration.Abstractions/8.0.0": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "8.0.0"
+        },
+        "compile": {
+          "lib/net8.0/Microsoft.Extensions.Configuration.Abstractions.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Configuration.Abstractions.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net6.0/_._": {}
+        }
+      },
+      "Microsoft.Extensions.Configuration.FileExtensions/8.0.1": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "8.0.0",
+          "Microsoft.Extensions.Configuration.Abstractions": "8.0.0",
+          "Microsoft.Extensions.FileProviders.Abstractions": "8.0.0",
+          "Microsoft.Extensions.FileProviders.Physical": "8.0.0",
+          "Microsoft.Extensions.Primitives": "8.0.0"
+        },
+        "compile": {
+          "lib/net8.0/Microsoft.Extensions.Configuration.FileExtensions.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Configuration.FileExtensions.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net6.0/_._": {}
+        }
+      },
+      "Microsoft.Extensions.Configuration.Json/8.0.1": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "8.0.0",
+          "Microsoft.Extensions.Configuration.Abstractions": "8.0.0",
+          "Microsoft.Extensions.Configuration.FileExtensions": "8.0.1",
+          "Microsoft.Extensions.FileProviders.Abstractions": "8.0.0"
+        },
+        "compile": {
+          "lib/net8.0/Microsoft.Extensions.Configuration.Json.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Configuration.Json.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net6.0/_._": {}
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection/8.0.1": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.2"
+        },
+        "compile": {
+          "lib/net8.0/Microsoft.Extensions.DependencyInjection.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.DependencyInjection.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net6.0/_._": {}
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions/8.0.2": {
+        "type": "package",
+        "compile": {
+          "lib/net8.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net6.0/_._": {}
+        }
+      },
+      "Microsoft.Extensions.FileProviders.Abstractions/8.0.0": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "8.0.0"
+        },
+        "compile": {
+          "lib/net8.0/Microsoft.Extensions.FileProviders.Abstractions.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.FileProviders.Abstractions.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net6.0/_._": {}
+        }
+      },
+      "Microsoft.Extensions.FileProviders.Physical/8.0.0": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Abstractions": "8.0.0",
+          "Microsoft.Extensions.FileSystemGlobbing": "8.0.0",
+          "Microsoft.Extensions.Primitives": "8.0.0"
+        },
+        "compile": {
+          "lib/net8.0/Microsoft.Extensions.FileProviders.Physical.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.FileProviders.Physical.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net6.0/_._": {}
+        }
+      },
+      "Microsoft.Extensions.FileSystemGlobbing/8.0.0": {
+        "type": "package",
+        "compile": {
+          "lib/net8.0/Microsoft.Extensions.FileSystemGlobbing.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.FileSystemGlobbing.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net6.0/_._": {}
+        }
+      },
+      "Microsoft.Extensions.ObjectPool/8.0.10": {
+        "type": "package",
+        "compile": {
+          "lib/net8.0/Microsoft.Extensions.ObjectPool.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.ObjectPool.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Microsoft.Extensions.Primitives/8.0.0": {
+        "type": "package",
+        "compile": {
+          "lib/net8.0/Microsoft.Extensions.Primitives.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Primitives.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net6.0/_._": {}
+        }
+      },
+      "runtime.native.System.Data.SqlClient.sni/4.7.0": {
+        "type": "package",
+        "dependencies": {
+          "runtime.win-arm64.runtime.native.System.Data.SqlClient.sni": "4.4.0",
+          "runtime.win-x64.runtime.native.System.Data.SqlClient.sni": "4.4.0",
+          "runtime.win-x86.runtime.native.System.Data.SqlClient.sni": "4.4.0"
+        }
+      },
+      "runtime.win-arm64.runtime.native.System.Data.SqlClient.sni/4.4.0": {
+        "type": "package",
+        "runtimeTargets": {
+          "runtimes/win-arm64/native/sni.dll": {
+            "assetType": "native",
+            "rid": "win-arm64"
+          }
+        }
+      },
+      "runtime.win-x64.runtime.native.System.Data.SqlClient.sni/4.4.0": {
+        "type": "package",
+        "runtimeTargets": {
+          "runtimes/win-x64/native/sni.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          }
+        }
+      },
+      "runtime.win-x86.runtime.native.System.Data.SqlClient.sni/4.4.0": {
+        "type": "package",
+        "runtimeTargets": {
+          "runtimes/win-x86/native/sni.dll": {
+            "assetType": "native",
+            "rid": "win-x86"
+          }
+        }
+      },
+      "System.Data.OleDb/8.0.1": {
+        "type": "package",
+        "compile": {
+          "lib/net8.0/System.Data.OleDb.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/System.Data.OleDb.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net6.0/_._": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win/lib/net8.0/System.Data.OleDb.dll": {
+            "assetType": "runtime",
+            "rid": "win"
+          }
+        }
+      },
+      "System.Data.SqlClient/4.8.6": {
+        "type": "package",
+        "dependencies": {
+          "runtime.native.System.Data.SqlClient.sni": "4.7.0"
+        },
+        "compile": {
+          "ref/netcoreapp2.1/System.Data.SqlClient.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netcoreapp2.1/System.Data.SqlClient.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtimeTargets": {
+          "runtimes/unix/lib/netcoreapp2.1/System.Data.SqlClient.dll": {
+            "assetType": "runtime",
+            "rid": "unix"
+          },
+          "runtimes/win/lib/netcoreapp2.1/System.Data.SqlClient.dll": {
+            "assetType": "runtime",
+            "rid": "win"
+          }
+        }
+      },
+      "System.ServiceModel.Http/8.1.2": {
+        "type": "package",
+        "dependencies": {
+          "System.ServiceModel.Primitives": "8.1.2"
+        },
+        "compile": {
+          "ref/net8.0/System.ServiceModel.Http.dll": {}
+        },
+        "runtime": {
+          "lib/net8.0/System.ServiceModel.Http.dll": {
+            "related": ".pdb"
+          }
+        },
+        "resource": {
+          "lib/net8.0/cs/System.ServiceModel.Http.resources.dll": {
+            "locale": "cs"
+          },
+          "lib/net8.0/de/System.ServiceModel.Http.resources.dll": {
+            "locale": "de"
+          },
+          "lib/net8.0/es/System.ServiceModel.Http.resources.dll": {
+            "locale": "es"
+          },
+          "lib/net8.0/fr/System.ServiceModel.Http.resources.dll": {
+            "locale": "fr"
+          },
+          "lib/net8.0/it/System.ServiceModel.Http.resources.dll": {
+            "locale": "it"
+          },
+          "lib/net8.0/ja/System.ServiceModel.Http.resources.dll": {
+            "locale": "ja"
+          },
+          "lib/net8.0/ko/System.ServiceModel.Http.resources.dll": {
+            "locale": "ko"
+          },
+          "lib/net8.0/pl/System.ServiceModel.Http.resources.dll": {
+            "locale": "pl"
+          },
+          "lib/net8.0/pt-BR/System.ServiceModel.Http.resources.dll": {
+            "locale": "pt-BR"
+          },
+          "lib/net8.0/ru/System.ServiceModel.Http.resources.dll": {
+            "locale": "ru"
+          },
+          "lib/net8.0/tr/System.ServiceModel.Http.resources.dll": {
+            "locale": "tr"
+          },
+          "lib/net8.0/zh-Hans/System.ServiceModel.Http.resources.dll": {
+            "locale": "zh-Hans"
+          },
+          "lib/net8.0/zh-Hant/System.ServiceModel.Http.resources.dll": {
+            "locale": "zh-Hant"
+          }
+        }
+      },
+      "System.ServiceModel.NetFramingBase/8.1.2": {
+        "type": "package",
+        "dependencies": {
+          "System.ServiceModel.Primitives": "8.1.2"
+        },
+        "compile": {
+          "ref/net8.0/System.ServiceModel.NetFramingBase.dll": {}
+        },
+        "runtime": {
+          "lib/net8.0/System.ServiceModel.NetFramingBase.dll": {
+            "related": ".pdb"
+          }
+        },
+        "resource": {
+          "lib/net8.0/cs/System.ServiceModel.NetFramingBase.resources.dll": {
+            "locale": "cs"
+          },
+          "lib/net8.0/de/System.ServiceModel.NetFramingBase.resources.dll": {
+            "locale": "de"
+          },
+          "lib/net8.0/es/System.ServiceModel.NetFramingBase.resources.dll": {
+            "locale": "es"
+          },
+          "lib/net8.0/fr/System.ServiceModel.NetFramingBase.resources.dll": {
+            "locale": "fr"
+          },
+          "lib/net8.0/it/System.ServiceModel.NetFramingBase.resources.dll": {
+            "locale": "it"
+          },
+          "lib/net8.0/ja/System.ServiceModel.NetFramingBase.resources.dll": {
+            "locale": "ja"
+          },
+          "lib/net8.0/ko/System.ServiceModel.NetFramingBase.resources.dll": {
+            "locale": "ko"
+          },
+          "lib/net8.0/pl/System.ServiceModel.NetFramingBase.resources.dll": {
+            "locale": "pl"
+          },
+          "lib/net8.0/pt-BR/System.ServiceModel.NetFramingBase.resources.dll": {
+            "locale": "pt-BR"
+          },
+          "lib/net8.0/ru/System.ServiceModel.NetFramingBase.resources.dll": {
+            "locale": "ru"
+          },
+          "lib/net8.0/tr/System.ServiceModel.NetFramingBase.resources.dll": {
+            "locale": "tr"
+          },
+          "lib/net8.0/zh-Hans/System.ServiceModel.NetFramingBase.resources.dll": {
+            "locale": "zh-Hans"
+          },
+          "lib/net8.0/zh-Hant/System.ServiceModel.NetFramingBase.resources.dll": {
+            "locale": "zh-Hant"
+          }
+        }
+      },
+      "System.ServiceModel.NetTcp/8.1.2": {
+        "type": "package",
+        "dependencies": {
+          "System.ServiceModel.NetFramingBase": "8.1.2",
+          "System.ServiceModel.Primitives": "8.1.2"
+        },
+        "compile": {
+          "ref/net8.0/System.ServiceModel.NetTcp.dll": {}
+        },
+        "runtime": {
+          "lib/net8.0/System.ServiceModel.NetTcp.dll": {
+            "related": ".pdb"
+          }
+        },
+        "resource": {
+          "lib/net8.0/cs/System.ServiceModel.NetTcp.resources.dll": {
+            "locale": "cs"
+          },
+          "lib/net8.0/de/System.ServiceModel.NetTcp.resources.dll": {
+            "locale": "de"
+          },
+          "lib/net8.0/es/System.ServiceModel.NetTcp.resources.dll": {
+            "locale": "es"
+          },
+          "lib/net8.0/fr/System.ServiceModel.NetTcp.resources.dll": {
+            "locale": "fr"
+          },
+          "lib/net8.0/it/System.ServiceModel.NetTcp.resources.dll": {
+            "locale": "it"
+          },
+          "lib/net8.0/ja/System.ServiceModel.NetTcp.resources.dll": {
+            "locale": "ja"
+          },
+          "lib/net8.0/ko/System.ServiceModel.NetTcp.resources.dll": {
+            "locale": "ko"
+          },
+          "lib/net8.0/pl/System.ServiceModel.NetTcp.resources.dll": {
+            "locale": "pl"
+          },
+          "lib/net8.0/pt-BR/System.ServiceModel.NetTcp.resources.dll": {
+            "locale": "pt-BR"
+          },
+          "lib/net8.0/ru/System.ServiceModel.NetTcp.resources.dll": {
+            "locale": "ru"
+          },
+          "lib/net8.0/tr/System.ServiceModel.NetTcp.resources.dll": {
+            "locale": "tr"
+          },
+          "lib/net8.0/zh-Hans/System.ServiceModel.NetTcp.resources.dll": {
+            "locale": "zh-Hans"
+          },
+          "lib/net8.0/zh-Hant/System.ServiceModel.NetTcp.resources.dll": {
+            "locale": "zh-Hant"
+          }
+        }
+      },
+      "System.ServiceModel.Primitives/8.1.2": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Extensions.ObjectPool": "8.0.10"
+        },
+        "compile": {
+          "ref/net8.0/System.ServiceModel.Duplex.dll": {},
+          "ref/net8.0/System.ServiceModel.Primitives.dll": {},
+          "ref/net8.0/System.ServiceModel.Security.dll": {},
+          "ref/net8.0/System.ServiceModel.dll": {}
+        },
+        "runtime": {
+          "lib/net8.0/System.ServiceModel.Duplex.dll": {
+            "related": ".pdb"
+          },
+          "lib/net8.0/System.ServiceModel.Primitives.dll": {
+            "related": ".pdb"
+          },
+          "lib/net8.0/System.ServiceModel.Security.dll": {
+            "related": ".pdb"
+          },
+          "lib/net8.0/System.ServiceModel.dll": {
+            "related": ".Duplex.pdb;.pdb;.Primitives.pdb;.Security.pdb"
+          }
+        },
+        "resource": {
+          "lib/net8.0/cs/System.ServiceModel.Primitives.resources.dll": {
+            "locale": "cs"
+          },
+          "lib/net8.0/de/System.ServiceModel.Primitives.resources.dll": {
+            "locale": "de"
+          },
+          "lib/net8.0/es/System.ServiceModel.Primitives.resources.dll": {
+            "locale": "es"
+          },
+          "lib/net8.0/fr/System.ServiceModel.Primitives.resources.dll": {
+            "locale": "fr"
+          },
+          "lib/net8.0/it/System.ServiceModel.Primitives.resources.dll": {
+            "locale": "it"
+          },
+          "lib/net8.0/ja/System.ServiceModel.Primitives.resources.dll": {
+            "locale": "ja"
+          },
+          "lib/net8.0/ko/System.ServiceModel.Primitives.resources.dll": {
+            "locale": "ko"
+          },
+          "lib/net8.0/pl/System.ServiceModel.Primitives.resources.dll": {
+            "locale": "pl"
+          },
+          "lib/net8.0/pt-BR/System.ServiceModel.Primitives.resources.dll": {
+            "locale": "pt-BR"
+          },
+          "lib/net8.0/ru/System.ServiceModel.Primitives.resources.dll": {
+            "locale": "ru"
+          },
+          "lib/net8.0/tr/System.ServiceModel.Primitives.resources.dll": {
+            "locale": "tr"
+          },
+          "lib/net8.0/zh-Hans/System.ServiceModel.Primitives.resources.dll": {
+            "locale": "zh-Hans"
+          },
+          "lib/net8.0/zh-Hant/System.ServiceModel.Primitives.resources.dll": {
+            "locale": "zh-Hant"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "DevExpress.Charts/26.1.7": {
+      "sha512": "vKRHZ/icctmZraPTbiLZ8keXPheFgC8U9aITeK7Zw1zO2H+96582Pj8Tk5QVTxELD5C8+2zt8exbCjesndIvKg==",
+      "type": "package",
+      "path": "devexpress.charts/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.charts.26.1.7.nupkg.sha512",
+        "devexpress.charts.nuspec",
+        "lib/net462/DevExpress.XtraCharts.v26.1.dll",
+        "lib/net462/DevExpress.XtraCharts.v26.1.xml",
+        "lib/net8.0/DevExpress.XtraCharts.v26.1.dll",
+        "lib/net8.0/DevExpress.XtraCharts.v26.1.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Charts.Core/26.1.7": {
+      "sha512": "AKw+SSYCCkkJ2molcJlQ2Ct2BYyUeEvkLORT9U6kY1VKUMyhLfZQhrmf+JyCyZkBuJ4Lm+SspSX6KQJ1XCsM0Q==",
+      "type": "package",
+      "path": "devexpress.charts.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.charts.core.26.1.7.nupkg.sha512",
+        "devexpress.charts.core.nuspec",
+        "lib/net462/DevExpress.Charts.v26.1.Core.dll",
+        "lib/net462/DevExpress.Charts.v26.1.Core.xml",
+        "lib/net8.0/DevExpress.Charts.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.Charts.v26.1.Core.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.CodeParser/26.1.7": {
+      "sha512": "WMffKfQwBiiNVGU4XZdWKEI2xQwJJy+oPrmwFV8Fu6meDBqZnid7Ovg5oEindQBSlWs7c9C3UVE5ofvfT2xFww==",
+      "type": "package",
+      "path": "devexpress.codeparser/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.codeparser.26.1.7.nupkg.sha512",
+        "devexpress.codeparser.nuspec",
+        "lib/net462/DevExpress.CodeParser.v26.1.dll",
+        "lib/net8.0/DevExpress.CodeParser.v26.1.dll",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Data/26.1.7": {
+      "sha512": "D9S44sD6rmDpflUbDA6FMlw5Oj3zKV7u1OA1Jvb54P3cJ/MGPtrtUuTpacQ1Cll5UOrs05L3HmZ2JF71ajivig==",
+      "type": "package",
+      "path": "devexpress.data/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "analyzers/dotnet/DevExpress.Generator.dll",
+        "devexpress.data.26.1.7.nupkg.sha512",
+        "devexpress.data.nuspec",
+        "lib/net462/DevExpress.Data.v26.1.dll",
+        "lib/net462/DevExpress.Data.v26.1.xml",
+        "lib/net8.0/DevExpress.Data.v26.1.dll",
+        "lib/net8.0/DevExpress.Data.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml",
+        "tools/install.ps1",
+        "tools/uninstall.ps1"
+      ]
+    },
+    "DevExpress.Data.Desktop/26.1.7": {
+      "sha512": "f+OiUOZvGFJMyI2xNF5nQKxYQAiOKa7QZFafo6fBIyYtcxbhu9erSEL0nA4N76Fg61B1J23TKzKQtEslEqSMdg==",
+      "type": "package",
+      "path": "devexpress.data.desktop/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "ThirdPartyNotices/OpenSans-OFL.txt",
+        "build/net8.0-windows/DevExpress.Data.Desktop.props",
+        "devexpress.data.desktop.26.1.7.nupkg.sha512",
+        "devexpress.data.desktop.nuspec",
+        "lib/net462/DevExpress.Data.Desktop.v26.1.dll",
+        "lib/net462/DevExpress.Data.Desktop.v26.1.xml",
+        "lib/net8.0-windows/DevExpress.Data.Desktop.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.Data.Desktop.v26.1.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.DataAccess/26.1.7": {
+      "sha512": "GAZk/NU37quoZ0dCuOTQwV+SFRvT/mGTbGksbuoQ53KXx9oDlVYiGVySwCEXbD2zJX6Y3SAvltVesMk6Cx4qPA==",
+      "type": "package",
+      "path": "devexpress.dataaccess/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.dataaccess.26.1.7.nupkg.sha512",
+        "devexpress.dataaccess.nuspec",
+        "lib/net462/DevExpress.DataAccess.v26.1.dll",
+        "lib/net462/DevExpress.DataAccess.v26.1.xml",
+        "lib/net8.0/DevExpress.DataAccess.v26.1.dll",
+        "lib/net8.0/DevExpress.DataAccess.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.DataAccess.UI/26.1.7": {
+      "sha512": "7JiIXcu5mY0U6/MO0CTO3GYD6u+maTAAHJEB3vO0btXfoRnZg4EDGftOymnBkRVHk/MEM66Fq7twT6heTt7hwQ==",
+      "type": "package",
+      "path": "devexpress.dataaccess.ui/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.dataaccess.ui.26.1.7.nupkg.sha512",
+        "devexpress.dataaccess.ui.nuspec",
+        "lib/net462/DevExpress.DataAccess.v26.1.UI.dll",
+        "lib/net462/DevExpress.DataAccess.v26.1.UI.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.DataAccess.UI.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.DataAccess.v26.1.Design.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.Xpo.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.DataAccess.v26.1.UI.dll",
+        "lib/net8.0-windows/DevExpress.DataAccess.v26.1.UI.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.DataVisualization.Core/26.1.7": {
+      "sha512": "XNbIKQmI6fP8mqNWs+WhWkf6izeYEegcrM4lLyPirkiuUGr/csdAeKafTcV9Pmxki44Jb2weER5cLvW5R6Rq8Q==",
+      "type": "package",
+      "path": "devexpress.datavisualization.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.datavisualization.core.26.1.7.nupkg.sha512",
+        "devexpress.datavisualization.core.nuspec",
+        "lib/net462/DevExpress.DataVisualization.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.DataVisualization.v26.1.Core.dll",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Diagram.Core/26.1.7": {
+      "sha512": "d7Tg27aCtz0BMstmQOzAPQAmL6gY3hnf2kg7nioH/xc6vLph7y8PzDMKS9YF/KkMWqceS20VcHczhGea9cJjXg==",
+      "type": "package",
+      "path": "devexpress.diagram.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "build/net8.0-windows/DevExpress.Diagram.Core.props",
+        "devexpress.diagram.core.26.1.7.nupkg.sha512",
+        "devexpress.diagram.core.nuspec",
+        "lib/net462/DevExpress.Diagram.v26.1.Core.dll",
+        "lib/net462/DevExpress.Diagram.v26.1.Core.xml",
+        "lib/net8.0-windows/DevExpress.Diagram.v26.1.Core.dll",
+        "lib/net8.0-windows/DevExpress.Diagram.v26.1.Core.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Drawing/26.1.7": {
+      "sha512": "f4HYXl8mLPpCL6jLvb/99Zs6JfJ6+3sMKr5yGenDlyPW+FfV8RRVAD6Yqc/lxu3/Qz7kB+wneUVt8V0dkABPTQ==",
+      "type": "package",
+      "path": "devexpress.drawing/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.drawing.26.1.7.nupkg.sha512",
+        "devexpress.drawing.nuspec",
+        "lib/net462/DevExpress.Drawing.v26.1.dll",
+        "lib/net462/DevExpress.Drawing.v26.1.xml",
+        "lib/net8.0/DevExpress.Drawing.v26.1.dll",
+        "lib/net8.0/DevExpress.Drawing.v26.1.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Gauges.Core/26.1.7": {
+      "sha512": "Es5XtQbIX4qf9ApHOqRH3ZJkxQSGUF+vlxPh5a+eHnGT+OXm1s3Q7UpIZ1Rs45nRJ4VI8Jn26t5L+Tc+O2FbrQ==",
+      "type": "package",
+      "path": "devexpress.gauges.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.gauges.core.26.1.7.nupkg.sha512",
+        "devexpress.gauges.core.nuspec",
+        "lib/net462/DevExpress.XtraGauges.v26.1.Core.dll",
+        "lib/net462/DevExpress.XtraGauges.v26.1.Core.xml",
+        "lib/net8.0/DevExpress.XtraGauges.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.XtraGauges.v26.1.Core.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Images/26.1.7": {
+      "sha512": "rk4KER0FkBLrQ1jbWmqq/s3VMvIsqoNxasOIFCLQryysbW+OCouqht3uPHeT4lxKBt6tYwkerYegodp9pq/CNQ==",
+      "type": "package",
+      "path": "devexpress.images/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.images.26.1.7.nupkg.sha512",
+        "devexpress.images.nuspec",
+        "lib/net462/DevExpress.Images.v26.1.dll",
+        "lib/net8.0/DevExpress.Images.v26.1.dll",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Map.Core/26.1.7": {
+      "sha512": "+THraG68Lgl+LDKOUXZpxCidq22WCHc7DWu/jgRItFzUmp1gWsPmxdAXboqIsltrQk8L8Mhy9w6tsDgidA8EmA==",
+      "type": "package",
+      "path": "devexpress.map.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.map.core.26.1.7.nupkg.sha512",
+        "devexpress.map.core.nuspec",
+        "lib/net462/DevExpress.Map.v26.1.Core.dll",
+        "lib/net462/DevExpress.Map.v26.1.Core.xml",
+        "lib/net8.0/DevExpress.Map.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.Map.v26.1.Core.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Mvvm/26.1.7": {
+      "sha512": "u7blzehobAwPbmBqHcDPCo22cImetQ00wqBkbNltSY14rEZT5vyLQezxbUlK2RYLIvGoPJjT6f/4z0umiY5F7g==",
+      "type": "package",
+      "path": "devexpress.mvvm/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.mvvm.26.1.7.nupkg.sha512",
+        "devexpress.mvvm.nuspec",
+        "lib/net462/DevExpress.Mvvm.v26.1.dll",
+        "lib/net462/DevExpress.Mvvm.v26.1.xml",
+        "lib/net8.0-windows/DevExpress.Mvvm.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.Mvvm.v26.1.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Office.Core/26.1.7": {
+      "sha512": "jjn1gxIm8tcn94w6MemlIgk3TE3RjeYCBnn1elZ0J04MdGsCY23BNCCtZk0kK36k8BmZmDx7fq3e6Kkl4JZyAQ==",
+      "type": "package",
+      "path": "devexpress.office.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.office.core.26.1.7.nupkg.sha512",
+        "devexpress.office.core.nuspec",
+        "lib/net462/DevExpress.Office.v26.1.Core.dll",
+        "lib/net462/DevExpress.Office.v26.1.Core.xml",
+        "lib/net8.0/DevExpress.Office.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.Office.v26.1.Core.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Pdf.Core/26.1.7": {
+      "sha512": "TE54DFzqliCpacgC0n9CB2shggZL6eqGe5Pf2HGrs7Zm43PS8zzY1H/OSRfDQs3oDKyhlTrEv3FiOBJgZ93jsw==",
+      "type": "package",
+      "path": "devexpress.pdf.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.pdf.core.26.1.7.nupkg.sha512",
+        "devexpress.pdf.core.nuspec",
+        "lib/net462/DevExpress.Pdf.v26.1.Core.dll",
+        "lib/net462/DevExpress.Pdf.v26.1.Core.xml",
+        "lib/net8.0/DevExpress.Pdf.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.Pdf.v26.1.Core.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Pdf.Drawing/26.1.7": {
+      "sha512": "V6sx0wKzXC0Cae3LlSFmanXWE/7K7telBWbjyM767nMcOn00nk31qZpcXGrQ9g/8gBVJJOpA4nUKR/9Vm9bG3Q==",
+      "type": "package",
+      "path": "devexpress.pdf.drawing/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.pdf.drawing.26.1.7.nupkg.sha512",
+        "devexpress.pdf.drawing.nuspec",
+        "lib/net462/DevExpress.Pdf.v26.1.Drawing.dll",
+        "lib/net462/DevExpress.Pdf.v26.1.Drawing.xml",
+        "lib/net8.0/DevExpress.Pdf.v26.1.Drawing.dll",
+        "lib/net8.0/DevExpress.Pdf.v26.1.Drawing.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.PivotGrid.Core/26.1.7": {
+      "sha512": "3W5wjrUxby3eZo4X3g6grrPzo/bLYoEwNkOc3I4Pw5drOP4Ln/oN6b+6Y782uIg2DupMy/zyntCV4GWEuRuX5A==",
+      "type": "package",
+      "path": "devexpress.pivotgrid.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.pivotgrid.core.26.1.7.nupkg.sha512",
+        "devexpress.pivotgrid.core.nuspec",
+        "lib/net462/DevExpress.PivotGrid.v26.1.Core.dll",
+        "lib/net462/DevExpress.PivotGrid.v26.1.Core.xml",
+        "lib/net8.0/DevExpress.PivotGrid.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.PivotGrid.v26.1.Core.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Printing.Core/26.1.7": {
+      "sha512": "oM0en31ttoDkOCrvP2OywLfvZAXqTAXLYVNIsRuW/+2g8S58yXqiiIQCRqt7gUYb+PGRg8NW8pmhQSX7JO3xMQ==",
+      "type": "package",
+      "path": "devexpress.printing.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.printing.core.26.1.7.nupkg.sha512",
+        "devexpress.printing.core.nuspec",
+        "lib/net462/DevExpress.Printing.v26.1.Core.dll",
+        "lib/net462/DevExpress.Printing.v26.1.Core.xml",
+        "lib/net8.0/DevExpress.Printing.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.Printing.v26.1.Core.xml"
+      ]
+    },
+    "DevExpress.Reporting.Core/26.1.7": {
+      "sha512": "mqgKldBepsuN62bS5MTJPGlcfYjzkhbm06sQZThftxXNBgfwoYEYkC7noZ/54CXzeKfdRrUX9DT7zNnMlBZKaw==",
+      "type": "package",
+      "path": "devexpress.reporting.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "build/net8.0/DevExpress.Reporting.Core.targets",
+        "buildMultiTargeting/net8.0/DevExpress.Reporting.Core.targets",
+        "buildTransitive/net8.0/DevExpress.Reporting.Core.targets",
+        "devexpress.reporting.core.26.1.7.nupkg.sha512",
+        "devexpress.reporting.core.nuspec",
+        "lib/net462/DevExpress.XtraReports.v26.1.dll",
+        "lib/net462/DevExpress.XtraReports.v26.1.xml",
+        "lib/net8.0/DevExpress.XtraReports.v26.1.dll",
+        "lib/net8.0/DevExpress.XtraReports.v26.1.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.RichEdit.Core/26.1.7": {
+      "sha512": "tuQ0IumuniE+npu0jIc2ahAO2LMUb8O0pNGQz4uFXaiv3I4IghMv1GHArePf8wlPGyIQEJt2VGubXcRfoBF3Ng==",
+      "type": "package",
+      "path": "devexpress.richedit.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.richedit.core.26.1.7.nupkg.sha512",
+        "devexpress.richedit.core.nuspec",
+        "lib/net462/DevExpress.RichEdit.v26.1.Core.dll",
+        "lib/net462/DevExpress.RichEdit.v26.1.Core.xml",
+        "lib/net8.0/DevExpress.RichEdit.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.RichEdit.v26.1.Core.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.RichEdit.Export/26.1.7": {
+      "sha512": "1DCopTZGUbBdF9mSjWonn8BOEPuAyYkb+pMeCJP23MwVyUbOnX08N4v1d0MtUn1JpccoWX5DYNVspdrLgU/GvA==",
+      "type": "package",
+      "path": "devexpress.richedit.export/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.richedit.export.26.1.7.nupkg.sha512",
+        "devexpress.richedit.export.nuspec",
+        "lib/net462/DevExpress.RichEdit.v26.1.Export.dll",
+        "lib/net8.0/DevExpress.RichEdit.v26.1.Export.dll",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Scheduler.Core/26.1.7": {
+      "sha512": "+2w9sCtX+JyQqJ1+k/bWv48K+7ddEcdkVqr2Ai35dhLRwd5j69poho0AkPCwFIQvq76qDfozITg6929u21srsw==",
+      "type": "package",
+      "path": "devexpress.scheduler.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.scheduler.core.26.1.7.nupkg.sha512",
+        "devexpress.scheduler.core.nuspec",
+        "lib/net462/DevExpress.XtraScheduler.v26.1.Core.dll",
+        "lib/net462/DevExpress.XtraScheduler.v26.1.Core.xml",
+        "lib/net8.0/DevExpress.XtraScheduler.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.XtraScheduler.v26.1.Core.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Scheduler.CoreDesktop/26.1.7": {
+      "sha512": "Fso42p7qWBTrLhVURy2BS74h13gzdP5JzosGUEHKwPvnsvCr6yuwZmqJKOJRkAQKcJQ6LDjegZkvxttBErsUoQ==",
+      "type": "package",
+      "path": "devexpress.scheduler.coredesktop/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.scheduler.coredesktop.26.1.7.nupkg.sha512",
+        "devexpress.scheduler.coredesktop.nuspec",
+        "lib/net462/DevExpress.XtraScheduler.v26.1.Core.Desktop.dll",
+        "lib/net462/DevExpress.XtraScheduler.v26.1.Core.Desktop.xml",
+        "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Core.Desktop.dll",
+        "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Core.Desktop.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Sparkline.Core/26.1.7": {
+      "sha512": "Szhl8gsCiyfA96uyOMJJNi2Iy/Pr42kXrKiqYMQsDEQ4FC9FwfSBb8XPNBFk3L6u6kDxNg0XH7ibKt+DLWFBGQ==",
+      "type": "package",
+      "path": "devexpress.sparkline.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.sparkline.core.26.1.7.nupkg.sha512",
+        "devexpress.sparkline.core.nuspec",
+        "lib/net462/DevExpress.Sparkline.v26.1.Core.dll",
+        "lib/net462/DevExpress.Sparkline.v26.1.Core.xml",
+        "lib/net8.0/DevExpress.Sparkline.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.Sparkline.v26.1.Core.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.SpellChecker.Core/26.1.7": {
+      "sha512": "gUyt0o3Px5ILFrO7BkIjz/J/JqWohbcyk4/B9LWcUukiDumuUUPT5zZri86z+E40C56Jjs6sExg7iax4BFgnsw==",
+      "type": "package",
+      "path": "devexpress.spellchecker.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.spellchecker.core.26.1.7.nupkg.sha512",
+        "devexpress.spellchecker.core.nuspec",
+        "lib/net462/DevExpress.SpellChecker.v26.1.Core.dll",
+        "lib/net462/DevExpress.SpellChecker.v26.1.Core.xml",
+        "lib/net8.0/DevExpress.SpellChecker.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.SpellChecker.v26.1.Core.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Spreadsheet.Core/26.1.7": {
+      "sha512": "U6kS3RZaDidOgIIII4b8156CQPV6HouPw3WEm601igIgI6JpLpTgR+zQL79BBUp634oZtXzmFJCxwK3WYxDKbQ==",
+      "type": "package",
+      "path": "devexpress.spreadsheet.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.spreadsheet.core.26.1.7.nupkg.sha512",
+        "devexpress.spreadsheet.core.nuspec",
+        "lib/net462/DevExpress.Spreadsheet.v26.1.Core.dll",
+        "lib/net462/DevExpress.Spreadsheet.v26.1.Core.xml",
+        "lib/net8.0/DevExpress.Spreadsheet.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.Spreadsheet.v26.1.Core.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.TreeMap/26.1.7": {
+      "sha512": "YUQmUykVS5B477AOLOCkK14bnHSTwCUdwEHtwI6aPAr+i9p5sfouqjuwZgSayz3AB71j9CikzZmzGr3R3HljUw==",
+      "type": "package",
+      "path": "devexpress.treemap/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.treemap.26.1.7.nupkg.sha512",
+        "devexpress.treemap.nuspec",
+        "lib/net462/DevExpress.XtraTreeMap.v26.1.dll",
+        "lib/net462/DevExpress.XtraTreeMap.v26.1.xml",
+        "lib/net8.0/DevExpress.XtraTreeMap.v26.1.dll",
+        "lib/net8.0/DevExpress.XtraTreeMap.v26.1.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.TreeMap.Core/26.1.7": {
+      "sha512": "VoGnRrK6JWHRDKTxuHWTryLrpHysPUFNEhqby8nELGxc3yf3/30AaLV9lXk0JU/Tf4q3jwuG+eBbo2lQbKbesA==",
+      "type": "package",
+      "path": "devexpress.treemap.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.treemap.core.26.1.7.nupkg.sha512",
+        "devexpress.treemap.core.nuspec",
+        "lib/net462/DevExpress.TreeMap.v26.1.Core.dll",
+        "lib/net462/DevExpress.TreeMap.v26.1.Core.xml",
+        "lib/net8.0/DevExpress.TreeMap.v26.1.Core.dll",
+        "lib/net8.0/DevExpress.TreeMap.v26.1.Core.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Utils/26.1.7": {
+      "sha512": "eHJAyNH0esHWtUPF8OE6z0rHzfdstJ02otP8kJ1M6mNdqpZYXlt+M5H9MRCcnXf9RfzqQavLpo1trkM4VM85uQ==",
+      "type": "package",
+      "path": "devexpress.utils/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.utils.26.1.7.nupkg.sha512",
+        "devexpress.utils.nuspec",
+        "lib/net462/DevExpress.Utils.v26.1.dll",
+        "lib/net462/DevExpress.Utils.v26.1.xml",
+        "lib/net8.0-windows/DevExpress.Utils.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.Utils.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Utils.UI/26.1.7": {
+      "sha512": "dDyFQHXFdUl+MfLe8vPN+Ybe3cmpAgq3Dff0sd8En823H2ex+67aRfuFR2HOTyl9cZWemyjDBm8EfeJULs+mzw==",
+      "type": "package",
+      "path": "devexpress.utils.ui/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.utils.ui.26.1.7.nupkg.sha512",
+        "devexpress.utils.ui.nuspec",
+        "lib/net462/DevExpress.Utils.v26.1.UI.dll",
+        "lib/net462/DevExpress.Utils.v26.1.UI.xml",
+        "lib/net8.0-windows/DevExpress.Utils.v26.1.UI.dll",
+        "lib/net8.0-windows/DevExpress.Utils.v26.1.UI.xml",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Win/26.1.7": {
+      "sha512": "4vTJYUZFqkH7eAcZ5jsKXw6CbLeIUkCXLuh+VfxOY48QwcjoA9Uv8RYY275FvpoRKMxf5vc27xirtz+LpsodXg==",
+      "type": "package",
+      "path": "devexpress.win/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.26.1.7.nupkg.sha512",
+        "devexpress.win.nuspec",
+        "lib/net462/DevExpress.XtraNavBar.v26.1.dll",
+        "lib/net462/DevExpress.XtraNavBar.v26.1.xml",
+        "lib/net462/DevExpress.XtraWizard.v26.1.dll",
+        "lib/net462/DevExpress.XtraWizard.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraWizard.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraNavBar.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraNavBar.v26.1.xml",
+        "lib/net8.0-windows/DevExpress.XtraWizard.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraWizard.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.Charts/26.1.7": {
+      "sha512": "BwNiE6L1sNxFw9mqV6jhqF+z2u7Yb/zmUTkVf2W+KVCjmLpfSwnGZVqQFI8R56uh5C0VYl3xCdbTI/tp0Ld0BQ==",
+      "type": "package",
+      "path": "devexpress.win.charts/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.charts.26.1.7.nupkg.sha512",
+        "devexpress.win.charts.nuspec",
+        "lib/net462/DevExpress.XtraCharts.v26.1.Extensions.dll",
+        "lib/net462/DevExpress.XtraCharts.v26.1.UI.dll",
+        "lib/net462/DevExpress.XtraCharts.v26.1.UI.xml",
+        "lib/net462/DevExpress.XtraCharts.v26.1.Wizard.dll",
+        "lib/net462/DevExpress.XtraCharts.v26.1.Wizard.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.Charts.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraCharts.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraCharts.v26.1.Extensions.dll",
+        "lib/net8.0-windows/DevExpress.XtraCharts.v26.1.UI.dll",
+        "lib/net8.0-windows/DevExpress.XtraCharts.v26.1.UI.xml",
+        "lib/net8.0-windows/DevExpress.XtraCharts.v26.1.Wizard.dll",
+        "lib/net8.0-windows/DevExpress.XtraCharts.v26.1.Wizard.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.Design/26.1.7": {
+      "sha512": "P/OGETXdoOzmcHsMoqmBApHnCcK3op6oanF5JIeB/6HM7em7foIK3rNUJNolJlMObkeaQ36F7CYOunuoWETuSA==",
+      "type": "package",
+      "path": "devexpress.win.design/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.design.26.1.7.nupkg.sha512",
+        "devexpress.win.design.nuspec",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Win.Diagram/26.1.7": {
+      "sha512": "bKkZrysYhnBL8qHy0WgoIbmC6ou2Y8BOZENK4ge6khAXxH4tG37WAc8QVnHEqSvqryEx6l+5zGqG7Bg/6o9y+Q==",
+      "type": "package",
+      "path": "devexpress.win.diagram/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.diagram.26.1.7.nupkg.sha512",
+        "devexpress.win.diagram.nuspec",
+        "lib/net462/DevExpress.XtraDiagram.v26.1.dll",
+        "lib/net462/DevExpress.XtraDiagram.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.Diagram.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraDiagram.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraDiagram.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraDiagram.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.Dialogs/26.1.7": {
+      "sha512": "QXEp43qS6ncFo9Psc0dOhxBPmJFVULbCZkSFRJGlP4+bfPLYjenqTnG9wDQsv054NsX+bSjD46ezM/OiJgYV6w==",
+      "type": "package",
+      "path": "devexpress.win.dialogs/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.dialogs.26.1.7.nupkg.sha512",
+        "devexpress.win.dialogs.nuspec",
+        "lib/net462/DevExpress.XtraDialogs.v26.1.dll",
+        "lib/net462/DevExpress.XtraDialogs.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.Dialogs.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraDialogs.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraDialogs.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraDialogs.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.Dialogs.Core/26.1.7": {
+      "sha512": "mNGZbatR/sB7Ieadhx3CqKHZ0B6rYCRCCuTQUFdcw52vNmLRXJOIdW/LPlkcRvp/vebuCCSCeE9AWzOt5ls20w==",
+      "type": "package",
+      "path": "devexpress.win.dialogs.core/26.1.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.dialogs.core.26.1.7.nupkg.sha512",
+        "devexpress.win.dialogs.core.nuspec",
+        "lib/net462/DevExpress.Dialogs.v26.1.Core.dll",
+        "lib/net8.0-windows/DevExpress.Dialogs.v26.1.Core.dll",
+        "readme.md"
+      ]
+    },
+    "DevExpress.Win.Gantt/26.1.7": {
+      "sha512": "vVNvpSeOLrmDFwT4EYtqQ85vr2d4RGSbo3dDRfhqH7ySZShiYr+6jKCFo9BQE+uzQOVAMDo05yWRJ+SXkA6CTg==",
+      "type": "package",
+      "path": "devexpress.win.gantt/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.gantt.26.1.7.nupkg.sha512",
+        "devexpress.win.gantt.nuspec",
+        "lib/net462/DevExpress.XtraGantt.v26.1.dll",
+        "lib/net462/DevExpress.XtraGantt.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.Gantt.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraGantt.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraGantt.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraGantt.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.Gauges/26.1.7": {
+      "sha512": "L+NeSZgAdqeoJvMZGrxXDXkxMS82qE+ssceGbdCoX5Tgs+CJtvCSSkOSsJGz8LEP/S4ukgkxFgInKZE7IoVWCQ==",
+      "type": "package",
+      "path": "devexpress.win.gauges/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.gauges.26.1.7.nupkg.sha512",
+        "devexpress.win.gauges.nuspec",
+        "lib/net462/DevExpress.XtraGauges.v26.1.Presets.dll",
+        "lib/net462/DevExpress.XtraGauges.v26.1.Presets.xml",
+        "lib/net462/DevExpress.XtraGauges.v26.1.Win.dll",
+        "lib/net462/DevExpress.XtraGauges.v26.1.Win.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.Gauges.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraGauges.v26.1.Design.Win.dll",
+        "lib/net8.0-windows/DevExpress.XtraGauges.v26.1.Presets.dll",
+        "lib/net8.0-windows/DevExpress.XtraGauges.v26.1.Presets.xml",
+        "lib/net8.0-windows/DevExpress.XtraGauges.v26.1.Win.dll",
+        "lib/net8.0-windows/DevExpress.XtraGauges.v26.1.Win.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.Grid/26.1.7": {
+      "sha512": "IIGBPnHRvkmgiBXuSTWfzkF4tQN3jQNYUII9v+poxxiVeBjydPEps4SOedg7i+SjqvndGDsDk2Pl+qzs2ee0QA==",
+      "type": "package",
+      "path": "devexpress.win.grid/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.grid.26.1.7.nupkg.sha512",
+        "devexpress.win.grid.nuspec",
+        "lib/net462/DevExpress.XtraGrid.v26.1.dll",
+        "lib/net462/DevExpress.XtraGrid.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.Grid.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraGrid.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraGrid.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraGrid.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.Map/26.1.7": {
+      "sha512": "GRHDy9022BJwaTUDmYaGWl7oewLCtpXgAB5YqcLkyKdRFgbNuson3wApmtsiHMAtlv0A5M8tIy0j4ZvGE51ajw==",
+      "type": "package",
+      "path": "devexpress.win.map/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.map.26.1.7.nupkg.sha512",
+        "devexpress.win.map.nuspec",
+        "lib/net462/DevExpress.XtraMap.v26.1.dll",
+        "lib/net462/DevExpress.XtraMap.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.Map.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraMap.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraMap.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraMap.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.Navigation/26.1.7": {
+      "sha512": "bHAnyrqk16jJeiIl+8qb7Yj66F7Z+e/YUEItpbmHj6C+fGfBn7axH1UFgkr/nUEONV0GlAkRdzaqBDK6Mk0PNA==",
+      "type": "package",
+      "path": "devexpress.win.navigation/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "build/net8.0-windows/DevExpress.Win.Navigation.targets",
+        "devexpress.win.navigation.26.1.7.nupkg.sha512",
+        "devexpress.win.navigation.nuspec",
+        "lib/net462/DevExpress.XtraBars.v26.1.dll",
+        "lib/net462/DevExpress.XtraBars.v26.1.xml",
+        "lib/net462/DevExpress.XtraEditors.v26.1.dll",
+        "lib/net462/DevExpress.XtraEditors.v26.1.xml",
+        "lib/net462/DevExpress.XtraLayout.v26.1.dll",
+        "lib/net462/DevExpress.XtraLayout.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/DevExpress.Design.Protocol.RemoteClient.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/DevExpress.Design.RemoteClient.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Protocol.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.Navigation.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Surface.Core.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.Design.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.Dialogs.v26.1.Core.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.Images.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.Mvvm.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.PivotGrid.v26.1.Core.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraBars.v26.1.Design.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraDialogs.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraEditors.v26.1.Design.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraGrid.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraLayout.v26.1.Design.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraTreeList.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraVerticalGrid.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraBars.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraBars.v26.1.xml",
+        "lib/net8.0-windows/DevExpress.XtraEditors.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraEditors.v26.1.xml",
+        "lib/net8.0-windows/DevExpress.XtraLayout.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraLayout.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.PdfViewer/26.1.7": {
+      "sha512": "EVvCRyer1s5EUEUomxOVLJyAKIK/dNruisbF7kddtFE71G8OhXhqUF0BNuJmtvePw4D+vxfFoNhpNoJbnk5ltg==",
+      "type": "package",
+      "path": "devexpress.win.pdfviewer/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.pdfviewer.26.1.7.nupkg.sha512",
+        "devexpress.win.pdfviewer.nuspec",
+        "lib/net462/DevExpress.XtraPdfViewer.v26.1.dll",
+        "lib/net462/DevExpress.XtraPdfViewer.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.PdfViewer.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraPdfViewer.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraPdfViewer.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraPdfViewer.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.PivotGrid/26.1.7": {
+      "sha512": "UihtglJGpssjNHtQZyeXNJYzZf/4toOO3V50Ix7NumnXUUcKhU4FIT2bBm7zViG//4VNoDfjnqQ5w+ohBufADg==",
+      "type": "package",
+      "path": "devexpress.win.pivotgrid/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.pivotgrid.26.1.7.nupkg.sha512",
+        "devexpress.win.pivotgrid.nuspec",
+        "lib/net462/DevExpress.XtraPivotGrid.v26.1.dll",
+        "lib/net462/DevExpress.XtraPivotGrid.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.PivotGrid.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraPivotGrid.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraPivotGrid.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraPivotGrid.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.Printing/26.1.7": {
+      "sha512": "RXdyhmD3iM9U1+HGMs9npAbnpHJGjwZ9PpQaXFGJlOwlijgBu8w075OPPEI6CyCwWXgMxVuno6LX6y1tL/CU+w==",
+      "type": "package",
+      "path": "devexpress.win.printing/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.printing.26.1.7.nupkg.sha512",
+        "devexpress.win.printing.nuspec",
+        "lib/net462/DevExpress.XtraPrinting.v26.1.dll",
+        "lib/net462/DevExpress.XtraPrinting.v26.1.xml",
+        "lib/net8.0-windows/DevExpress.XtraPrinting.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraPrinting.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.Reporting/26.1.7": {
+      "sha512": "zl0kzN29hCnrb5xWXMuPQc3uCqBWwECjF+VpaktkCALfLhl9uIXZ1g+tQK0AYDpRN+qC9N/icQrrN7b60NYL0A==",
+      "type": "package",
+      "path": "devexpress.win.reporting/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.reporting.26.1.7.nupkg.sha512",
+        "devexpress.win.reporting.nuspec",
+        "lib/net462/DevExpress.XtraReports.v26.1.Extensions.dll",
+        "lib/net462/DevExpress.XtraReports.v26.1.Extensions.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.Reporting.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraPrinting.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraReports.v26.1.Extensions.dll",
+        "lib/net8.0-windows/DevExpress.XtraReports.v26.1.Extensions.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.RichEdit/26.1.7": {
+      "sha512": "OhUtuEWrGTbHMm/bDsFijz0OZW1oVJnjGVQX9Ra/mRY+oTLYseBB3gIc25Y78YI4dYcJhx/s5TjTWcbogMgaYQ==",
+      "type": "package",
+      "path": "devexpress.win.richedit/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.richedit.26.1.7.nupkg.sha512",
+        "devexpress.win.richedit.nuspec",
+        "lib/net462/DevExpress.XtraRichEdit.v26.1.dll",
+        "lib/net462/DevExpress.XtraRichEdit.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.RichEdit.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraRichEdit.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraRichEdit.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraRichEdit.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.Scheduler/26.1.7": {
+      "sha512": "23SLtRgIc+X9XsTDNCiGL1EDUpyMnNWVsSqEqKi0ZqaVlVolA4h/5UbKzuhDr+Mav9PTdiKUFjl8BWADGYFLKg==",
+      "type": "package",
+      "path": "devexpress.win.scheduler/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.scheduler.26.1.7.nupkg.sha512",
+        "devexpress.win.scheduler.nuspec",
+        "lib/net462/DevExpress.XtraScheduler.v26.1.dll",
+        "lib/net462/DevExpress.XtraScheduler.v26.1.xml",
+        "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.SchedulerExtensions/26.1.7": {
+      "sha512": "wP8lzlS9vvd0cjo99BD77eIeqerX1Azdbn7oDV7Bc9o8cAZz16U+OPbraGGRMuLl+gVq30kPKtMfxN+BaxEmzw==",
+      "type": "package",
+      "path": "devexpress.win.schedulerextensions/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.schedulerextensions.26.1.7.nupkg.sha512",
+        "devexpress.win.schedulerextensions.nuspec",
+        "lib/net462/DevExpress.XtraScheduler.v26.1.Extensions.dll",
+        "lib/net462/DevExpress.XtraScheduler.v26.1.Extensions.xml",
+        "lib/net462/DevExpress.XtraScheduler.v26.1.Reporting.Extensions.dll",
+        "lib/net462/DevExpress.XtraScheduler.v26.1.Reporting.Extensions.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.SchedulerExtensions.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraScheduler.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Extensions.dll",
+        "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Extensions.xml",
+        "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Reporting.Extensions.dll",
+        "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Reporting.Extensions.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.SchedulerReporting/26.1.7": {
+      "sha512": "tDzUaFYeYE/RYkCq8c691TCjaqncle8HPB0hdCDfUyrPgBdh/V8BTxBl2jsCt7xd8ayGk2+NX07hne0RX3kEtw==",
+      "type": "package",
+      "path": "devexpress.win.schedulerreporting/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.schedulerreporting.26.1.7.nupkg.sha512",
+        "devexpress.win.schedulerreporting.nuspec",
+        "lib/net462/DevExpress.XtraScheduler.v26.1.Reporting.dll",
+        "lib/net462/DevExpress.XtraScheduler.v26.1.Reporting.xml",
+        "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Reporting.dll",
+        "lib/net8.0-windows/DevExpress.XtraScheduler.v26.1.Reporting.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.SpellChecker/26.1.7": {
+      "sha512": "KN0dd6VDUN5deOmEz6GKefEFaG9N0zZPsPs6HTkl9zMeGKwIg2RckHwBvcPtpqNUUj42HgXUDcAGvpBbRC1X3A==",
+      "type": "package",
+      "path": "devexpress.win.spellchecker/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.spellchecker.26.1.7.nupkg.sha512",
+        "devexpress.win.spellchecker.nuspec",
+        "lib/net462/DevExpress.XtraSpellChecker.v26.1.dll",
+        "lib/net462/DevExpress.XtraSpellChecker.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.SpellChecker.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraSpellChecker.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraSpellChecker.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraSpellChecker.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.Spreadsheet/26.1.7": {
+      "sha512": "rEcOJm7JJ7WLEQw3r5s4DUFOaMmcuR43r9LuGS/xfL/aCuVVXTIh9/PZhNm+/jkyeQ9URLapFUmMGhCjXEA1EQ==",
+      "type": "package",
+      "path": "devexpress.win.spreadsheet/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.spreadsheet.26.1.7.nupkg.sha512",
+        "devexpress.win.spreadsheet.nuspec",
+        "lib/net462/DevExpress.XtraSpreadsheet.v26.1.dll",
+        "lib/net462/DevExpress.XtraSpreadsheet.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.Spreadsheet.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraSpreadsheet.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraSpreadsheet.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraSpreadsheet.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.TreeList/26.1.7": {
+      "sha512": "CLsLUl1jP0aHA5h3yi7pMcqVD/gxlPfWxfX4GbWC8dwSgyEOX4AOctSmpQMe4XwYatdivBb6T09tDF2Fw9yENA==",
+      "type": "package",
+      "path": "devexpress.win.treelist/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.treelist.26.1.7.nupkg.sha512",
+        "devexpress.win.treelist.nuspec",
+        "lib/net462/DevExpress.XtraTreeList.v26.1.dll",
+        "lib/net462/DevExpress.XtraTreeList.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.TreeList.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraTreeList.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraTreeList.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraTreeList.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.TreeMap/26.1.7": {
+      "sha512": "ex4Vde18ZOmYm1oGxFEHJSuiwZJ5nOxT5Q4p3JBHoTggPsad6xiKEt864rmyKiS5QA7DjBiINFb0JihxAa8U8A==",
+      "type": "package",
+      "path": "devexpress.win.treemap/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.treemap.26.1.7.nupkg.sha512",
+        "devexpress.win.treemap.nuspec",
+        "lib/net462/DevExpress.XtraTreeMap.v26.1.UI.dll",
+        "lib/net462/DevExpress.XtraTreeMap.v26.1.UI.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.TreeMap.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraTreeMap.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraTreeMap.v26.1.UI.dll",
+        "lib/net8.0-windows/DevExpress.XtraTreeMap.v26.1.UI.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Win.VerticalGrid/26.1.7": {
+      "sha512": "FEr1tdUli/wu27kLugDa7lNqFMezkM3R2LhIk04g4s0/PyZNIgXbDe+ANN0oD5gJt880Peo/gJxazlPtrEm4WA==",
+      "type": "package",
+      "path": "devexpress.win.verticalgrid/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.win.verticalgrid.26.1.7.nupkg.sha512",
+        "devexpress.win.verticalgrid.nuspec",
+        "lib/net462/DevExpress.XtraVerticalGrid.v26.1.dll",
+        "lib/net462/DevExpress.XtraVerticalGrid.v26.1.xml",
+        "lib/net8.0-windows/Design/WinForms/Server/DevExpress.Design.Routing.Win.VerticalGrid.v26.1.dll",
+        "lib/net8.0-windows/Design/WinForms/Server/lib/DevExpress.XtraVerticalGrid.v26.1.Design.dll",
+        "lib/net8.0-windows/DevExpress.XtraVerticalGrid.v26.1.dll",
+        "lib/net8.0-windows/DevExpress.XtraVerticalGrid.v26.1.xml",
+        "readme.md",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "DevExpress.Xpo/26.1.7": {
+      "sha512": "kyG4rnzEqlymkH0xu9c4eL0ObAJ41KQvdmBmBtG9EVXaWWFRX9PVIw7ZG4QjUWGCs0HZRYuLMBiSKsLBiEKpmw==",
+      "type": "package",
+      "path": "devexpress.xpo/26.1.7",
+      "hasTools": true,
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "devexpress.xpo.26.1.7.nupkg.sha512",
+        "devexpress.xpo.nuspec",
+        "lib/net462/DevExpress.Xpo.v26.1.dll",
+        "lib/net462/DevExpress.Xpo.v26.1.xml",
+        "lib/net8.0/DevExpress.Xpo.v26.1.dll",
+        "lib/net8.0/DevExpress.Xpo.v26.1.xml",
+        "tools/VisualStudioToolsManifest.xml"
+      ]
+    },
+    "Microsoft.Extensions.Configuration/8.0.0": {
+      "sha512": "0J/9YNXTMWSZP2p2+nvl8p71zpSwokZXZuJW+VjdErkegAnFdO1XlqtA62SJtgVYHdKu3uPxJHcMR/r35HwFBA==",
+      "type": "package",
+      "path": "microsoft.extensions.configuration/8.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/Microsoft.Extensions.Configuration.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net6.0/_._",
+        "buildTransitive/netcoreapp2.0/Microsoft.Extensions.Configuration.targets",
+        "lib/net462/Microsoft.Extensions.Configuration.dll",
+        "lib/net462/Microsoft.Extensions.Configuration.xml",
+        "lib/net6.0/Microsoft.Extensions.Configuration.dll",
+        "lib/net6.0/Microsoft.Extensions.Configuration.xml",
+        "lib/net7.0/Microsoft.Extensions.Configuration.dll",
+        "lib/net7.0/Microsoft.Extensions.Configuration.xml",
+        "lib/net8.0/Microsoft.Extensions.Configuration.dll",
+        "lib/net8.0/Microsoft.Extensions.Configuration.xml",
+        "lib/netstandard2.0/Microsoft.Extensions.Configuration.dll",
+        "lib/netstandard2.0/Microsoft.Extensions.Configuration.xml",
+        "microsoft.extensions.configuration.8.0.0.nupkg.sha512",
+        "microsoft.extensions.configuration.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "Microsoft.Extensions.Configuration.Abstractions/8.0.0": {
+      "sha512": "3lE/iLSutpgX1CC0NOW70FJoGARRHbyKmG7dc0klnUZ9Dd9hS6N/POPWhKhMLCEuNN5nXEY5agmlFtH562vqhQ==",
+      "type": "package",
+      "path": "microsoft.extensions.configuration.abstractions/8.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/Microsoft.Extensions.Configuration.Abstractions.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net6.0/_._",
+        "buildTransitive/netcoreapp2.0/Microsoft.Extensions.Configuration.Abstractions.targets",
+        "lib/net462/Microsoft.Extensions.Configuration.Abstractions.dll",
+        "lib/net462/Microsoft.Extensions.Configuration.Abstractions.xml",
+        "lib/net6.0/Microsoft.Extensions.Configuration.Abstractions.dll",
+        "lib/net6.0/Microsoft.Extensions.Configuration.Abstractions.xml",
+        "lib/net7.0/Microsoft.Extensions.Configuration.Abstractions.dll",
+        "lib/net7.0/Microsoft.Extensions.Configuration.Abstractions.xml",
+        "lib/net8.0/Microsoft.Extensions.Configuration.Abstractions.dll",
+        "lib/net8.0/Microsoft.Extensions.Configuration.Abstractions.xml",
+        "lib/netstandard2.0/Microsoft.Extensions.Configuration.Abstractions.dll",
+        "lib/netstandard2.0/Microsoft.Extensions.Configuration.Abstractions.xml",
+        "microsoft.extensions.configuration.abstractions.8.0.0.nupkg.sha512",
+        "microsoft.extensions.configuration.abstractions.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "Microsoft.Extensions.Configuration.FileExtensions/8.0.1": {
+      "sha512": "EJzSNO9oaAXnTdtdNO6npPRsIIeZCBSNmdQ091VDO7fBiOtJAAeEq6dtrVXIi3ZyjC5XRSAtVvF8SzcneRHqKQ==",
+      "type": "package",
+      "path": "microsoft.extensions.configuration.fileextensions/8.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/Microsoft.Extensions.Configuration.FileExtensions.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net6.0/_._",
+        "buildTransitive/netcoreapp2.0/Microsoft.Extensions.Configuration.FileExtensions.targets",
+        "lib/net462/Microsoft.Extensions.Configuration.FileExtensions.dll",
+        "lib/net462/Microsoft.Extensions.Configuration.FileExtensions.xml",
+        "lib/net6.0/Microsoft.Extensions.Configuration.FileExtensions.dll",
+        "lib/net6.0/Microsoft.Extensions.Configuration.FileExtensions.xml",
+        "lib/net7.0/Microsoft.Extensions.Configuration.FileExtensions.dll",
+        "lib/net7.0/Microsoft.Extensions.Configuration.FileExtensions.xml",
+        "lib/net8.0/Microsoft.Extensions.Configuration.FileExtensions.dll",
+        "lib/net8.0/Microsoft.Extensions.Configuration.FileExtensions.xml",
+        "lib/netstandard2.0/Microsoft.Extensions.Configuration.FileExtensions.dll",
+        "lib/netstandard2.0/Microsoft.Extensions.Configuration.FileExtensions.xml",
+        "microsoft.extensions.configuration.fileextensions.8.0.1.nupkg.sha512",
+        "microsoft.extensions.configuration.fileextensions.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "Microsoft.Extensions.Configuration.Json/8.0.1": {
+      "sha512": "L89DLNuimOghjV3tLx0ArFDwVEJD6+uGB3BMCMX01kaLzXkaXHb2021xOMl2QOxUxbdePKUZsUY7n2UUkycjRg==",
+      "type": "package",
+      "path": "microsoft.extensions.configuration.json/8.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/Microsoft.Extensions.Configuration.Json.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net6.0/_._",
+        "buildTransitive/netcoreapp2.0/Microsoft.Extensions.Configuration.Json.targets",
+        "lib/net462/Microsoft.Extensions.Configuration.Json.dll",
+        "lib/net462/Microsoft.Extensions.Configuration.Json.xml",
+        "lib/net6.0/Microsoft.Extensions.Configuration.Json.dll",
+        "lib/net6.0/Microsoft.Extensions.Configuration.Json.xml",
+        "lib/net7.0/Microsoft.Extensions.Configuration.Json.dll",
+        "lib/net7.0/Microsoft.Extensions.Configuration.Json.xml",
+        "lib/net8.0/Microsoft.Extensions.Configuration.Json.dll",
+        "lib/net8.0/Microsoft.Extensions.Configuration.Json.xml",
+        "lib/netstandard2.0/Microsoft.Extensions.Configuration.Json.dll",
+        "lib/netstandard2.0/Microsoft.Extensions.Configuration.Json.xml",
+        "lib/netstandard2.1/Microsoft.Extensions.Configuration.Json.dll",
+        "lib/netstandard2.1/Microsoft.Extensions.Configuration.Json.xml",
+        "microsoft.extensions.configuration.json.8.0.1.nupkg.sha512",
+        "microsoft.extensions.configuration.json.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "Microsoft.Extensions.DependencyInjection/8.0.1": {
+      "sha512": "BmANAnR5Xd4Oqw7yQ75xOAYODybZQRzdeNucg7kS5wWKd2PNnMdYtJ2Vciy0QLylRmv42DGl5+AFL9izA6F1Rw==",
+      "type": "package",
+      "path": "microsoft.extensions.dependencyinjection/8.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/Microsoft.Extensions.DependencyInjection.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net6.0/_._",
+        "buildTransitive/netcoreapp2.0/Microsoft.Extensions.DependencyInjection.targets",
+        "lib/net462/Microsoft.Extensions.DependencyInjection.dll",
+        "lib/net462/Microsoft.Extensions.DependencyInjection.xml",
+        "lib/net6.0/Microsoft.Extensions.DependencyInjection.dll",
+        "lib/net6.0/Microsoft.Extensions.DependencyInjection.xml",
+        "lib/net7.0/Microsoft.Extensions.DependencyInjection.dll",
+        "lib/net7.0/Microsoft.Extensions.DependencyInjection.xml",
+        "lib/net8.0/Microsoft.Extensions.DependencyInjection.dll",
+        "lib/net8.0/Microsoft.Extensions.DependencyInjection.xml",
+        "lib/netstandard2.0/Microsoft.Extensions.DependencyInjection.dll",
+        "lib/netstandard2.0/Microsoft.Extensions.DependencyInjection.xml",
+        "lib/netstandard2.1/Microsoft.Extensions.DependencyInjection.dll",
+        "lib/netstandard2.1/Microsoft.Extensions.DependencyInjection.xml",
+        "microsoft.extensions.dependencyinjection.8.0.1.nupkg.sha512",
+        "microsoft.extensions.dependencyinjection.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "Microsoft.Extensions.DependencyInjection.Abstractions/8.0.2": {
+      "sha512": "3iE7UF7MQkCv1cxzCahz+Y/guQbTqieyxyaWKhrRO91itI9cOKO76OHeQDahqG4MmW5umr3CcCvGmK92lWNlbg==",
+      "type": "package",
+      "path": "microsoft.extensions.dependencyinjection.abstractions/8.0.2",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/Microsoft.Extensions.DependencyInjection.Abstractions.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net6.0/_._",
+        "buildTransitive/netcoreapp2.0/Microsoft.Extensions.DependencyInjection.Abstractions.targets",
+        "lib/net462/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+        "lib/net462/Microsoft.Extensions.DependencyInjection.Abstractions.xml",
+        "lib/net6.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+        "lib/net6.0/Microsoft.Extensions.DependencyInjection.Abstractions.xml",
+        "lib/net7.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+        "lib/net7.0/Microsoft.Extensions.DependencyInjection.Abstractions.xml",
+        "lib/net8.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+        "lib/net8.0/Microsoft.Extensions.DependencyInjection.Abstractions.xml",
+        "lib/netstandard2.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+        "lib/netstandard2.0/Microsoft.Extensions.DependencyInjection.Abstractions.xml",
+        "lib/netstandard2.1/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+        "lib/netstandard2.1/Microsoft.Extensions.DependencyInjection.Abstractions.xml",
+        "microsoft.extensions.dependencyinjection.abstractions.8.0.2.nupkg.sha512",
+        "microsoft.extensions.dependencyinjection.abstractions.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "Microsoft.Extensions.FileProviders.Abstractions/8.0.0": {
+      "sha512": "ZbaMlhJlpisjuWbvXr4LdAst/1XxH3vZ6A0BsgTphZ2L4PGuxRLz7Jr/S7mkAAnOn78Vu0fKhEgNF5JO3zfjqQ==",
+      "type": "package",
+      "path": "microsoft.extensions.fileproviders.abstractions/8.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/Microsoft.Extensions.FileProviders.Abstractions.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net6.0/_._",
+        "buildTransitive/netcoreapp2.0/Microsoft.Extensions.FileProviders.Abstractions.targets",
+        "lib/net462/Microsoft.Extensions.FileProviders.Abstractions.dll",
+        "lib/net462/Microsoft.Extensions.FileProviders.Abstractions.xml",
+        "lib/net6.0/Microsoft.Extensions.FileProviders.Abstractions.dll",
+        "lib/net6.0/Microsoft.Extensions.FileProviders.Abstractions.xml",
+        "lib/net8.0/Microsoft.Extensions.FileProviders.Abstractions.dll",
+        "lib/net8.0/Microsoft.Extensions.FileProviders.Abstractions.xml",
+        "lib/netstandard2.0/Microsoft.Extensions.FileProviders.Abstractions.dll",
+        "lib/netstandard2.0/Microsoft.Extensions.FileProviders.Abstractions.xml",
+        "microsoft.extensions.fileproviders.abstractions.8.0.0.nupkg.sha512",
+        "microsoft.extensions.fileproviders.abstractions.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "Microsoft.Extensions.FileProviders.Physical/8.0.0": {
+      "sha512": "UboiXxpPUpwulHvIAVE36Knq0VSHaAmfrFkegLyBZeaADuKezJ/AIXYAW8F5GBlGk/VaibN2k/Zn1ca8YAfVdA==",
+      "type": "package",
+      "path": "microsoft.extensions.fileproviders.physical/8.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/Microsoft.Extensions.FileProviders.Physical.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net6.0/_._",
+        "buildTransitive/netcoreapp2.0/Microsoft.Extensions.FileProviders.Physical.targets",
+        "lib/net462/Microsoft.Extensions.FileProviders.Physical.dll",
+        "lib/net462/Microsoft.Extensions.FileProviders.Physical.xml",
+        "lib/net6.0/Microsoft.Extensions.FileProviders.Physical.dll",
+        "lib/net6.0/Microsoft.Extensions.FileProviders.Physical.xml",
+        "lib/net7.0/Microsoft.Extensions.FileProviders.Physical.dll",
+        "lib/net7.0/Microsoft.Extensions.FileProviders.Physical.xml",
+        "lib/net8.0/Microsoft.Extensions.FileProviders.Physical.dll",
+        "lib/net8.0/Microsoft.Extensions.FileProviders.Physical.xml",
+        "lib/netstandard2.0/Microsoft.Extensions.FileProviders.Physical.dll",
+        "lib/netstandard2.0/Microsoft.Extensions.FileProviders.Physical.xml",
+        "microsoft.extensions.fileproviders.physical.8.0.0.nupkg.sha512",
+        "microsoft.extensions.fileproviders.physical.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "Microsoft.Extensions.FileSystemGlobbing/8.0.0": {
+      "sha512": "OK+670i7esqlQrPjdIKRbsyMCe9g5kSLpRRQGSr4Q58AOYEe/hCnfLZprh7viNisSUUQZmMrbbuDaIrP+V1ebQ==",
+      "type": "package",
+      "path": "microsoft.extensions.filesystemglobbing/8.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/Microsoft.Extensions.FileSystemGlobbing.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net6.0/_._",
+        "buildTransitive/netcoreapp2.0/Microsoft.Extensions.FileSystemGlobbing.targets",
+        "lib/net462/Microsoft.Extensions.FileSystemGlobbing.dll",
+        "lib/net462/Microsoft.Extensions.FileSystemGlobbing.xml",
+        "lib/net6.0/Microsoft.Extensions.FileSystemGlobbing.dll",
+        "lib/net6.0/Microsoft.Extensions.FileSystemGlobbing.xml",
+        "lib/net7.0/Microsoft.Extensions.FileSystemGlobbing.dll",
+        "lib/net7.0/Microsoft.Extensions.FileSystemGlobbing.xml",
+        "lib/net8.0/Microsoft.Extensions.FileSystemGlobbing.dll",
+        "lib/net8.0/Microsoft.Extensions.FileSystemGlobbing.xml",
+        "lib/netstandard2.0/Microsoft.Extensions.FileSystemGlobbing.dll",
+        "lib/netstandard2.0/Microsoft.Extensions.FileSystemGlobbing.xml",
+        "microsoft.extensions.filesystemglobbing.8.0.0.nupkg.sha512",
+        "microsoft.extensions.filesystemglobbing.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "Microsoft.Extensions.ObjectPool/8.0.10": {
+      "sha512": "u7gAG7JgxF8VSJUGPSudAcPxOt+ymJKQCSxNRxiuKV+klCQbHljQR75SilpedCTfhPWDhtUwIJpnDVtspr9nMg==",
+      "type": "package",
+      "path": "microsoft.extensions.objectpool/8.0.10",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "THIRD-PARTY-NOTICES.TXT",
+        "lib/net462/Microsoft.Extensions.ObjectPool.dll",
+        "lib/net462/Microsoft.Extensions.ObjectPool.xml",
+        "lib/net8.0/Microsoft.Extensions.ObjectPool.dll",
+        "lib/net8.0/Microsoft.Extensions.ObjectPool.xml",
+        "lib/netstandard2.0/Microsoft.Extensions.ObjectPool.dll",
+        "lib/netstandard2.0/Microsoft.Extensions.ObjectPool.xml",
+        "microsoft.extensions.objectpool.8.0.10.nupkg.sha512",
+        "microsoft.extensions.objectpool.nuspec"
+      ]
+    },
+    "Microsoft.Extensions.Primitives/8.0.0": {
+      "sha512": "bXJEZrW9ny8vjMF1JV253WeLhpEVzFo1lyaZu1vQ4ZxWUlVvknZ/+ftFgVheLubb4eZPSwwxBeqS1JkCOjxd8g==",
+      "type": "package",
+      "path": "microsoft.extensions.primitives/8.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/Microsoft.Extensions.Primitives.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net6.0/_._",
+        "buildTransitive/netcoreapp2.0/Microsoft.Extensions.Primitives.targets",
+        "lib/net462/Microsoft.Extensions.Primitives.dll",
+        "lib/net462/Microsoft.Extensions.Primitives.xml",
+        "lib/net6.0/Microsoft.Extensions.Primitives.dll",
+        "lib/net6.0/Microsoft.Extensions.Primitives.xml",
+        "lib/net7.0/Microsoft.Extensions.Primitives.dll",
+        "lib/net7.0/Microsoft.Extensions.Primitives.xml",
+        "lib/net8.0/Microsoft.Extensions.Primitives.dll",
+        "lib/net8.0/Microsoft.Extensions.Primitives.xml",
+        "lib/netstandard2.0/Microsoft.Extensions.Primitives.dll",
+        "lib/netstandard2.0/Microsoft.Extensions.Primitives.xml",
+        "microsoft.extensions.primitives.8.0.0.nupkg.sha512",
+        "microsoft.extensions.primitives.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "runtime.native.System.Data.SqlClient.sni/4.7.0": {
+      "sha512": "9kyFSIdN3T0qjDQ2R0HRXYIhS3l5psBzQi6qqhdLz+SzFyEy4sVxNOke+yyYv8Cu8rPER12c3RDjLT8wF3WBYQ==",
+      "type": "package",
+      "path": "runtime.native.system.data.sqlclient.sni/4.7.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.TXT",
+        "THIRD-PARTY-NOTICES.TXT",
+        "runtime.native.system.data.sqlclient.sni.4.7.0.nupkg.sha512",
+        "runtime.native.system.data.sqlclient.sni.nuspec",
+        "useSharedDesignerContext.txt",
+        "version.txt"
+      ]
+    },
+    "runtime.win-arm64.runtime.native.System.Data.SqlClient.sni/4.4.0": {
+      "sha512": "LbrynESTp3bm5O/+jGL8v0Qg5SJlTV08lpIpFesXjF6uGNMWqFnUQbYBJwZTeua6E/Y7FIM1C54Ey1btLWupdg==",
+      "type": "package",
+      "path": "runtime.win-arm64.runtime.native.system.data.sqlclient.sni/4.4.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "ThirdPartyNotices.txt",
+        "dotnet_library_license.txt",
+        "runtime.win-arm64.runtime.native.system.data.sqlclient.sni.4.4.0.nupkg.sha512",
+        "runtime.win-arm64.runtime.native.system.data.sqlclient.sni.nuspec",
+        "runtimes/win-arm64/native/sni.dll",
+        "useSharedDesignerContext.txt",
+        "version.txt"
+      ]
+    },
+    "runtime.win-x64.runtime.native.System.Data.SqlClient.sni/4.4.0": {
+      "sha512": "38ugOfkYJqJoX9g6EYRlZB5U2ZJH51UP8ptxZgdpS07FgOEToV+lS11ouNK2PM12Pr6X/PpT5jK82G3DwH/SxQ==",
+      "type": "package",
+      "path": "runtime.win-x64.runtime.native.system.data.sqlclient.sni/4.4.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "ThirdPartyNotices.txt",
+        "dotnet_library_license.txt",
+        "runtime.win-x64.runtime.native.system.data.sqlclient.sni.4.4.0.nupkg.sha512",
+        "runtime.win-x64.runtime.native.system.data.sqlclient.sni.nuspec",
+        "runtimes/win-x64/native/sni.dll",
+        "useSharedDesignerContext.txt",
+        "version.txt"
+      ]
+    },
+    "runtime.win-x86.runtime.native.System.Data.SqlClient.sni/4.4.0": {
+      "sha512": "YhEdSQUsTx+C8m8Bw7ar5/VesXvCFMItyZF7G1AUY+OM0VPZUOeAVpJ4Wl6fydBGUYZxojTDR3I6Bj/+BPkJNA==",
+      "type": "package",
+      "path": "runtime.win-x86.runtime.native.system.data.sqlclient.sni/4.4.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "ThirdPartyNotices.txt",
+        "dotnet_library_license.txt",
+        "runtime.win-x86.runtime.native.system.data.sqlclient.sni.4.4.0.nupkg.sha512",
+        "runtime.win-x86.runtime.native.system.data.sqlclient.sni.nuspec",
+        "runtimes/win-x86/native/sni.dll",
+        "useSharedDesignerContext.txt",
+        "version.txt"
+      ]
+    },
+    "System.Data.OleDb/8.0.1": {
+      "sha512": "RO+/y2ggU5956uQDRXdjA1e2l5yJ4rTWNX76eZ+3sgtYGqGapCe2kQCyiUci+/y6Fyb21Irp4RQEdfrIiuYrxQ==",
+      "type": "package",
+      "path": "system.data.oledb/8.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/System.Data.OleDb.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net6.0/_._",
+        "buildTransitive/netcoreapp2.0/System.Data.OleDb.targets",
+        "lib/net462/System.Data.OleDb.dll",
+        "lib/net462/System.Data.OleDb.xml",
+        "lib/net6.0/System.Data.OleDb.dll",
+        "lib/net6.0/System.Data.OleDb.xml",
+        "lib/net7.0/System.Data.OleDb.dll",
+        "lib/net7.0/System.Data.OleDb.xml",
+        "lib/net8.0/System.Data.OleDb.dll",
+        "lib/net8.0/System.Data.OleDb.xml",
+        "lib/netstandard2.0/System.Data.OleDb.dll",
+        "lib/netstandard2.0/System.Data.OleDb.xml",
+        "runtimes/win/lib/net6.0/System.Data.OleDb.dll",
+        "runtimes/win/lib/net6.0/System.Data.OleDb.xml",
+        "runtimes/win/lib/net7.0/System.Data.OleDb.dll",
+        "runtimes/win/lib/net7.0/System.Data.OleDb.xml",
+        "runtimes/win/lib/net8.0/System.Data.OleDb.dll",
+        "runtimes/win/lib/net8.0/System.Data.OleDb.xml",
+        "system.data.oledb.8.0.1.nupkg.sha512",
+        "system.data.oledb.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "System.Data.SqlClient/4.8.6": {
+      "sha512": "2Ij/LCaTQRyAi5lAv7UUTV9R2FobC8xN9mE0fXBZohum/xLl8IZVmE98Rq5ugQHjCgTBRKqpXRb4ORulRdA6Ig==",
+      "type": "package",
+      "path": "system.data.sqlclient/4.8.6",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "THIRD-PARTY-NOTICES.TXT",
+        "lib/MonoAndroid10/_._",
+        "lib/MonoTouch10/_._",
+        "lib/net451/System.Data.SqlClient.dll",
+        "lib/net46/System.Data.SqlClient.dll",
+        "lib/net461/System.Data.SqlClient.dll",
+        "lib/net461/System.Data.SqlClient.xml",
+        "lib/netcoreapp2.1/System.Data.SqlClient.dll",
+        "lib/netcoreapp2.1/System.Data.SqlClient.xml",
+        "lib/netstandard1.2/System.Data.SqlClient.dll",
+        "lib/netstandard1.2/System.Data.SqlClient.xml",
+        "lib/netstandard1.3/System.Data.SqlClient.dll",
+        "lib/netstandard1.3/System.Data.SqlClient.xml",
+        "lib/netstandard2.0/System.Data.SqlClient.dll",
+        "lib/netstandard2.0/System.Data.SqlClient.xml",
+        "lib/xamarinios10/_._",
+        "lib/xamarinmac20/_._",
+        "lib/xamarintvos10/_._",
+        "lib/xamarinwatchos10/_._",
+        "ref/MonoAndroid10/_._",
+        "ref/MonoTouch10/_._",
+        "ref/net451/System.Data.SqlClient.dll",
+        "ref/net46/System.Data.SqlClient.dll",
+        "ref/net461/System.Data.SqlClient.dll",
+        "ref/net461/System.Data.SqlClient.xml",
+        "ref/netcoreapp2.1/System.Data.SqlClient.dll",
+        "ref/netcoreapp2.1/System.Data.SqlClient.xml",
+        "ref/netstandard1.2/System.Data.SqlClient.dll",
+        "ref/netstandard1.2/System.Data.SqlClient.xml",
+        "ref/netstandard1.2/de/System.Data.SqlClient.xml",
+        "ref/netstandard1.2/es/System.Data.SqlClient.xml",
+        "ref/netstandard1.2/fr/System.Data.SqlClient.xml",
+        "ref/netstandard1.2/it/System.Data.SqlClient.xml",
+        "ref/netstandard1.2/ja/System.Data.SqlClient.xml",
+        "ref/netstandard1.2/ko/System.Data.SqlClient.xml",
+        "ref/netstandard1.2/ru/System.Data.SqlClient.xml",
+        "ref/netstandard1.2/zh-hans/System.Data.SqlClient.xml",
+        "ref/netstandard1.2/zh-hant/System.Data.SqlClient.xml",
+        "ref/netstandard1.3/System.Data.SqlClient.dll",
+        "ref/netstandard1.3/System.Data.SqlClient.xml",
+        "ref/netstandard1.3/de/System.Data.SqlClient.xml",
+        "ref/netstandard1.3/es/System.Data.SqlClient.xml",
+        "ref/netstandard1.3/fr/System.Data.SqlClient.xml",
+        "ref/netstandard1.3/it/System.Data.SqlClient.xml",
+        "ref/netstandard1.3/ja/System.Data.SqlClient.xml",
+        "ref/netstandard1.3/ko/System.Data.SqlClient.xml",
+        "ref/netstandard1.3/ru/System.Data.SqlClient.xml",
+        "ref/netstandard1.3/zh-hans/System.Data.SqlClient.xml",
+        "ref/netstandard1.3/zh-hant/System.Data.SqlClient.xml",
+        "ref/netstandard2.0/System.Data.SqlClient.dll",
+        "ref/netstandard2.0/System.Data.SqlClient.xml",
+        "ref/xamarinios10/_._",
+        "ref/xamarinmac20/_._",
+        "ref/xamarintvos10/_._",
+        "ref/xamarinwatchos10/_._",
+        "runtimes/unix/lib/netcoreapp2.1/System.Data.SqlClient.dll",
+        "runtimes/unix/lib/netcoreapp2.1/System.Data.SqlClient.xml",
+        "runtimes/unix/lib/netstandard1.3/System.Data.SqlClient.dll",
+        "runtimes/unix/lib/netstandard2.0/System.Data.SqlClient.dll",
+        "runtimes/unix/lib/netstandard2.0/System.Data.SqlClient.xml",
+        "runtimes/win/lib/net451/System.Data.SqlClient.dll",
+        "runtimes/win/lib/net46/System.Data.SqlClient.dll",
+        "runtimes/win/lib/net461/System.Data.SqlClient.dll",
+        "runtimes/win/lib/net461/System.Data.SqlClient.xml",
+        "runtimes/win/lib/netcoreapp2.1/System.Data.SqlClient.dll",
+        "runtimes/win/lib/netcoreapp2.1/System.Data.SqlClient.xml",
+        "runtimes/win/lib/netstandard1.3/System.Data.SqlClient.dll",
+        "runtimes/win/lib/netstandard2.0/System.Data.SqlClient.dll",
+        "runtimes/win/lib/netstandard2.0/System.Data.SqlClient.xml",
+        "runtimes/win/lib/uap10.0.16299/System.Data.SqlClient.dll",
+        "runtimes/win/lib/uap10.0.16299/System.Data.SqlClient.xml",
+        "system.data.sqlclient.4.8.6.nupkg.sha512",
+        "system.data.sqlclient.nuspec",
+        "useSharedDesignerContext.txt",
+        "version.txt"
+      ]
+    },
+    "System.ServiceModel.Http/8.1.2": {
+      "sha512": "2HoneRUCHB8kKQcuAladR16mIHuyi5f9DrrNnTjkaICv5X7YuwoI7GSrp9GTkRSxC4ddNcjMdwE01Rm0sPgoMw==",
+      "type": "package",
+      "path": "system.servicemodel.http/8.1.2",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "README.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "lib/MonoAndroid10/_._",
+        "lib/MonoTouch10/_._",
+        "lib/net462/System.ServiceModel.Http.dll",
+        "lib/net462/System.ServiceModel.Http.pdb",
+        "lib/net8.0/System.ServiceModel.Http.dll",
+        "lib/net8.0/System.ServiceModel.Http.pdb",
+        "lib/net8.0/cs/System.ServiceModel.Http.resources.dll",
+        "lib/net8.0/de/System.ServiceModel.Http.resources.dll",
+        "lib/net8.0/es/System.ServiceModel.Http.resources.dll",
+        "lib/net8.0/fr/System.ServiceModel.Http.resources.dll",
+        "lib/net8.0/it/System.ServiceModel.Http.resources.dll",
+        "lib/net8.0/ja/System.ServiceModel.Http.resources.dll",
+        "lib/net8.0/ko/System.ServiceModel.Http.resources.dll",
+        "lib/net8.0/pl/System.ServiceModel.Http.resources.dll",
+        "lib/net8.0/pt-BR/System.ServiceModel.Http.resources.dll",
+        "lib/net8.0/ru/System.ServiceModel.Http.resources.dll",
+        "lib/net8.0/tr/System.ServiceModel.Http.resources.dll",
+        "lib/net8.0/zh-Hans/System.ServiceModel.Http.resources.dll",
+        "lib/net8.0/zh-Hant/System.ServiceModel.Http.resources.dll",
+        "lib/netstandard2.0/System.ServiceModel.Http.dll",
+        "lib/netstandard2.0/System.ServiceModel.Http.pdb",
+        "lib/xamarinios10/_._",
+        "lib/xamarinmac20/_._",
+        "lib/xamarintvos10/_._",
+        "lib/xamarinwatchos10/_._",
+        "ref/net462/System.ServiceModel.Http.dll",
+        "ref/net8.0/System.ServiceModel.Http.dll",
+        "ref/netcoreapp2.0/_._",
+        "ref/netstandard2.0/System.ServiceModel.Http.dll",
+        "system.servicemodel.http.8.1.2.nupkg.sha512",
+        "system.servicemodel.http.nuspec"
+      ]
+    },
+    "System.ServiceModel.NetFramingBase/8.1.2": {
+      "sha512": "XDNsiI4Lrv4scb10salZNbUDJNYj3Qm39KeN9uulKXbgcxF/fNC+hCrLDAhNz/rIqxOeRB/JCfQ4A/Ha0hFAWg==",
+      "type": "package",
+      "path": "system.servicemodel.netframingbase/8.1.2",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "README.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "lib/net8.0/System.ServiceModel.NetFramingBase.dll",
+        "lib/net8.0/System.ServiceModel.NetFramingBase.pdb",
+        "lib/net8.0/cs/System.ServiceModel.NetFramingBase.resources.dll",
+        "lib/net8.0/de/System.ServiceModel.NetFramingBase.resources.dll",
+        "lib/net8.0/es/System.ServiceModel.NetFramingBase.resources.dll",
+        "lib/net8.0/fr/System.ServiceModel.NetFramingBase.resources.dll",
+        "lib/net8.0/it/System.ServiceModel.NetFramingBase.resources.dll",
+        "lib/net8.0/ja/System.ServiceModel.NetFramingBase.resources.dll",
+        "lib/net8.0/ko/System.ServiceModel.NetFramingBase.resources.dll",
+        "lib/net8.0/pl/System.ServiceModel.NetFramingBase.resources.dll",
+        "lib/net8.0/pt-BR/System.ServiceModel.NetFramingBase.resources.dll",
+        "lib/net8.0/ru/System.ServiceModel.NetFramingBase.resources.dll",
+        "lib/net8.0/tr/System.ServiceModel.NetFramingBase.resources.dll",
+        "lib/net8.0/zh-Hans/System.ServiceModel.NetFramingBase.resources.dll",
+        "lib/net8.0/zh-Hant/System.ServiceModel.NetFramingBase.resources.dll",
+        "ref/net8.0/System.ServiceModel.NetFramingBase.dll",
+        "system.servicemodel.netframingbase.8.1.2.nupkg.sha512",
+        "system.servicemodel.netframingbase.nuspec"
+      ]
+    },
+    "System.ServiceModel.NetTcp/8.1.2": {
+      "sha512": "+H4KpATeOPxGfl8JlMpv+a7h6ZIItIhHXJRr+0/KKAP49TjHXybaNwFrUbpasAMVE+D+8M96GxRevzcqvahfAQ==",
+      "type": "package",
+      "path": "system.servicemodel.nettcp/8.1.2",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "README.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "lib/MonoAndroid10/_._",
+        "lib/MonoTouch10/_._",
+        "lib/net462/System.ServiceModel.NetTcp.dll",
+        "lib/net462/System.ServiceModel.NetTcp.pdb",
+        "lib/net8.0/System.ServiceModel.NetTcp.dll",
+        "lib/net8.0/System.ServiceModel.NetTcp.pdb",
+        "lib/net8.0/cs/System.ServiceModel.NetTcp.resources.dll",
+        "lib/net8.0/de/System.ServiceModel.NetTcp.resources.dll",
+        "lib/net8.0/es/System.ServiceModel.NetTcp.resources.dll",
+        "lib/net8.0/fr/System.ServiceModel.NetTcp.resources.dll",
+        "lib/net8.0/it/System.ServiceModel.NetTcp.resources.dll",
+        "lib/net8.0/ja/System.ServiceModel.NetTcp.resources.dll",
+        "lib/net8.0/ko/System.ServiceModel.NetTcp.resources.dll",
+        "lib/net8.0/pl/System.ServiceModel.NetTcp.resources.dll",
+        "lib/net8.0/pt-BR/System.ServiceModel.NetTcp.resources.dll",
+        "lib/net8.0/ru/System.ServiceModel.NetTcp.resources.dll",
+        "lib/net8.0/tr/System.ServiceModel.NetTcp.resources.dll",
+        "lib/net8.0/zh-Hans/System.ServiceModel.NetTcp.resources.dll",
+        "lib/net8.0/zh-Hant/System.ServiceModel.NetTcp.resources.dll",
+        "lib/netstandard2.0/System.ServiceModel.NetTcp.dll",
+        "lib/netstandard2.0/System.ServiceModel.NetTcp.pdb",
+        "lib/xamarinios10/_._",
+        "lib/xamarinmac20/_._",
+        "lib/xamarintvos10/_._",
+        "lib/xamarinwatchos10/_._",
+        "ref/net462/System.ServiceModel.NetTcp.dll",
+        "ref/net8.0/System.ServiceModel.NetTcp.dll",
+        "ref/netcoreapp2.0/_._",
+        "ref/netstandard2.0/System.ServiceModel.NetTcp.dll",
+        "system.servicemodel.nettcp.8.1.2.nupkg.sha512",
+        "system.servicemodel.nettcp.nuspec"
+      ]
+    },
+    "System.ServiceModel.Primitives/8.1.2": {
+      "sha512": "xlJ07FAUSDjPL/GhvVY1/KVPWn2ce056X4nHPwqAa5rkNLiNN5rqh6VcgMUoF6J7ckwhkVJ1vVx/K/47nyyR9g==",
+      "type": "package",
+      "path": "system.servicemodel.primitives/8.1.2",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "README.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "lib/MonoAndroid10/_._",
+        "lib/MonoTouch10/_._",
+        "lib/net462/System.ServiceModel.Duplex.dll",
+        "lib/net462/System.ServiceModel.Duplex.pdb",
+        "lib/net462/System.ServiceModel.Primitives.dll",
+        "lib/net462/System.ServiceModel.Primitives.pdb",
+        "lib/net462/System.ServiceModel.Security.dll",
+        "lib/net462/System.ServiceModel.Security.pdb",
+        "lib/net8.0/System.ServiceModel.Duplex.dll",
+        "lib/net8.0/System.ServiceModel.Duplex.pdb",
+        "lib/net8.0/System.ServiceModel.Primitives.dll",
+        "lib/net8.0/System.ServiceModel.Primitives.pdb",
+        "lib/net8.0/System.ServiceModel.Security.dll",
+        "lib/net8.0/System.ServiceModel.Security.pdb",
+        "lib/net8.0/System.ServiceModel.dll",
+        "lib/net8.0/System.ServiceModel.pdb",
+        "lib/net8.0/cs/System.ServiceModel.Primitives.resources.dll",
+        "lib/net8.0/de/System.ServiceModel.Primitives.resources.dll",
+        "lib/net8.0/es/System.ServiceModel.Primitives.resources.dll",
+        "lib/net8.0/fr/System.ServiceModel.Primitives.resources.dll",
+        "lib/net8.0/it/System.ServiceModel.Primitives.resources.dll",
+        "lib/net8.0/ja/System.ServiceModel.Primitives.resources.dll",
+        "lib/net8.0/ko/System.ServiceModel.Primitives.resources.dll",
+        "lib/net8.0/pl/System.ServiceModel.Primitives.resources.dll",
+        "lib/net8.0/pt-BR/System.ServiceModel.Primitives.resources.dll",
+        "lib/net8.0/ru/System.ServiceModel.Primitives.resources.dll",
+        "lib/net8.0/tr/System.ServiceModel.Primitives.resources.dll",
+        "lib/net8.0/zh-Hans/System.ServiceModel.Primitives.resources.dll",
+        "lib/net8.0/zh-Hant/System.ServiceModel.Primitives.resources.dll",
+        "lib/netstandard2.0/System.ServiceModel.Duplex.dll",
+        "lib/netstandard2.0/System.ServiceModel.Duplex.pdb",
+        "lib/netstandard2.0/System.ServiceModel.Primitives.dll",
+        "lib/netstandard2.0/System.ServiceModel.Primitives.pdb",
+        "lib/netstandard2.0/System.ServiceModel.Security.dll",
+        "lib/netstandard2.0/System.ServiceModel.Security.pdb",
+        "lib/xamarinios10/_._",
+        "lib/xamarinmac20/_._",
+        "lib/xamarintvos10/_._",
+        "lib/xamarinwatchos10/_._",
+        "ref/net462/System.ServiceModel.Duplex.dll",
+        "ref/net462/System.ServiceModel.Primitives.dll",
+        "ref/net462/System.ServiceModel.Security.dll",
+        "ref/net8.0/System.ServiceModel.Duplex.dll",
+        "ref/net8.0/System.ServiceModel.Primitives.dll",
+        "ref/net8.0/System.ServiceModel.Security.dll",
+        "ref/net8.0/System.ServiceModel.dll",
+        "ref/netcoreapp2.0/_._",
+        "ref/netstandard2.0/System.ServiceModel.Duplex.dll",
+        "ref/netstandard2.0/System.ServiceModel.Primitives.dll",
+        "ref/netstandard2.0/System.ServiceModel.Security.dll",
+        "system.servicemodel.primitives.8.1.2.nupkg.sha512",
+        "system.servicemodel.primitives.nuspec"
+      ]
+    }
+  },
+  "projectFileDependencyGroups": {
+    "net10.0-windows": [
+      "DevExpress.Win.Design >= 26.1.*"
+    ]
+  },
+  "packageFolders": {
+    "C:\\Users\\Moham\\.nuget\\packages\\": {},
+    "C:\\Program Files\\DevExpress 26.1\\Components\\Offline Packages": {}
+  },
+  "project": {
+    "version": "1.0.0",
+    "restore": {
+      "projectUniqueName": "C:\\NTP Proje\\SmartFashionInventory\\SmartFashionInventory\\SmartFashionInventory.csproj",
+      "projectName": "SmartFashionInventory",
+      "projectPath": "C:\\NTP Proje\\SmartFashionInventory\\SmartFashionInventory\\SmartFashionInventory.csproj",
+      "packagesPath": "C:\\Users\\Moham\\.nuget\\packages\\",
+      "outputPath": "C:\\NTP Proje\\SmartFashionInventory\\SmartFashionInventory\\obj\\",
+      "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files\\DevExpress 26.1\\Components\\Offline Packages"
+      ],
+      "configFilePaths": [
+        "C:\\Users\\Moham\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\DevExpress 26.1.config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+      ],
+      "originalTargetFrameworks": [
+        "net10.0-windows"
+      ],
+      "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\DevExpress 26.1\\Components\\System\\Components\\Packages": {},
+        "https://api.nuget.org/v3/index.json": {}
+      },
+      "frameworks": {
+        "net10.0-windows": {
+          "framework": "net10.0-windows7.0",
+          "targetAlias": "net10.0-windows",
+          "projectReferences": {}
+        }
+      },
+      "warningProperties": {
+        "warnAsError": [
+          "NU1605"
+        ]
+      },
+      "restoreAuditProperties": {
+        "enableAudit": "true",
+        "auditLevel": "low",
+        "auditMode": "all"
+      },
+      "SdkAnalysisLevel": "10.0.400"
+    },
+    "frameworks": {
+      "net10.0-windows": {
+        "framework": "net10.0-windows7.0",
+        "targetAlias": "net10.0-windows",
+        "dependencies": {
+          "DevExpress.Win.Design": {
+            "target": "Package",
+            "version": "[26.1.*, )"
+          }
+        },
+        "imports": [
+          "net461",
+          "net462",
+          "net47",
+          "net471",
+          "net472",
+          "net48",
+          "net481"
+        ],
+        "assetTargetFallback": true,
+        "warn": true,
+        "frameworkReferences": {
+          "Microsoft.NETCore.App": {
+            "privateAssets": "all"
+          },
+          "Microsoft.WindowsDesktop.App": {
+            "privateAssets": "none"
+          }
+        },
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
+        "packagesToPrune": {
+          "Microsoft.CSharp": "(,4.7.32767]",
+          "Microsoft.VisualBasic": "(,10.4.32767]",
+          "Microsoft.Win32.Primitives": "(,4.3.32767]",
+          "Microsoft.Win32.Registry": "(,5.0.32767]",
+          "Microsoft.Win32.Registry.AccessControl": "(,10.0.32767]",
+          "Microsoft.Win32.SystemEvents": "(,10.0.32767]",
+          "runtime.any.System.Collections": "(,4.3.32767]",
+          "runtime.any.System.Diagnostics.Tools": "(,4.3.32767]",
+          "runtime.any.System.Diagnostics.Tracing": "(,4.3.32767]",
+          "runtime.any.System.Globalization": "(,4.3.32767]",
+          "runtime.any.System.Globalization.Calendars": "(,4.3.32767]",
+          "runtime.any.System.IO": "(,4.3.32767]",
+          "runtime.any.System.Reflection": "(,4.3.32767]",
+          "runtime.any.System.Reflection.Extensions": "(,4.3.32767]",
+          "runtime.any.System.Reflection.Primitives": "(,4.3.32767]",
+          "runtime.any.System.Resources.ResourceManager": "(,4.3.32767]",
+          "runtime.any.System.Runtime": "(,4.3.32767]",
+          "runtime.any.System.Runtime.Handles": "(,4.3.32767]",
+          "runtime.any.System.Runtime.InteropServices": "(,4.3.32767]",
+          "runtime.any.System.Text.Encoding": "(,4.3.32767]",
+          "runtime.any.System.Text.Encoding.Extensions": "(,4.3.32767]",
+          "runtime.any.System.Threading.Tasks": "(,4.3.32767]",
+          "runtime.any.System.Threading.Timer": "(,4.3.32767]",
+          "runtime.aot.System.Collections": "(,4.3.32767]",
+          "runtime.aot.System.Diagnostics.Tools": "(,4.3.32767]",
+          "runtime.aot.System.Diagnostics.Tracing": "(,4.3.32767]",
+          "runtime.aot.System.Globalization": "(,4.3.32767]",
+          "runtime.aot.System.Globalization.Calendars": "(,4.3.32767]",
+          "runtime.aot.System.IO": "(,4.3.32767]",
+          "runtime.aot.System.Reflection": "(,4.3.32767]",
+          "runtime.aot.System.Reflection.Extensions": "(,4.3.32767]",
+          "runtime.aot.System.Reflection.Primitives": "(,4.3.32767]",
+          "runtime.aot.System.Resources.ResourceManager": "(,4.3.32767]",
+          "runtime.aot.System.Runtime": "(,4.3.32767]",
+          "runtime.aot.System.Runtime.Handles": "(,4.3.32767]",
+          "runtime.aot.System.Runtime.InteropServices": "(,4.3.32767]",
+          "runtime.aot.System.Text.Encoding": "(,4.3.32767]",
+          "runtime.aot.System.Text.Encoding.Extensions": "(,4.3.32767]",
+          "runtime.aot.System.Threading.Tasks": "(,4.3.32767]",
+          "runtime.aot.System.Threading.Timer": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.debian.9-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.debian.9-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.debian.9-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.debian.9-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.fedora.27-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.fedora.27-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.fedora.27-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.fedora.27-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.fedora.28-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.fedora.28-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.fedora.28-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.fedora.28-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.opensuse.42.3-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.opensuse.42.3-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.opensuse.42.3-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.opensuse.42.3-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography.Apple": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.ubuntu.18.04-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.ubuntu.18.04-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.ubuntu.18.04-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.ubuntu.18.04-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.unix.Microsoft.Win32.Primitives": "(,4.3.32767]",
+          "runtime.unix.System.Console": "(,4.3.32767]",
+          "runtime.unix.System.Diagnostics.Debug": "(,4.3.32767]",
+          "runtime.unix.System.IO.FileSystem": "(,4.3.32767]",
+          "runtime.unix.System.Net.Primitives": "(,4.3.32767]",
+          "runtime.unix.System.Net.Sockets": "(,4.3.32767]",
+          "runtime.unix.System.Private.Uri": "(,4.3.32767]",
+          "runtime.unix.System.Runtime.Extensions": "(,4.3.32767]",
+          "runtime.win.Microsoft.Win32.Primitives": "(,4.3.32767]",
+          "runtime.win.System.Console": "(,4.3.32767]",
+          "runtime.win.System.Diagnostics.Debug": "(,4.3.32767]",
+          "runtime.win.System.IO.FileSystem": "(,4.3.32767]",
+          "runtime.win.System.Net.Primitives": "(,4.3.32767]",
+          "runtime.win.System.Net.Sockets": "(,4.3.32767]",
+          "runtime.win.System.Runtime.Extensions": "(,4.3.32767]",
+          "runtime.win10-arm-aot.runtime.native.System.IO.Compression": "(,4.0.32767]",
+          "runtime.win10-arm64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.win10-x64-aot.runtime.native.System.IO.Compression": "(,4.0.32767]",
+          "runtime.win10-x86-aot.runtime.native.System.IO.Compression": "(,4.0.32767]",
+          "runtime.win7-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.win7-x86.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.win7.System.Private.Uri": "(,4.3.32767]",
+          "runtime.win8-arm.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "System.AppContext": "(,4.3.32767]",
+          "System.Buffers": "(,5.0.32767]",
+          "System.CodeDom": "(,10.0.32767]",
+          "System.Collections": "(,4.3.32767]",
+          "System.Collections.Concurrent": "(,4.3.32767]",
+          "System.Collections.Immutable": "(,10.0.32767]",
+          "System.Collections.NonGeneric": "(,4.3.32767]",
+          "System.Collections.Specialized": "(,4.3.32767]",
+          "System.ComponentModel": "(,4.3.32767]",
+          "System.ComponentModel.Annotations": "(,4.3.32767]",
+          "System.ComponentModel.EventBasedAsync": "(,4.3.32767]",
+          "System.ComponentModel.Primitives": "(,4.3.32767]",
+          "System.ComponentModel.TypeConverter": "(,4.3.32767]",
+          "System.Configuration.ConfigurationManager": "(,10.0.32767]",
+          "System.Console": "(,4.3.32767]",
+          "System.Data.Common": "(,4.3.32767]",
+          "System.Data.DataSetExtensions": "(,4.4.32767]",
+          "System.Diagnostics.Contracts": "(,4.3.32767]",
+          "System.Diagnostics.Debug": "(,4.3.32767]",
+          "System.Diagnostics.DiagnosticSource": "(,10.0.32767]",
+          "System.Diagnostics.EventLog": "(,10.0.32767]",
+          "System.Diagnostics.FileVersionInfo": "(,4.3.32767]",
+          "System.Diagnostics.PerformanceCounter": "(,10.0.32767]",
+          "System.Diagnostics.Process": "(,4.3.32767]",
+          "System.Diagnostics.StackTrace": "(,4.3.32767]",
+          "System.Diagnostics.TextWriterTraceListener": "(,4.3.32767]",
+          "System.Diagnostics.Tools": "(,4.3.32767]",
+          "System.Diagnostics.TraceSource": "(,4.3.32767]",
+          "System.Diagnostics.Tracing": "(,4.3.32767]",
+          "System.DirectoryServices": "(,10.0.32767]",
+          "System.Drawing.Common": "(,10.0.32767]",
+          "System.Drawing.Primitives": "(,4.3.32767]",
+          "System.Dynamic.Runtime": "(,4.3.32767]",
+          "System.Formats.Asn1": "(,10.0.32767]",
+          "System.Formats.Nrbf": "(,10.0.32767]",
+          "System.Formats.Tar": "(,10.0.32767]",
+          "System.Globalization": "(,4.3.32767]",
+          "System.Globalization.Calendars": "(,4.3.32767]",
+          "System.Globalization.Extensions": "(,4.3.32767]",
+          "System.IO": "(,4.3.32767]",
+          "System.IO.Compression": "(,4.3.32767]",
+          "System.IO.Compression.ZipFile": "(,4.3.32767]",
+          "System.IO.FileSystem": "(,4.3.32767]",
+          "System.IO.FileSystem.AccessControl": "(,4.4.32767]",
+          "System.IO.FileSystem.DriveInfo": "(,4.3.32767]",
+          "System.IO.FileSystem.Primitives": "(,4.3.32767]",
+          "System.IO.FileSystem.Watcher": "(,4.3.32767]",
+          "System.IO.IsolatedStorage": "(,4.3.32767]",
+          "System.IO.MemoryMappedFiles": "(,4.3.32767]",
+          "System.IO.Packaging": "(,10.0.32767]",
+          "System.IO.Pipelines": "(,10.0.32767]",
+          "System.IO.Pipes": "(,4.3.32767]",
+          "System.IO.Pipes.AccessControl": "(,5.0.32767]",
+          "System.IO.UnmanagedMemoryStream": "(,4.3.32767]",
+          "System.Linq": "(,4.3.32767]",
+          "System.Linq.AsyncEnumerable": "(,10.0.32767]",
+          "System.Linq.Expressions": "(,4.3.32767]",
+          "System.Linq.Parallel": "(,4.3.32767]",
+          "System.Linq.Queryable": "(,4.3.32767]",
+          "System.Memory": "(,5.0.32767]",
+          "System.Net.Http": "(,4.3.32767]",
+          "System.Net.Http.Json": "(,10.0.32767]",
+          "System.Net.NameResolution": "(,4.3.32767]",
+          "System.Net.NetworkInformation": "(,4.3.32767]",
+          "System.Net.Ping": "(,4.3.32767]",
+          "System.Net.Primitives": "(,4.3.32767]",
+          "System.Net.Requests": "(,4.3.32767]",
+          "System.Net.Security": "(,4.3.32767]",
+          "System.Net.ServerSentEvents": "(,10.0.32767]",
+          "System.Net.Sockets": "(,4.3.32767]",
+          "System.Net.WebHeaderCollection": "(,4.3.32767]",
+          "System.Net.WebSockets": "(,4.3.32767]",
+          "System.Net.WebSockets.Client": "(,4.3.32767]",
+          "System.Numerics.Vectors": "(,5.0.32767]",
+          "System.ObjectModel": "(,4.3.32767]",
+          "System.Private.DataContractSerialization": "(,4.3.32767]",
+          "System.Private.Uri": "(,4.3.32767]",
+          "System.Reflection": "(,4.3.32767]",
+          "System.Reflection.DispatchProxy": "(,6.0.32767]",
+          "System.Reflection.Emit": "(,4.7.32767]",
+          "System.Reflection.Emit.ILGeneration": "(,4.7.32767]",
+          "System.Reflection.Emit.Lightweight": "(,4.7.32767]",
+          "System.Reflection.Extensions": "(,4.3.32767]",
+          "System.Reflection.Metadata": "(,10.0.32767]",
+          "System.Reflection.Primitives": "(,4.3.32767]",
+          "System.Reflection.TypeExtensions": "(,4.3.32767]",
+          "System.Resources.Extensions": "(,10.0.32767]",
+          "System.Resources.Reader": "(,4.3.32767]",
+          "System.Resources.ResourceManager": "(,4.3.32767]",
+          "System.Resources.Writer": "(,4.3.32767]",
+          "System.Runtime": "(,4.3.32767]",
+          "System.Runtime.CompilerServices.Unsafe": "(,7.0.32767]",
+          "System.Runtime.CompilerServices.VisualC": "(,4.3.32767]",
+          "System.Runtime.Extensions": "(,4.3.32767]",
+          "System.Runtime.Handles": "(,4.3.32767]",
+          "System.Runtime.InteropServices": "(,4.3.32767]",
+          "System.Runtime.InteropServices.RuntimeInformation": "(,4.3.32767]",
+          "System.Runtime.Loader": "(,4.3.32767]",
+          "System.Runtime.Numerics": "(,4.3.32767]",
+          "System.Runtime.Serialization.Formatters": "(,4.3.32767]",
+          "System.Runtime.Serialization.Json": "(,4.3.32767]",
+          "System.Runtime.Serialization.Primitives": "(,4.3.32767]",
+          "System.Runtime.Serialization.Xml": "(,4.3.32767]",
+          "System.Security.AccessControl": "(,6.0.32767]",
+          "System.Security.Claims": "(,4.3.32767]",
+          "System.Security.Cryptography.Algorithms": "(,4.3.32767]",
+          "System.Security.Cryptography.Cng": "(,5.0.32767]",
+          "System.Security.Cryptography.Csp": "(,4.3.32767]",
+          "System.Security.Cryptography.Encoding": "(,4.3.32767]",
+          "System.Security.Cryptography.OpenSsl": "(,5.0.32767]",
+          "System.Security.Cryptography.Pkcs": "(,10.0.32767]",
+          "System.Security.Cryptography.Primitives": "(,4.3.32767]",
+          "System.Security.Cryptography.ProtectedData": "(,10.0.32767]",
+          "System.Security.Cryptography.X509Certificates": "(,4.3.32767]",
+          "System.Security.Cryptography.Xml": "(,10.0.32767]",
+          "System.Security.Permissions": "(,10.0.32767]",
+          "System.Security.Principal": "(,4.3.32767]",
+          "System.Security.Principal.Windows": "(,5.0.32767]",
+          "System.Security.SecureString": "(,4.3.32767]",
+          "System.Text.Encoding": "(,4.3.32767]",
+          "System.Text.Encoding.CodePages": "(,10.0.32767]",
+          "System.Text.Encoding.Extensions": "(,4.3.32767]",
+          "System.Text.Encodings.Web": "(,10.0.32767]",
+          "System.Text.Json": "(,10.0.32767]",
+          "System.Text.RegularExpressions": "(,4.3.32767]",
+          "System.Threading": "(,4.3.32767]",
+          "System.Threading.AccessControl": "(,10.0.32767]",
+          "System.Threading.Channels": "(,10.0.32767]",
+          "System.Threading.Overlapped": "(,4.3.32767]",
+          "System.Threading.Tasks": "(,4.3.32767]",
+          "System.Threading.Tasks.Dataflow": "(,10.0.32767]",
+          "System.Threading.Tasks.Extensions": "(,5.0.32767]",
+          "System.Threading.Tasks.Parallel": "(,4.3.32767]",
+          "System.Threading.Thread": "(,4.3.32767]",
+          "System.Threading.ThreadPool": "(,4.3.32767]",
+          "System.Threading.Timer": "(,4.3.32767]",
+          "System.ValueTuple": "(,4.5.32767]",
+          "System.Windows.Extensions": "(,10.0.32767]",
+          "System.Xml.ReaderWriter": "(,4.3.32767]",
+          "System.Xml.XDocument": "(,4.3.32767]",
+          "System.Xml.XmlDocument": "(,4.3.32767]",
+          "System.Xml.XmlSerializer": "(,4.3.32767]",
+          "System.Xml.XPath": "(,4.3.32767]",
+          "System.Xml.XPath.XDocument": "(,5.0.32767]"
+        }
+      }
+    }
+  }
+}

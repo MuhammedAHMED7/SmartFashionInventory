@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ImportGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <Import Project="C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.win.navigation\26.1.7\build\net8.0-windows\DevExpress.Win.Navigation.targets" Condition="Exists('C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.win.navigation\26.1.7\build\net8.0-windows\DevExpress.Win.Navigation.targets')" />
+    <Import Project="C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.reporting.core\26.1.7\buildTransitive\net8.0\DevExpress.Reporting.Core.targets" Condition="Exists('C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.reporting.core\26.1.7\buildTransitive\net8.0\DevExpress.Reporting.Core.targets')" />
+  </ImportGroup>
+</Project>
