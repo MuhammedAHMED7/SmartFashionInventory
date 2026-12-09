@@ -17,6 +17,15 @@ public sealed record ProductGridRow(
 
 public sealed record InventorySummary(int TotalProducts, int TotalStock, int CriticalProducts);
 
+public sealed record StockMovementGridRow(
+    int Id,
+    string UrunAdi,
+    string Kategori,
+    string HareketTipi,
+    int Miktar,
+    DateTime IslemTarihi,
+    string Aciklama);
+
 public sealed record AddStockRequest(
     int? ProductId,
     string Ad,
@@ -36,6 +45,11 @@ public interface IInventoryService
     Task<IReadOnlyList<CategoryOption>> GetCategoriesAsync(CancellationToken cancellationToken = default);
 
     Task<InventorySummary> GetInventorySummaryAsync(CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<StockMovementGridRow>> GetStockMovementsAsync(
+        string? movementType,
+        string? searchText,
+        CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ProductGridRow>> GetProductsAsync(
         string? categoryName,

@@ -1,3 +1,4 @@
+using System.IO;
 using DevExpress.Utils;
 using DevExpress.XtraBars.Ribbon;
 using DevExpress.XtraEditors;
@@ -22,6 +23,8 @@ public sealed class MainForm : RibbonForm
     private readonly SimpleButton _addStockButton = new();
     private readonly SimpleButton _removeStockButton = new();
     private readonly SimpleButton _guideButton = new();
+    private readonly SimpleButton _movementHistoryButton = new();
+    private readonly SimpleButton _exportButton = new();
     private readonly GridControl? _gridControl;
     private readonly GridView? _gridView;
     private readonly LabelControl _sellerLabel = new();
@@ -213,11 +216,15 @@ public sealed class MainForm : RibbonForm
         ConfigureActionButton(_addStockButton, "Ürün / Stok Ekle", 150);
         ConfigureActionButton(_removeStockButton, "Stok Düş / Satış", 150);
         ConfigureActionButton(_guideButton, "Yapay Zeka Rehberi", 170);
+        ConfigureActionButton(_movementHistoryButton, "Hareket Geçmişi", 145);
+        ConfigureActionButton(_exportButton, "Dışa Aktar", 115);
         _filterButton.Click += async (_, _) => await FiltreleAsync();
         _addStockButton.Click += async (_, _) => await StokEkleAsync();
         _removeStockButton.Click += async (_, _) => await StokDusAsync();
         _guideButton.Click += (_, _) => RehberAc();
-        actionFlow.Controls.AddRange([_filterButton, _addStockButton, _removeStockButton, _guideButton]);
+        _movementHistoryButton.Click += (_, _) => HareketGecmisiAc();
+        _exportButton.Click += (_, _) => DisaAktar();
+        actionFlow.Controls.AddRange([_filterButton, _addStockButton, _removeStockButton, _guideButton, _movementHistoryButton, _exportButton]);
 
         layout.Controls.Add(filterFlow, 0, 0);
         layout.Controls.Add(actionFlow, 0, 1);
@@ -419,6 +426,72 @@ public sealed class MainForm : RibbonForm
         }
     }
 
+    private void HareketGecmisiAc()
+    {
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        try
+        {
+            using var historyForm = new MovementHistoryForm(_inventoryService);
+            historyForm.ShowDialog(this);
+        }
+        catch (Exception ex)
+        {
+            XtraMessageBox.Show(this, $"Hareket geçmişi açılırken hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void DisaAktar()
+    {
+        var gridControl = _gridControl;
+        if (gridControl is null || gridControl.IsDisposed || _gridView is null || _gridView.RowCount == 0)
+        {
+            XtraMessageBox.Show(this, "Dışa aktarılacak ürün kaydı bulunmuyor.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        try
+        {
+            using var dialog = new SaveFileDialog
+            {
+                Title = "Ürün listesini dışa aktar",
+                Filter = "Excel dosyası (*.xlsx)|*.xlsx|CSV dosyası (*.csv)|*.csv|PDF dosyası (*.pdf)|*.pdf",
+                DefaultExt = "xlsx",
+                AddExtension = true,
+                FileName = $"SmartFashionInventory-{DateTime.Now:yyyyMMdd-HHmm}"
+            };
+
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+            {
+                return;
+            }
+
+            switch (Path.GetExtension(dialog.FileName).ToLowerInvariant())
+            {
+                case ".xlsx":
+                    gridControl.ExportToXlsx(dialog.FileName);
+                    break;
+                case ".csv":
+                    gridControl.ExportToCsv(dialog.FileName);
+                    break;
+                case ".pdf":
+                    gridControl.ExportToPdf(dialog.FileName);
+                    break;
+                default:
+                    throw new InvalidOperationException("Desteklenmeyen dosya uzantısı seçildi.");
+            }
+
+            XtraMessageBox.Show(this, "Ürün listesi başarıyla dışa aktarıldı.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            XtraMessageBox.Show(this, $"Dışa aktarma sırasında hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
     private void GridView_RowStyle(object? sender, RowStyleEventArgs e)
     {
         var gridView = _gridView;
@@ -445,6 +518,8 @@ public sealed class MainForm : RibbonForm
         _addStockButton.Enabled = !busy;
         _removeStockButton.Enabled = !busy;
         _guideButton.Enabled = !busy;
+        _movementHistoryButton.Enabled = !busy;
+        _exportButton.Enabled = !busy;
         Cursor = busy ? Cursors.WaitCursor : Cursors.Default;
     }
 

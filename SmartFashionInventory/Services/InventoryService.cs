@@ -53,6 +53,61 @@ public sealed class InventoryService : IInventoryService
             ?? new InventorySummary(0, 0, 0);
     }
 
+    public async Task<IReadOnlyList<StockMovementGridRow>> GetStockMovementsAsync(
+        string? movementType,
+        string? searchText,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _dbContext.StockMovements
+            .AsNoTracking()
+            .Include(movement => movement.Product)
+            .ThenInclude(product => product.Category)
+            .AsQueryable();
+
+        if (string.Equals(movementType, "Giriş", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(movement => movement.HareketTipi == HareketTipi.Giris);
+        }
+        else if (string.Equals(movementType, "Çıkış", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(movement => movement.HareketTipi == HareketTipi.Cikis);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchText))
+        {
+            var search = searchText.Trim().ToLower();
+            query = query.Where(movement =>
+                movement.Product.Ad.ToLower().Contains(search) ||
+                movement.Product.Category.Ad.ToLower().Contains(search) ||
+                (movement.Aciklama ?? string.Empty).ToLower().Contains(search));
+        }
+
+        var rows = await query
+            .OrderByDescending(movement => movement.IslemTarihi)
+            .Select(movement => new
+            {
+                movement.Id,
+                UrunAdi = movement.Product.Ad,
+                Kategori = movement.Product.Category.Ad,
+                movement.HareketTipi,
+                movement.Miktar,
+                movement.IslemTarihi,
+                Aciklama = movement.Aciklama ?? string.Empty
+            })
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .Select(row => new StockMovementGridRow(
+                row.Id,
+                row.UrunAdi,
+                row.Kategori,
+                row.HareketTipi == HareketTipi.Giris ? "Giriş" : "Çıkış",
+                row.Miktar,
+                row.IslemTarihi.ToLocalTime(),
+                row.Aciklama))
+            .ToList();
+    }
+
     public async Task<IReadOnlyList<ProductGridRow>> GetProductsAsync(
         string? categoryName,
         string? searchText,
