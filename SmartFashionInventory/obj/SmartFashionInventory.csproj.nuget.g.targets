@@ -1,6 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
 <Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ImportGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <Import Project="$(NuGetPackageRoot)microsoft.extensions.logging.abstractions\10.0.16\buildTransitive\net8.0\Microsoft.Extensions.Logging.Abstractions.targets" Condition="Exists('$(NuGetPackageRoot)microsoft.extensions.logging.abstractions\10.0.16\buildTransitive\net8.0\Microsoft.Extensions.Logging.Abstractions.targets')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.extensions.options\10.0.16\buildTransitive\net8.0\Microsoft.Extensions.Options.targets" Condition="Exists('$(NuGetPackageRoot)microsoft.extensions.options\10.0.16\buildTransitive\net8.0\Microsoft.Extensions.Options.targets')" />
+    <Import Project="$(NuGetPackageRoot)mono.texttemplating\3.0.0\buildTransitive\Mono.TextTemplating.targets" Condition="Exists('$(NuGetPackageRoot)mono.texttemplating\3.0.0\buildTransitive\Mono.TextTemplating.targets')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.codeanalysis.analyzers\3.11.0\buildTransitive\Microsoft.CodeAnalysis.Analyzers.targets" Condition="Exists('$(NuGetPackageRoot)microsoft.codeanalysis.analyzers\3.11.0\buildTransitive\Microsoft.CodeAnalysis.Analyzers.targets')" />
     <Import Project="C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.win.navigation\26.1.7\build\net8.0-windows\DevExpress.Win.Navigation.targets" Condition="Exists('C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.win.navigation\26.1.7\build\net8.0-windows\DevExpress.Win.Navigation.targets')" />
     <Import Project="C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.reporting.core\26.1.7\buildTransitive\net8.0\DevExpress.Reporting.Core.targets" Condition="Exists('C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.reporting.core\26.1.7\buildTransitive\net8.0\DevExpress.Reporting.Core.targets')" />
   </ImportGroup>

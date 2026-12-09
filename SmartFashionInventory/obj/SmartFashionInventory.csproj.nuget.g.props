@@ -14,10 +14,14 @@
     <SourceRoot Include="C:\Program Files\DevExpress 26.1\Components\Offline Packages\" />
   </ItemGroup>
   <ImportGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <Import Project="$(NuGetPackageRoot)microsoft.entityframeworkcore\10.0.16\buildTransitive\net10.0\Microsoft.EntityFrameworkCore.props" Condition="Exists('$(NuGetPackageRoot)microsoft.entityframeworkcore\10.0.16\buildTransitive\net10.0\Microsoft.EntityFrameworkCore.props')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.codeanalysis.analyzers\3.11.0\buildTransitive\Microsoft.CodeAnalysis.Analyzers.props" Condition="Exists('$(NuGetPackageRoot)microsoft.codeanalysis.analyzers\3.11.0\buildTransitive\Microsoft.CodeAnalysis.Analyzers.props')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.entityframeworkcore.design\10.0.16\build\net10.0\Microsoft.EntityFrameworkCore.Design.props" Condition="Exists('$(NuGetPackageRoot)microsoft.entityframeworkcore.design\10.0.16\build\net10.0\Microsoft.EntityFrameworkCore.Design.props')" />
     <Import Project="C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.data.desktop\26.1.7\build\net8.0-windows\DevExpress.Data.Desktop.props" Condition="Exists('C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.data.desktop\26.1.7\build\net8.0-windows\DevExpress.Data.Desktop.props')" />
     <Import Project="C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.diagram.core\26.1.7\build\net8.0-windows\DevExpress.Diagram.Core.props" Condition="Exists('C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.diagram.core\26.1.7\build\net8.0-windows\DevExpress.Diagram.Core.props')" />
   </ImportGroup>
   <PropertyGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <PkgMicrosoft_CodeAnalysis_Analyzers Condition=" '$(PkgMicrosoft_CodeAnalysis_Analyzers)' == '' ">C:\Users\Moham\.nuget\packages\microsoft.codeanalysis.analyzers\3.11.0</PkgMicrosoft_CodeAnalysis_Analyzers>
     <PkgDevExpress_Data Condition=" '$(PkgDevExpress_Data)' == '' ">C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.data\26.1.7</PkgDevExpress_Data>
     <PkgDevExpress_Xpo Condition=" '$(PkgDevExpress_Xpo)' == '' ">C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.xpo\26.1.7</PkgDevExpress_Xpo>
     <PkgDevExpress_Utils Condition=" '$(PkgDevExpress_Utils)' == '' ">C:\Program Files\DevExpress 26.1\Components\Offline Packages\devexpress.utils\26.1.7</PkgDevExpress_Utils>
