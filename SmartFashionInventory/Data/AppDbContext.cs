@@ -17,6 +17,8 @@ public class AppDbContext : DbContext
 
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
 
+    public DbSet<Seller> Sellers => Set<Seller>();
+
     public static AppDbContext CreateFromDevelopmentSettings(string? basePath = null)
     {
         var configuration = new ConfigurationBuilder()
@@ -64,7 +66,7 @@ public class AppDbContext : DbContext
             entity.Property(product => product.SatisFiyati).HasColumnName("SalePrice").HasPrecision(18, 2);
             entity.Property(product => product.StokAdedi).HasColumnName("CurrentStock");
             entity.Property(product => product.KritikStokEsigi).HasColumnName("CriticalStockThreshold");
-            entity.HasIndex(product => product.Marka).IsUnique();
+            entity.HasIndex(product => new { product.Ad, product.Marka, product.Beden, product.Renk }).IsUnique();
             entity.HasOne(product => product.Category)
                 .WithMany(category => category.Products)
                 .HasForeignKey(product => product.KategoriId)
@@ -84,6 +86,16 @@ public class AppDbContext : DbContext
                 .WithMany(product => product.StockMovements)
                 .HasForeignKey(movement => movement.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Seller>(entity =>
+        {
+            entity.ToTable("Sellers");
+            entity.HasKey(seller => seller.Id);
+            entity.Property(seller => seller.KullaniciAdi).HasMaxLength(50).IsRequired();
+            entity.Property(seller => seller.Sifre).HasMaxLength(200).IsRequired();
+            entity.Property(seller => seller.AdSoyad).HasMaxLength(150).IsRequired();
+            entity.HasIndex(seller => seller.KullaniciAdi).IsUnique();
         });
     }
 
@@ -114,6 +126,11 @@ public class AppDbContext : DbContext
         }
 
         foreach (var entry in ChangeTracker.Entries<StockMovement>())
+        {
+            entry.Entity.Validate();
+        }
+
+        foreach (var entry in ChangeTracker.Entries<Seller>())
         {
             entry.Entity.Validate();
         }

@@ -1,19 +1,35 @@
-﻿namespace SmartFashionInventory
+using DevExpress.XtraEditors;
+using SmartFashionInventory.Data;
+
+namespace SmartFashionInventory;
+
+internal static class Program
 {
-    internal static class Program
+    [STAThread]
+    private static void Main(string[] args)
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
-        [STAThread]
-        static void Main()
+        ApplicationConfiguration.Initialize();
+
+        try
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
-            ApplicationConfiguration.Initialize();
-
-
-            Application.Run(new Form1());
+            using var dbContext = AppDbContext.CreateFromDevelopmentSettings();
+            DatabaseSeeder.Initialize(dbContext);
         }
+        catch (Exception ex)
+        {
+            XtraMessageBox.Show(
+                $"Veritabanı hazırlanırken hata oluştu:\n{ex.Message}",
+                "SmartFashionInventory",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            return;
+        }
+
+        if (args.Contains("--seed-only", StringComparer.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        Application.Run(new LoginForm());
     }
 }
