@@ -22,63 +22,88 @@ public sealed class LoginForm : XtraForm
     {
         Text = "SmartFashionInventory - Satıcı Girişi";
         StartPosition = FormStartPosition.CenterScreen;
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-        MinimizeBox = false;
-        ClientSize = new Size(420, 280);
+        FormBorderStyle = FormBorderStyle.Sizable;
+        MinimumSize = new Size(360, 300);
+        ClientSize = new Size(480, 360);
+        AutoScaleMode = AutoScaleMode.Font;
 
-        var panel = new PanelControl
+        var root = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder
+            Padding = new Padding(28),
+            ColumnCount = 1,
+            RowCount = 4,
+            AutoScroll = true
         };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         var title = new LabelControl
         {
             Text = "SmartFashionInventory",
-            Location = new Point(36, 24),
+            Dock = DockStyle.Fill,
+            Height = 38,
             Appearance = { Font = new Font("Segoe UI", 16, FontStyle.Bold) }
         };
-
         var subtitle = new LabelControl
         {
             Text = "Satıcı hesabınızla giriş yapın",
-            Location = new Point(38, 58)
+            Dock = DockStyle.Fill,
+            Height = 28,
+            Appearance = { ForeColor = Color.DimGray }
         };
 
-        var kullaniciAdiLabel = new LabelControl { Text = "Kullanıcı adı", Location = new Point(38, 98) };
-        _kullaniciAdiEdit.Location = new Point(150, 94);
-        _kullaniciAdiEdit.Size = new Size(220, 28);
-        _kullaniciAdiEdit.Properties.NullValuePrompt = "Kullanıcı adı";
+        var fields = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            ColumnCount = 2,
+            RowCount = 2,
+            Padding = new Padding(0, 18, 0, 12)
+        };
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 115));
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-        var sifreLabel = new LabelControl { Text = "Şifre", Location = new Point(38, 138) };
-        _sifreEdit.Location = new Point(150, 134);
-        _sifreEdit.Size = new Size(220, 28);
+        _kullaniciAdiEdit.Dock = DockStyle.Fill;
+        _kullaniciAdiEdit.Properties.NullValuePrompt = "Kullanıcı adı";
+        _sifreEdit.Dock = DockStyle.Fill;
         _sifreEdit.Properties.PasswordChar = '●';
         _sifreEdit.Properties.NullValuePrompt = "Şifre";
+        fields.Controls.Add(new LabelControl { Text = "Kullanıcı adı", Dock = DockStyle.Fill }, 0, 0);
+        fields.Controls.Add(_kullaniciAdiEdit, 1, 0);
+        fields.Controls.Add(new LabelControl { Text = "Şifre", Dock = DockStyle.Fill }, 0, 1);
+        fields.Controls.Add(_sifreEdit, 1, 1);
 
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = true,
+            Padding = new Padding(0, 6, 0, 0)
+        };
         _girisButton.Text = "Giriş Yap";
-        _girisButton.Location = new Point(150, 190);
-        _girisButton.Size = new Size(105, 34);
+        _girisButton.Width = 110;
+        _girisButton.Height = 34;
         _girisButton.Appearance.Font = new Font("Segoe UI", 9, FontStyle.Bold);
         _girisButton.Click += async (_, _) => await GirisYapAsync();
-
         _cikisButton.Text = "Çıkış";
-        _cikisButton.Location = new Point(265, 190);
-        _cikisButton.Size = new Size(105, 34);
+        _cikisButton.Width = 90;
+        _cikisButton.Height = 34;
         _cikisButton.Click += (_, _) => Close();
+        buttons.Controls.Add(_girisButton);
+        buttons.Controls.Add(_cikisButton);
 
-        panel.Controls.AddRange([
-            title,
-            subtitle,
-            kullaniciAdiLabel,
-            _kullaniciAdiEdit,
-            sifreLabel,
-            _sifreEdit,
-            _girisButton,
-            _cikisButton
-        ]);
-        Controls.Add(panel);
+        root.Controls.Add(title, 0, 0);
+        root.Controls.Add(subtitle, 0, 1);
+        root.Controls.Add(fields, 0, 2);
+        root.Controls.Add(buttons, 0, 3);
+        Controls.Add(root);
         AcceptButton = _girisButton;
         CancelButton = _cikisButton;
     }

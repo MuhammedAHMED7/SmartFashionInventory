@@ -30,35 +30,68 @@ public sealed class ProductEntryForm : XtraForm
     {
         Text = _selectedProduct is null ? "Yeni Ürün / Stok Girişi" : "Seçili Ürüne Stok Ekle";
         StartPosition = FormStartPosition.CenterParent;
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-        MinimizeBox = false;
-        ClientSize = new Size(520, 440);
+        FormBorderStyle = FormBorderStyle.Sizable;
+        MinimumSize = new Size(400, 500);
+        ClientSize = new Size(620, 590);
+        AutoScaleMode = AutoScaleMode.Font;
 
-        var panel = new PanelControl
+        var root = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder
+            Padding = new Padding(22),
+            ColumnCount = 1,
+            RowCount = 2,
+            AutoScroll = true
         };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
+        var fields = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            ColumnCount = 2,
+            RowCount = 9,
+            AutoScroll = true
+        };
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 155));
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        for (var row = 0; row < fields.RowCount; row++)
+        {
+            fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        }
+
+        _categoryCombo.Dock = DockStyle.Fill;
         _categoryCombo.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
         _categoryCombo.Properties.Items.AddRange(_categories.Select(category => category.Ad).ToArray());
-        AddRow(panel, "Kategori", _categoryCombo, 20);
-        AddRow(panel, "Ürün adı", _adEdit, 62);
-        AddRow(panel, "Marka", _markaEdit, 104);
-        AddRow(panel, "Beden", _bedenEdit, 146);
-        AddRow(panel, "Renk", _renkEdit, 188);
-        AddRow(panel, "Alış fiyatı", _alisFiyatiEdit, 230);
-        AddRow(panel, "Satış fiyatı", _satisFiyatiEdit, 272);
-        AddRow(panel, "Eklenecek miktar", _miktarEdit, 314);
-        AddRow(panel, "Kritik stok eşiği", _kritikEsikEdit, 356);
+        AddRow(fields, 0, "Kategori", _categoryCombo);
+        AddRow(fields, 1, "Ürün adı", _adEdit);
+        AddRow(fields, 2, "Marka", _markaEdit);
+        AddRow(fields, 3, "Beden", _bedenEdit);
+        AddRow(fields, 4, "Renk", _renkEdit);
+        AddRow(fields, 5, "Alış fiyatı", _alisFiyatiEdit);
+        AddRow(fields, 6, "Satış fiyatı", _satisFiyatiEdit);
+        AddRow(fields, 7, "Eklenecek miktar", _miktarEdit);
+        AddRow(fields, 8, "Kritik stok eşiği", _kritikEsikEdit);
 
-        var saveButton = new SimpleButton { Text = "Kaydet", Location = new Point(290, 400), Size = new Size(100, 32) };
-        var cancelButton = new SimpleButton { Text = "İptal", Location = new Point(400, 400), Size = new Size(100, 32), DialogResult = DialogResult.Cancel };
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = true,
+            Padding = new Padding(0, 12, 0, 0)
+        };
+        var saveButton = new SimpleButton { Text = "Kaydet", Width = 105, Height = 34 };
+        var cancelButton = new SimpleButton { Text = "İptal", Width = 95, Height = 34, DialogResult = DialogResult.Cancel };
         saveButton.Click += (_, _) => SaveRequest();
+        buttons.Controls.Add(saveButton);
+        buttons.Controls.Add(cancelButton);
 
-        panel.Controls.AddRange([saveButton, cancelButton]);
-        Controls.Add(panel);
+        root.Controls.Add(fields, 0, 0);
+        root.Controls.Add(buttons, 0, 1);
+        Controls.Add(root);
         AcceptButton = saveButton;
         CancelButton = cancelButton;
 
@@ -73,6 +106,7 @@ public sealed class ProductEntryForm : XtraForm
             _satisFiyatiEdit.Value = _selectedProduct.SatisFiyati;
             _kritikEsikEdit.Value = _selectedProduct.KritikStokEsigi;
             SetProductFieldsReadOnly(true);
+            _miktarEdit.Value = 1;
             _miktarEdit.Focus();
         }
         else if (_categoryCombo.Properties.Items.Count > 0)
@@ -125,13 +159,13 @@ public sealed class ProductEntryForm : XtraForm
         _kritikEsikEdit.ReadOnly = readOnly;
     }
 
-    private static void AddRow(Control parent, string labelText, Control editor, int top)
+    private static void AddRow(TableLayoutPanel table, int row, string labelText, Control editor)
     {
-        var label = new LabelControl { Text = labelText, Location = new Point(24, top + 6), Width = 145 };
-        editor.Location = new Point(175, top);
-        editor.Size = new Size(325, 28);
-        parent.Controls.Add(label);
-        parent.Controls.Add(editor);
+        var label = new LabelControl { Text = labelText, Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.None, Height = 32 };
+        editor.Dock = DockStyle.Fill;
+        editor.Margin = new Padding(4, 3, 0, 3);
+        table.Controls.Add(label, 0, row);
+        table.Controls.Add(editor, 1, row);
     }
 
     private static SpinEdit CreateIntegerSpinEdit()

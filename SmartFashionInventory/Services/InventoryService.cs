@@ -40,6 +40,19 @@ public sealed class InventoryService : IInventoryService
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<InventorySummary> GetInventorySummaryAsync(CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Products
+            .AsNoTracking()
+            .GroupBy(_ => 1)
+            .Select(group => new InventorySummary(
+                group.Count(),
+                group.Sum(product => product.StokAdedi),
+                group.Count(product => product.StokAdedi <= product.KritikStokEsigi)))
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? new InventorySummary(0, 0, 0);
+    }
+
     public async Task<IReadOnlyList<ProductGridRow>> GetProductsAsync(
         string? categoryName,
         string? searchText,

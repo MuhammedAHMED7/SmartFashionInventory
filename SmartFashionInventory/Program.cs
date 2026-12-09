@@ -1,4 +1,5 @@
 using DevExpress.XtraEditors;
+using DevExpress.LookAndFeel;
 using SmartFashionInventory.Data;
 
 namespace SmartFashionInventory;
@@ -9,6 +10,14 @@ internal static class Program
     private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        try
+        {
+            UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+        }
+        catch
+        {
+            UserLookAndFeel.Default.SetSkinStyle(SkinStyle.Office2019Colorful);
+        }
 
         try
         {

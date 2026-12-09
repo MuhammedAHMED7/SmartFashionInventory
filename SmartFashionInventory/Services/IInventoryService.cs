@@ -15,6 +15,8 @@ public sealed record ProductGridRow(
     int MevcutStok,
     int KritikStokEsigi);
 
+public sealed record InventorySummary(int TotalProducts, int TotalStock, int CriticalProducts);
+
 public sealed record AddStockRequest(
     int? ProductId,
     string Ad,
@@ -32,6 +34,8 @@ public interface IInventoryService
     Task<Seller?> AuthenticateAsync(string kullaniciAdi, string sifre, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<CategoryOption>> GetCategoriesAsync(CancellationToken cancellationToken = default);
+
+    Task<InventorySummary> GetInventorySummaryAsync(CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ProductGridRow>> GetProductsAsync(
         string? categoryName,

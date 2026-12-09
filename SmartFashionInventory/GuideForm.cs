@@ -25,69 +25,120 @@ public sealed class GuideForm : XtraForm
         Text = "Gemini Yapay Zeka Rehberi";
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.Sizable;
-        MinimumSize = new Size(760, 650);
+        MinimumSize = new Size(400, 560);
         ClientSize = new Size(860, 700);
+        AutoScaleMode = AutoScaleMode.Font;
 
-        var inputPanel = new PanelControl
+        var root = new TableLayoutPanel
         {
-            Dock = DockStyle.Top,
-            Height = 205,
-            BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder
+            Dock = DockStyle.Fill,
+            Padding = new Padding(22),
+            ColumnCount = 1,
+            RowCount = 4,
+            AutoScroll = true
         };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var title = new LabelControl
         {
             Text = "Boy ve kilo bilgilerine göre stoktaki ürünlerden yaklaşık beden önerisi alın",
-            Location = new Point(24, 18),
+            Dock = DockStyle.Fill,
             AutoSizeMode = LabelAutoSizeMode.None,
-            Width = 780,
-            Height = 24,
+            Height = 38,
             Appearance = { Font = new Font("Segoe UI", 11, FontStyle.Bold) }
         };
-        inputPanel.Controls.Add(title);
 
-        AddInputRow(inputPanel, "Boy (cm)", _boyEdit, 54);
-        AddInputRow(inputPanel, "Kilo (kg)", _kiloEdit, 92);
-        AddInputRow(inputPanel, "Hedef kategori", _categoryCombo, 130);
-        AddInputRow(inputPanel, "Kalıp / tercih notu", _preferenceMemo, 168);
+        var inputs = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            ColumnCount = 2,
+            RowCount = 4
+        };
+        inputs.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
+        inputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        for (var row = 0; row < inputs.RowCount; row++)
+        {
+            inputs.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        }
 
+        _boyEdit.Dock = DockStyle.Fill;
+        _kiloEdit.Dock = DockStyle.Fill;
+        _categoryCombo.Dock = DockStyle.Fill;
         _categoryCombo.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
         _categoryCombo.Properties.Items.AddRange(["Tümü", "Erkek", "Bayan", "Çocuk"]);
         _categoryCombo.SelectedIndex = 0;
+        _preferenceMemo.Dock = DockStyle.Fill;
+        _preferenceMemo.Height = 52;
         _preferenceMemo.Properties.NullValuePrompt = "Rahat kalıp, günlük, kışlık...";
         _preferenceMemo.Properties.MaxLength = 300;
-        _preferenceMemo.Height = 30;
 
+        AddInputRow(inputs, 0, "Boy (cm)", _boyEdit);
+        AddInputRow(inputs, 1, "Kilo (kg)", _kiloEdit);
+        AddInputRow(inputs, 2, "Hedef kategori", _categoryCombo);
+        AddInputRow(inputs, 3, "Kalıp / tercih notu", _preferenceMemo);
+
+        var actions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            WrapContents = true,
+            FlowDirection = FlowDirection.LeftToRight,
+            Padding = new Padding(150, 12, 0, 12)
+        };
         _suggestButton.Text = "Öneri Al";
-        _suggestButton.Location = new Point(665, 128);
-        _suggestButton.Size = new Size(145, 34);
+        _suggestButton.Width = 130;
+        _suggestButton.Height = 34;
         _suggestButton.Appearance.Font = new Font("Segoe UI", 9, FontStyle.Bold);
         _suggestButton.Click += async (_, _) => await GetSuggestionAsync();
-        inputPanel.Controls.Add(_suggestButton);
-
         _statusLabel.Text = "Hazır";
-        _statusLabel.Location = new Point(24, 181);
+        _statusLabel.AutoSizeMode = LabelAutoSizeMode.None;
+        _statusLabel.Width = 300;
+        _statusLabel.Height = 34;
         _statusLabel.Appearance.ForeColor = Color.DimGray;
-        inputPanel.Controls.Add(_statusLabel);
+        _statusLabel.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
+        actions.Controls.Add(_suggestButton);
+        actions.Controls.Add(_statusLabel);
 
         var resultLabel = new LabelControl
         {
             Text = "Gemini önerisi",
-            Dock = DockStyle.Top,
-            Height = 32,
-            Padding = new Padding(24, 8, 0, 0),
+            Dock = DockStyle.Fill,
+            Height = 30,
             Appearance = { Font = new Font("Segoe UI", 10, FontStyle.Bold) }
         };
-
         _resultMemo.Dock = DockStyle.Fill;
         _resultMemo.Properties.ReadOnly = true;
         _resultMemo.Properties.ScrollBars = ScrollBars.Vertical;
         _resultMemo.Properties.NullValuePrompt = "Öneri burada görüntülenecek...";
-        _resultMemo.Padding = new Padding(18);
 
-        Controls.Add(_resultMemo);
-        Controls.Add(resultLabel);
-        Controls.Add(inputPanel);
+        root.Controls.Add(title, 0, 0);
+        root.Controls.Add(inputs, 0, 1);
+        root.Controls.Add(actions, 0, 2);
+        root.Controls.Add(resultLabel, 0, 3);
+        Controls.Add(root);
+
+        var resultContainer = new PanelControl
+        {
+            Dock = DockStyle.Fill,
+            Padding = new Padding(0, 32, 0, 0),
+            BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder
+        };
+        resultContainer.Controls.Add(_resultMemo);
+        root.Controls.Remove(resultLabel);
+        root.RowStyles.Clear();
+        root.RowCount = 5;
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        root.Controls.Add(resultLabel, 0, 3);
+        root.Controls.Add(resultContainer, 0, 4);
     }
 
     private async Task GetSuggestionAsync()
@@ -134,21 +185,23 @@ public sealed class GuideForm : XtraForm
         Cursor = busy ? Cursors.WaitCursor : Cursors.Default;
     }
 
-    private static void AddInputRow(Control parent, string labelText, Control editor, int top)
+    private static void AddInputRow(TableLayoutPanel table, int row, string labelText, Control editor)
     {
-        var label = new LabelControl { Text = labelText, Location = new Point(24, top + 6), Width = 150 };
-        editor.Location = new Point(180, top);
-        editor.Size = new Size(455, 28);
-        parent.Controls.Add(label);
-        parent.Controls.Add(editor);
+        var label = new LabelControl
+        {
+            Text = labelText,
+            Dock = DockStyle.Fill,
+            AutoSizeMode = LabelAutoSizeMode.None,
+            Height = 34
+        };
+        editor.Margin = new Padding(4, 3, 0, 3);
+        table.Controls.Add(label, 0, row);
+        table.Controls.Add(editor, 1, row);
     }
 
     private static SpinEdit CreateDecimalSpinEdit(decimal minValue, decimal maxValue, decimal value)
     {
-        var edit = new SpinEdit
-        {
-            Value = value
-        };
+        var edit = new SpinEdit { Value = value, Dock = DockStyle.Fill };
         edit.Properties.IsFloatValue = true;
         edit.Properties.MinValue = minValue;
         edit.Properties.MaxValue = maxValue;

@@ -11,38 +11,67 @@ public sealed class StockOutForm : XtraForm
     {
         Text = "Stok Düş / Satış";
         StartPosition = FormStartPosition.CenterParent;
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-        MinimizeBox = false;
-        ClientSize = new Size(420, 190);
+        FormBorderStyle = FormBorderStyle.Sizable;
+        MinimumSize = new Size(380, 260);
+        ClientSize = new Size(520, 300);
+        AutoScaleMode = AutoScaleMode.Font;
 
-        var panel = new PanelControl
+        var root = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder
+            Padding = new Padding(24),
+            ColumnCount = 1,
+            RowCount = 3,
+            AutoScroll = true
         };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
         var productLabel = new LabelControl
         {
-            Text = $"Ürün: {productName} (Mevcut: {mevcutStok})",
-            Location = new Point(24, 20),
-            AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None,
-            Width = 370
+            Text = $"Ürün: {productName} (Mevcut stok: {mevcutStok})",
+            Dock = DockStyle.Fill,
+            AutoSizeMode = LabelAutoSizeMode.None,
+            Height = 34,
+            Appearance = { Font = new Font("Segoe UI", 10, FontStyle.Bold) }
         };
-        var quantityLabel = new LabelControl { Text = "Çıkarılacak miktar", Location = new Point(24, 62), Width = 140 };
-        _miktarEdit.Location = new Point(170, 58);
-        _miktarEdit.Size = new Size(220, 28);
+
+        var fields = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            ColumnCount = 2,
+            RowCount = 2
+        };
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 155));
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        _miktarEdit.Dock = DockStyle.Fill;
         _miktarEdit.Properties.IsFloatValue = false;
         _miktarEdit.Properties.MinValue = 1;
-        _miktarEdit.Properties.MaxValue = mevcutStok;
+        _miktarEdit.Properties.MaxValue = Math.Max(1, mevcutStok);
         _miktarEdit.Value = 1;
-
-        var descriptionLabel = new LabelControl { Text = "Açıklama", Location = new Point(24, 102), Width = 140 };
-        _aciklamaEdit.Location = new Point(170, 98);
-        _aciklamaEdit.Size = new Size(220, 28);
+        _aciklamaEdit.Dock = DockStyle.Fill;
         _aciklamaEdit.Properties.NullValuePrompt = "Satış / stok çıkışı";
+        fields.Controls.Add(new LabelControl { Text = "Çıkarılacak miktar", Dock = DockStyle.Fill }, 0, 0);
+        fields.Controls.Add(_miktarEdit, 1, 0);
+        fields.Controls.Add(new LabelControl { Text = "Açıklama", Dock = DockStyle.Fill }, 0, 1);
+        fields.Controls.Add(_aciklamaEdit, 1, 1);
 
-        var saveButton = new SimpleButton { Text = "Kaydet", Location = new Point(180, 142), Size = new Size(100, 32) };
-        var cancelButton = new SimpleButton { Text = "İptal", Location = new Point(290, 142), Size = new Size(100, 32), DialogResult = DialogResult.Cancel };
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = true,
+            Padding = new Padding(0, 12, 0, 0)
+        };
+        var saveButton = new SimpleButton { Text = "Kaydet", Width = 100, Height = 34 };
+        var cancelButton = new SimpleButton { Text = "İptal", Width = 90, Height = 34, DialogResult = DialogResult.Cancel };
         saveButton.Click += (_, _) =>
         {
             if (_miktarEdit.Value < 1 || _miktarEdit.Value > mevcutStok)
@@ -53,9 +82,13 @@ public sealed class StockOutForm : XtraForm
 
             DialogResult = DialogResult.OK;
         };
+        buttons.Controls.Add(saveButton);
+        buttons.Controls.Add(cancelButton);
 
-        panel.Controls.AddRange([productLabel, quantityLabel, _miktarEdit, descriptionLabel, _aciklamaEdit, saveButton, cancelButton]);
-        Controls.Add(panel);
+        root.Controls.Add(productLabel, 0, 0);
+        root.Controls.Add(fields, 0, 1);
+        root.Controls.Add(buttons, 0, 2);
+        Controls.Add(root);
         AcceptButton = saveButton;
         CancelButton = cancelButton;
     }
