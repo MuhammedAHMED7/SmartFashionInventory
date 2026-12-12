@@ -116,9 +116,9 @@ public sealed class MovementHistoryForm : XtraForm
                 _gridView.BestFitColumns();
             }
         }
-        catch (Exception ex)
+        catch
         {
-            XtraMessageBox.Show(this, $"Hareket geçmişi yüklenirken hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            XtraMessageBox.Show(this, "Hareket geçmişi yüklenemedi. Veritabanı bağlantısını kontrol edin.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {

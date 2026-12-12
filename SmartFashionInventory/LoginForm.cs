@@ -14,7 +14,7 @@ public sealed class LoginForm : XtraForm
 
     public LoginForm()
     {
-        _dbContext = AppDbContext.CreateFromDevelopmentSettings();
+        _dbContext = AppDbContext.CreateFromSettings();
         InitializeComponent();
     }
 
@@ -110,6 +110,12 @@ public sealed class LoginForm : XtraForm
 
     private async Task GirisYapAsync()
     {
+        if (string.IsNullOrWhiteSpace(_kullaniciAdiEdit.Text) || string.IsNullOrWhiteSpace(_sifreEdit.Text))
+        {
+            XtraMessageBox.Show(this, "Kullanıcı adı ve şifre boş bırakılamaz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         try
         {
             _girisButton.Enabled = false;
@@ -128,9 +134,9 @@ public sealed class LoginForm : XtraForm
             mainForm.ShowDialog(this);
             Close();
         }
-        catch (Exception ex)
+        catch
         {
-            XtraMessageBox.Show(this, $"Giriş sırasında hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            XtraMessageBox.Show(this, "Giriş tamamlanamadı. Veritabanı bağlantısını kontrol edip tekrar deneyin.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {

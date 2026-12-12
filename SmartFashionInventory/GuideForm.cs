@@ -163,10 +163,10 @@ public sealed class GuideForm : XtraForm
                 XtraMessageBox.Show(this, result.Message, "Yapay Zeka Rehberi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
-        catch (Exception ex)
+        catch
         {
             _statusLabel.Text = "Hata oluştu";
-            _resultMemo.Text = $"Rehber çalıştırılamadı:\n{ex.Message}";
+            _resultMemo.Text = "Rehber çalıştırılamadı. Tekrar deneyin.";
             XtraMessageBox.Show(this, _resultMemo.Text, "Yapay Zeka Rehberi", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally

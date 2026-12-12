@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using SmartFashionInventory.Configuration;
 using SmartFashionInventory.Entities;
 
 namespace SmartFashionInventory.Data;
@@ -19,20 +19,9 @@ public class AppDbContext : DbContext
 
     public DbSet<Seller> Sellers => Set<Seller>();
 
-    public static AppDbContext CreateFromDevelopmentSettings(string? basePath = null)
+    public static AppDbContext CreateFromSettings(bool localDemoOnly = false)
     {
-        var configuration = new ConfigurationBuilder()
-            .SetBasePath(basePath ?? AppContext.BaseDirectory)
-            .AddJsonFile("appsettings.Development.json", optional: false, reloadOnChange: false)
-            .Build();
-
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            throw new InvalidOperationException(
-                "ConnectionStrings:DefaultConnection appsettings.Development.json içinde bulunamadı.");
-        }
-
+        var connectionString = AppSettings.GetPostgresConnectionString(localDemoOnly);
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql(connectionString)
             .Options;

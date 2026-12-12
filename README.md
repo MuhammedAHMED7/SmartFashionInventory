@@ -23,64 +23,34 @@ Uygulama; satıcı girişi, ürün ve stok ekleme, satış/stok düşme, filtrel
 - `Migrations/`: EF Core migration dosyaları
 - `LoginForm`, `MainForm`, `GuideForm`, `MovementHistoryForm`: DevExpress kullanıcı arayüzleri
 
-## Kurulum
+## Proje belgeleri
 
-1. .NET 10 SDK, Visual Studio ve DevExpress WinForms kurulumunu tamamlayın.
-2. Proje klasöründe paketleri geri yükleyin:
+- [MVP V2](MVP.md)
+- [Phase 00 — Denetim](docs/AUDIT.md)
+- [Phase 01 — Kurulum ve güvenlik](docs/PHASE_01_REPORT.md)
+- [Aşama takibi](docs/PROGRESS.md)
 
-   ```powershell
-   dotnet restore
-   ```
+## Kurulum ve güvenli ayarlar
 
-3. `SmartFashionInventory/appsettings.Development.json` dosyasını yerel olarak oluşturun. Bu dosya `.gitignore` içindedir ve repoya yüklenmemelidir:
+1. Windows üzerinde .NET 10 SDK, Visual Studio 2026 ve DevExpress WinForms 26.1.7 kullanın. NuGet, lisanslı DevExpress paket kaynağını veya Unified Installer ile gelen yerel paketleri görebilmelidir. Lisansı DevExpress üzerinden etkinleştirin. [DevExpress lisans kurulumu](https://docs.devexpress.com/GeneralInformation/405494/trial-register/set-up-your-dev-express-license-key)
+2. Çözüm dizininde `dotnet restore SmartFashionInventory.slnx` ve `dotnet build SmartFashionInventory.slnx --no-restore` çalıştırın.
+3. `SmartFashionInventory/appsettings.example.json` dosyasını `%LOCALAPPDATA%\SmartFashionInventory\settings.local.json` konumuna kopyalayın. Ayarları yalnızca kendi makinenizde doldurun. Başka bir yerel dosya için `SMARTFASHIONINVENTORY_SETTINGS_FILE` değişkenine tam dosya yolunu verin. `SMARTFASHIONINVENTORY_DB_CONNECTION` tanımlıysa bağlantı için önceliklidir. Gemini ayarlarında `GEMINI_API_KEY` ve `GEMINI_MODEL` JSON değerlerini geçersiz kılar. Eksik Gemini anahtarı envanter ekranlarını engellemez.
+4. Bu aşamada uygulama hâlâ PostgreSQL kullanır. Uzak bağlantılar için doğrulanan TLS gerekir (`SSL Mode=VerifyFull`). Mevcut Neon veritabanı yerine ayrı ve atılabilir bir yerel PostgreSQL veritabanı kullanın. Uygulamanın normal açılışı migration veya seed çalıştırmaz.
 
-   ```json
-   {
-     "ConnectionStrings": {
-       "DefaultConnection": "Host=...;Database=...;Username=...;Password=...;SSL Mode=Require;Trust Server Certificate=true"
-     },
-     "Gemini": {
-       "ApiKey": "GEMINI_API_KEY_BURAYA",
-       "Model": "gemini-2.5-flash"
-     }
-   }
-   ```
+### Yalnızca yerel test veritabanına örnek veri
 
-   Gemini anahtarı yerine Windows ortam değişkeni de kullanılabilir:
+Önce boş, atılabilir ve size ait bir PostgreSQL test veritabanı hazırlayın. Ayarlarda sunucu olarak geri döngü IP adresini kullanın (örneğin `127.0.0.1`). Test için ayrı hesap bilgilerini `SMARTFASHIONINVENTORY_DEMO_USERNAME` ve `SMARTFASHIONINVENTORY_DEMO_PASSWORD` değişkenlerinde yerel olarak tanımlayın. Örnek veri hazırlamayı yalnızca bu hedefi doğruladıktan sonra açıkça çağırın.
 
-   ```powershell
-   $env:GEMINI_API_KEY = "GEMINI_API_KEY_BURAYA"
-   ```
-
-4. Migration’ları Neon PostgreSQL’e uygulayın:
-
-   ```powershell
-   dotnet ef database update `
-     --project .\SmartFashionInventory\SmartFashionInventory.csproj `
-     --startup-project .\SmartFashionInventory\SmartFashionInventory.csproj
-   ```
-
-5. Derleyin ve çalıştırın:
-
-   ```powershell
-   dotnet build .\SmartFashionInventory.slnx
-   dotnet run --project .\SmartFashionInventory\SmartFashionInventory.csproj
-   ```
-
-Uygulama ilk açılışta eksik kategorileri, test satıcısını ve örnek ürünleri seed eder.
-
-## Test hesabı
-
-Yerel seed ile oluşturulan test hesabı:
-
-```text
-Kullanıcı adı: satici
-Şifre: 1234
+```powershell
+dotnet run --project SmartFashionInventory/SmartFashionInventory.csproj -- --seed-only
+dotnet run --project SmartFashionInventory/SmartFashionInventory.csproj
 ```
+
+Örnek veri işlemi önce mevcut PostgreSQL migration zincirini yerel test hedefine uygular, ardından boş satıcı ve ürün tablolarını doldurur. Parola özeti ve güvenli oturum Phase 03 kapsamındadır. Test parolasını başka bir hesapta kullanmayın. SQLite hedefi ve ayrı test dosyası yaklaşımı [geçiş planında](docs/SQLITE_MIGRATION.md) açıklanır.
 
 ## Temel kullanım
 
-1. Satıcı hesabıyla giriş yapın.
+1. Yerel test satıcısı hesabıyla giriş yapın.
 2. MainForm’da kategori, ürün/marka/beden araması ve kritik stok filtresini kullanın.
 3. `Ürün / Stok Ekle` ile yeni ürün veya mevcut ürüne stok girişi yapın.
 4. `Stok Düş / Satış` ile seçili ürünün stok çıkışını kaydedin.
@@ -90,4 +60,4 @@ Kullanıcı adı: satici
 
 ## Güvenlik notu
 
-Bağlantı dizeleri, Gemini API anahtarları ve diğer gizli bilgiler kaynak koda veya GitHub reposuna eklenmemelidir. `appsettings.Development.json`, `secrets.json` ve ortam değişkenleri yalnızca yerel geliştirme için kullanılmalıdır.
+Yerel ayarları, API anahtarlarını, bağlantı dizelerini, lisans dosyalarını, parolaları ve veritabanı yedeklerini Git dışında saklayın. Uygulama yerel ayar dosyalarını derleme veya yayımlama çıktısına kopyalamaz.

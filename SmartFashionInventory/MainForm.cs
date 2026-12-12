@@ -35,7 +35,7 @@ public sealed class MainForm : RibbonForm
     public MainForm(Seller seller)
     {
         _seller = seller;
-        _dbContext = AppDbContext.CreateFromDevelopmentSettings();
+        _dbContext = AppDbContext.CreateFromSettings();
         _inventoryService = new InventoryService(_dbContext);
         _gridControl = new GridControl();
         _gridView = new GridView();
@@ -307,9 +307,9 @@ public sealed class MainForm : RibbonForm
             _categoryCombo.SelectedIndex = 0;
             await FiltreleAsync();
         }
-        catch (Exception ex)
+        catch
         {
-            XtraMessageBox.Show(this, $"Ürünler yüklenirken hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            XtraMessageBox.Show(this, "Ürünler yüklenemedi. Veritabanı bağlantısını kontrol edin.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -342,9 +342,9 @@ public sealed class MainForm : RibbonForm
             _criticalProductsLabel.Text = summary.CriticalProducts.ToString("N0");
             BestFitGridColumns();
         }
-        catch (Exception ex)
+        catch
         {
-            XtraMessageBox.Show(this, $"Ürünler filtrelenirken hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            XtraMessageBox.Show(this, "Ürünler filtrelenemedi. Tekrar deneyin.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {
@@ -372,9 +372,13 @@ public sealed class MainForm : RibbonForm
                 await FiltreleAsync();
             }
         }
-        catch (Exception ex)
+        catch (InventoryOperationException ex)
         {
-            XtraMessageBox.Show(this, $"Stok girişi sırasında hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            XtraMessageBox.Show(this, ex.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        catch
+        {
+            XtraMessageBox.Show(this, "Stok girişi kaydedilemedi. Ürün bilgilerini ve veritabanı bağlantısını kontrol edin.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -402,9 +406,13 @@ public sealed class MainForm : RibbonForm
                 await FiltreleAsync();
             }
         }
-        catch (Exception ex)
+        catch (InventoryOperationException ex)
         {
-            XtraMessageBox.Show(this, $"Stok çıkışı sırasında hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            XtraMessageBox.Show(this, ex.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        catch
+        {
+            XtraMessageBox.Show(this, "Stok çıkışı kaydedilemedi. Ürünü ve veritabanı bağlantısını kontrol edin.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -420,9 +428,9 @@ public sealed class MainForm : RibbonForm
             using var guideForm = new GuideForm(new GeminiGuideService(_dbContext));
             guideForm.ShowDialog(this);
         }
-        catch (Exception ex)
+        catch
         {
-            XtraMessageBox.Show(this, $"Yapay zeka rehberi açılırken hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            XtraMessageBox.Show(this, "Yapay zeka rehberi açılamadı. Tekrar deneyin.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -438,9 +446,9 @@ public sealed class MainForm : RibbonForm
             using var historyForm = new MovementHistoryForm(_inventoryService);
             historyForm.ShowDialog(this);
         }
-        catch (Exception ex)
+        catch
         {
-            XtraMessageBox.Show(this, $"Hareket geçmişi açılırken hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            XtraMessageBox.Show(this, "Hareket geçmişi açılamadı. Tekrar deneyin.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -486,9 +494,9 @@ public sealed class MainForm : RibbonForm
 
             XtraMessageBox.Show(this, "Ürün listesi başarıyla dışa aktarıldı.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
-        catch (Exception ex)
+        catch
         {
-            XtraMessageBox.Show(this, $"Dışa aktarma sırasında hata oluştu:\n{ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            XtraMessageBox.Show(this, "Dışa aktarma tamamlanamadı. Dosyanın açık olmadığını ve klasöre yazabildiğinizi kontrol edin.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

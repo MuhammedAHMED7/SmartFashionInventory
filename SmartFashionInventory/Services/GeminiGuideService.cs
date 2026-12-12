@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using SmartFashionInventory.Configuration;
 using SmartFashionInventory.Data;
 
 namespace SmartFashionInventory.Services;
@@ -16,12 +17,12 @@ public sealed class GeminiGuideService : IGeminiGuideService
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     private readonly AppDbContext _dbContext;
-    private readonly IConfiguration _configuration;
+    private readonly IConfiguration? _configuration;
 
     public GeminiGuideService(AppDbContext dbContext, IConfiguration? configuration = null)
     {
         _dbContext = dbContext;
-        _configuration = configuration ?? BuildConfiguration();
+        _configuration = configuration;
     }
 
     public async Task<GeminiGuideResult> GetGuideAsync(
@@ -34,19 +35,20 @@ public sealed class GeminiGuideService : IGeminiGuideService
             return GeminiGuideResult.Failure(validationResult);
         }
 
-        var apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY")
-            ?? _configuration["Gemini:ApiKey"];
-        if (string.IsNullOrWhiteSpace(apiKey))
-        {
-            return GeminiGuideResult.Failure(
-                "Gemini API anahtarı bulunamadı. Gemini:ApiKey ayarını veya GEMINI_API_KEY ortam değişkenini tanımlayın.");
-        }
-
         try
         {
+            var configuration = _configuration ?? AppSettings.LoadLocal();
+            var apiKey = AppSettings.EnvironmentValue("GEMINI_API_KEY") ?? configuration["Gemini:ApiKey"];
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                return GeminiGuideResult.Failure(
+                    "Gemini API anahtarı bulunamadı. Yerel Gemini ayarını veya GEMINI_API_KEY değişkenini yapılandırın.");
+            }
+
             var products = await LoadAvailableProductsAsync(request.HedefKategori, cancellationToken);
             var prompt = BuildPrompt(request, products);
-            var model = _configuration["Gemini:Model"] ?? DefaultModel;
+            var configuredModel = AppSettings.EnvironmentValue("GEMINI_MODEL") ?? configuration["Gemini:Model"];
+            var model = string.IsNullOrWhiteSpace(configuredModel) ? DefaultModel : configuredModel.Trim();
             var endpoint = string.Format(GeminiEndpoint, Uri.EscapeDataString(model));
 
             using var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint);
@@ -74,14 +76,18 @@ public sealed class GeminiGuideService : IGeminiGuideService
                 "application/json");
 
             using var response = await HttpClient.SendAsync(httpRequest, cancellationToken);
-            var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
-
             if (!response.IsSuccessStatusCode)
             {
-                return GeminiGuideResult.Failure(
-                    $"Gemini servisi yanıt vermedi ({(int)response.StatusCode} {response.StatusCode}). {GetApiErrorMessage(responseBody)}");
+                return GeminiGuideResult.Failure(response.StatusCode switch
+                {
+                    HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden =>
+                        "Gemini erişimi reddedildi. API ayarlarını kontrol edin.",
+                    HttpStatusCode.TooManyRequests => "Gemini istek sınırına ulaşıldı. Daha sonra tekrar deneyin.",
+                    _ => "Gemini isteği tamamlanamadı. Daha sonra tekrar deneyin."
+                });
             }
 
+            var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
             var generatedText = ExtractGeneratedText(responseBody);
             return string.IsNullOrWhiteSpace(generatedText)
                 ? GeminiGuideResult.Failure("Gemini yanıtında kullanılabilir bir öneri bulunamadı.")
@@ -91,17 +97,25 @@ public sealed class GeminiGuideService : IGeminiGuideService
         {
             return GeminiGuideResult.Failure("Gemini öneri isteği iptal edildi.");
         }
-        catch (HttpRequestException ex)
+        catch (OperationCanceledException)
         {
-            return GeminiGuideResult.Failure($"Gemini servisine bağlanılamadı: {ex.Message}");
+            return GeminiGuideResult.Failure("Gemini isteği zaman aşımına uğradı.");
+        }
+        catch (HttpRequestException)
+        {
+            return GeminiGuideResult.Failure("Gemini servisine bağlanılamadı. Ağ bağlantısını kontrol edin.");
+        }
+        catch (AppConfigurationException ex)
+        {
+            return GeminiGuideResult.Failure(ex.Message);
         }
         catch (JsonException)
         {
             return GeminiGuideResult.Failure("Gemini servisinden beklenmeyen bir yanıt alındı.");
         }
-        catch (Exception ex)
+        catch
         {
-            return GeminiGuideResult.Failure($"Yapay zeka rehberi çalışırken hata oluştu: {ex.Message}");
+            return GeminiGuideResult.Failure("Yapay zeka rehberi çalıştırılamadı. Tekrar deneyin.");
         }
     }
 
@@ -201,36 +215,9 @@ public sealed class GeminiGuideService : IGeminiGuideService
         return string.Join(Environment.NewLine, textParts);
     }
 
-    private static string GetApiErrorMessage(string responseBody)
-    {
-        try
-        {
-            using var document = JsonDocument.Parse(responseBody);
-            if (document.RootElement.TryGetProperty("error", out var error) &&
-                error.TryGetProperty("message", out var message))
-            {
-                return message.GetString() ?? string.Empty;
-            }
-        }
-        catch (JsonException)
-        {
-            // The HTTP status is already shown to the user.
-        }
-
-        return "Ayrıntılı hata bilgisi alınamadı.";
-    }
-
-    private static IConfiguration BuildConfiguration()
-    {
-        return new ConfigurationBuilder()
-            .SetBasePath(AppContext.BaseDirectory)
-            .AddJsonFile("appsettings.Development.json", optional: true, reloadOnChange: false)
-            .Build();
-    }
-
     private static HttpClient CreateHttpClient()
     {
-        return new HttpClient
+        return new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
         {
             Timeout = TimeSpan.FromSeconds(45)
         };

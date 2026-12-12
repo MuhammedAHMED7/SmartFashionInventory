@@ -1,0 +1,37 @@
+# Implementation phases — strict approval gates
+Every phase includes regression tests from previous phases. Do not start the next phase without explicit approval. If existing functionality meets acceptance criteria, retain it and record evidence rather than rewriting. Commands are examples for PowerShell at repository root; verify paths and installed tools first.
+
+## 00 — Audit (read-only)
+Read all source, designer/resource files, csproj, config, migrations, README, git history; inspect startup and form navigation, dependencies, DB mappings, services, auth, stock transactions, exports and AI. Run `git status --short`, `git log -7 --oneline`, `dotnet --info`, `dotnet restore SmartFashionInventory.slnx`, `dotnet build SmartFashionInventory.slnx` if environment permits. No DB writes or app launch that auto-seeds without approval. Produce AUDIT.md as described in BASELINE.md, with exact blockers and proposed fixes. Gate: student reviews audit and approves scope. Suggested commit: docs: audit existing application.
+
+## 01 — Environment, Git and safe configuration
+Resolve build blockers, preserve package versions where possible, ensure DevExpress installed/licensed, review and (with consent) install UI UX Pro Max for Codex according to SKILL_SETUP.md, draft Crimson Noir design spec without redesigning forms, ignore .vs/bin/obj/*.user/local secrets; untrack generated files only with approval. Example configuration, environment overrides, verified TLS, clear missing-config error; check no secrets in tracked files. Establish disposable SQLite test DB and Neon backup/retirement plan with student; DO NOT touch Neon live data. Detect any existing SQLite DB before creating one. Gate: restore/build, clean tracked generated files, safe config errors, skill presence confirmed or clearly unavailable, visual spec recorded, SQLite path and migration plan documented; no live data changes. Commit: chore: stabilize build and configuration.
+
+## 02 — Domain, database and sample data; PostgreSQL → SQLite conversion
+Implement DATABASE.md and SQLITE_MIGRATION.md after comparing existing model and cataloging PostgreSQL provider assumptions. Back up existing data first if migration is authorized. Create new SQLite-only migrations; NEVER run PostgreSQL migrations blindly against SQLite or delete them without a migration review. Use foreign keys, unique constraints and atomic-safe model design. Confirm persistent user app-data path and robust initial DB initialization. Validate entities, keys, relationships, constraints, migrations, idempotent seed FR09. Preserve existing data, reconcile opening balances. Review migration SQL before application; student approves test DB target. Test fresh SQLite schema and import/upgrade of an approved copy (if any), backup and restore, seed twice, count and verify categories/variants/movements. Gate: no duplicates or data loss, constraints reject invalid data, build passes. Commit: feat: strengthen inventory data model and seed.
+
+## 03 — Authentication and service layer
+FR01–03: password hashing/migration, session, generic CRUD and specialized inventory service, validation, atomic stock/history and concurrency. Add unit and isolated SQLite integration tests including file-backed transaction/locking; wire existing UI minimally to maintain functionality. No new visual redesign. Gate: login valid/invalid, inactive seller, product create/edit/delete/archive, duplicate SKU, stock in/out, insufficient stock, transaction rollback and simultaneous outflow tests. Commit: feat: secure authentication and inventory operations.
+
+## 04 — DevExpress catalog and stock UI
+FR02–04, FR10: apply the approved Crimson Noir design system from `docs/DESIGN_SYSTEM.md` and use verified UI UX Pro Max advice adapted to WinForms; refine LoginForm/MainForm/ProductEntryForm/StockOutForm, add edit/category dialogs only if missing. GridControl/GridView, LookUpEdit, TextEdit, SpinEdit, SimpleButton, DXErrorProvider or equivalents. Navigation, Turkish labels, confirmation, responsive layout, async busy state, refresh, filters. Gate: manual end-to-end catalog/stock tests, resize and DPI tests, restart persistence. Commit: feat: complete DevExpress catalog workflow.
+
+## 05 — History, dashboard and exports
+FR05/06/08: MovementHistoryForm, dashboard integrated into main form or dedicated view, filtered export. Use actual DB queries, snapshot historical identity, charts only when useful, no fabricated sales/revenue. Gate: reconcile stock with movements, date filters, metrics match DB, XLSX/CSV/PDF open correctly, Turkish text, cancellation and locked file. Commit: feat: add inventory insights and reporting.
+
+## 06 — Gemini guide
+FR07: review existing GeminiGuideService and GuideForm, configurable model/key, structured output validation, candidate selection and recheck, timeout/cancel and safe errors. Mock HTTP tests for success/failure, then one real request on student-approved key and synthetic measurements. Gate: actual available SKU recommendations, no invented products, no stock mutations, offline core inventory still works; real API evidence required. Commit: feat: ground Gemini guide in live inventory.
+
+## 07 — Regression, quality and security
+Execute TESTING.md all cases; fix issues in scope, inspect nullability, resource disposal, UI event duplication, DB context lifetime, async cancellation, security, Turkish locale, performance on seeded data. Test clean checkout on Windows, fresh isolated SQLite DB and migration/data-import rehearsal. Verify offline usage without PostgreSQL. Gate: no known critical bugs, all mandatory cases pass, any minor issues documented and accepted. Commit: test: verify and harden application.
+
+## 08 — Delivery and demo
+Follow DELIVERY.md. Update actual README, diagrams and report outline based on implemented code, not speculative architecture. Prepare demo with portable local SQLite test DB, a documented first-run path and backup/restore demo, verify DevExpress trial timing, API key privately configured, repository access, final clean build and smoke test. Gate: student can explain code and demonstrate every mandatory feature. Commit: docs: finalize semester project delivery.
+
+
+## Required evidence added in v2
+- Phase 00: note exact Npgsql references, PostgreSQL migrations, DB creation and data seeding side-effects; note live DB unknown until the student's explicit confirmation. No DB write. Verify skill metadata from original GitHub repo (never assume installed).
+- Phase 01: ensure `.gitignore` excludes local SQLite `.db`, `.sqlite`, `-wal`, `-shm` files and downloaded skill cache where appropriate. Show how to install skill with `npm install -g ui-ux-pro-max-cli` and `uipro init --ai codex`; require student confirmation for local execution, and verify generated skill location.
+- Phase 02: run SQLite FK, unique, migration and stock-consistency tests; write `docs/DB_CONVERSION_REPORT.md` identifying original PG objects, SQLite replacements, import validation and backup location without secrets. Seek approval before any real-data import.
+- Phase 04: validate palette mapping, sidebar, product grid, forms, status badges, hover/focus, icon/caption contrast, 1366x768 & 1920x1080 screens, 100/125/150% DPI, including Turkish characters. Do not use an HTML dashboard screenshot as a fake program preview.
+- Phase 05: ensure hero and graphs display real data. If optional dark mode is added, test every screen; otherwise skip.

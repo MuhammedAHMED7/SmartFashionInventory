@@ -167,7 +167,7 @@ public sealed class InventoryService : IInventoryService
         if (request.ProductId is int productId)
         {
             product = await _dbContext.Products.SingleOrDefaultAsync(productItem => productItem.Id == productId, cancellationToken)
-                ?? throw new InvalidOperationException("Seçili ürün bulunamadı.");
+                ?? throw new InventoryOperationException("Seçili ürün bulunamadı.");
         }
         else
         {
@@ -232,11 +232,11 @@ public sealed class InventoryService : IInventoryService
         }
 
         var product = await _dbContext.Products.SingleOrDefaultAsync(item => item.Id == productId, cancellationToken)
-            ?? throw new InvalidOperationException("Seçili ürün bulunamadı.");
+            ?? throw new InventoryOperationException("Seçili ürün bulunamadı.");
 
         if (product.StokAdedi < miktar)
         {
-            throw new InvalidOperationException("Yetersiz stok. Mevcut stoktan fazla ürün çıkarılamaz.");
+            throw new InventoryOperationException("Yetersiz stok. Mevcut stoktan fazla ürün çıkarılamaz.");
         }
 
         product.StokAdedi -= miktar;
@@ -279,3 +279,5 @@ public sealed class InventoryService : IInventoryService
         }
     }
 }
+
+internal sealed class InventoryOperationException(string message) : InvalidOperationException(message);

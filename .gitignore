@@ -1,7 +1,45 @@
+# IDE and build output
+.vs/
+.idea/
 bin/
 obj/
-.vs/
+TestResults/
 *.user
 *.suo
+
+# Local settings and credentials
 appsettings.Development.json
+appsettings.Local.json
+settings.local.json
 secrets.json
+.env
+.env.*
+!.env.example
+.npmrc.local
+DevExpress_License.txt
+*.pfx
+*.p12
+*.key
+pgpass.conf
+
+# SQLite files, journals and backups
+*.db
+*.db-*
+*.db3
+*.db3-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.bak
+*.backup
+*.dump
+/backups/
+
+# Locally generated third-party skill files
+/.agents/skills/ui-ux-pro-max/
+/.agents/skills/.cache/
+node_modules/
+
+# Course handout retained locally
+/docs/Donem_Projesi_Foyu.pdf

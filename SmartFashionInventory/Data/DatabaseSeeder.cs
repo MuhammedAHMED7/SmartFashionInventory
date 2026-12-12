@@ -1,14 +1,11 @@
-using Microsoft.EntityFrameworkCore;
 using SmartFashionInventory.Entities;
 
 namespace SmartFashionInventory.Data;
 
 public static class DatabaseSeeder
 {
-    public static void Initialize(AppDbContext dbContext)
+    internal static void InitializeDevelopmentDemo(AppDbContext dbContext, string demoUsername, string demoPassword)
     {
-        dbContext.Database.Migrate();
-
         var categoryNames = new[] { "Erkek", "Bayan", "Çocuk" };
         var categories = dbContext.Categories.ToList();
 
@@ -32,8 +29,8 @@ public static class DatabaseSeeder
         {
             dbContext.Sellers.Add(new Seller
             {
-                KullaniciAdi = "satici",
-                Sifre = "1234",
+                KullaniciAdi = demoUsername,
+                Sifre = demoPassword,
                 AdSoyad = "Mağaza Satıcısı"
             });
             dbContext.SaveChanges();
