@@ -1,0 +1,545 @@
+using System.Globalization;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Windows.Forms;
+using DevExpress.LookAndFeel;
+using DevExpress.XtraEditors;
+using DevExpress.XtraGrid;
+using DevExpress.XtraGrid.Views.Grid;
+using DevExpress.XtraTab;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
+using SmartFashionInventory.Api.Identity;
+using SmartFashionInventory.Api.Infrastructure;
+using SmartFashionInventory.Contracts;
+using SmartFashionInventory.Core.Domain;
+using SmartFashionInventory.IdentityUi;
+using SmartFashionInventory.Services;
+using Xunit;
+
+namespace SmartFashionInventory.Tests;
+
+public sealed class StaffWinFormsTests
+{
+    private const string OwnerConnection = "SFI_V3_UI_TEST_ADMIN_CONNECTION";
+    private const string RuntimeConnection = "SFI_V3_UI_TEST_CONNECTION";
+
+    [InteractiveWinFormsFact]
+    public async Task ConnectionActionsFitAtTheMinimumWindowSize()
+    {
+        await RunOnDesktopAsync(async () =>
+        {
+            using var http = new HttpClient(new ReadyHandler()) { BaseAddress = new Uri("https://localhost:7147") };
+            using var form = new ServerConnectionForm(new DesktopApiClient(http), new StaffApiClient(http));
+            form.Show();
+            form.Size = form.MinimumSize;
+            await Task.Yield();
+            AssertButtonsFit(form);
+            form.Close();
+        });
+    }
+
+    [WinFormsPostgresFact]
+    public async Task IdentityScreensAndRoleWorkflowsUseRealWindowsControlsAndPostgres()
+    {
+        var ownerDatabase = TestConnection(OwnerConnection, out var ownerName);
+        var runtimeDatabase = TestConnection(RuntimeConnection, out var runtimeName);
+        Assert.Equal(ownerName, runtimeName);
+
+        var options = new DbContextOptionsBuilder<InventoryDbContext>();
+        InventoryDatabaseOptions.Configure(options, ownerDatabase);
+        await using var db = new InventoryDbContext(options.Options);
+        Assert.Empty(await db.Database.GetAppliedMigrationsAsync());
+        await db.Database.MigrateAsync();
+        Assert.True(await DevelopmentDatabase.SeedAsync(db));
+
+        // Reproduce a realistic maximum page without needing employee data or credentials.
+        db.AuditLogs.AddRange(Enumerable.Range(1, 108).Select(i => new AuditLog
+        {
+            Action = "synthetic-acceptance-data",
+            Reference = $"identity:ui-check-{i}-{new string('x', 96)}",
+            OccurredAt = DateTimeOffset.UtcNow
+        }));
+        await db.SaveChangesAsync();
+
+        await GrantFixturePermissionsAsync(db, runtimeDatabase);
+        await using var api = await TestApi.StartAsync("Development", runtimeDatabase);
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+        var managerName = $"UI.Owner.{suffix}";
+        using var bootstrap = api.Services.CreateScope();
+        var authority = bootstrap.ServiceProvider.GetRequiredService<StaffIdentity>();
+        await authority.BootstrapAsync("Örnek Mağaza Yöneticisi", managerName, password, password, default);
+
+        using var ownerHttp = api.CreateClient();
+        ownerHttp.MaxResponseContentBufferSize = 16_384;
+        var manager = new StaffApiClient(ownerHttp);
+        var managerProfile = await manager.SignInAsync(true, new StaffLogin(managerName, password));
+        var loadedHistory = await manager.GetAsync<IdentityAuditRow[]>("/staff/history");
+        Assert.Equal(100, loadedHistory.Length);
+
+        using var registrationHttp = api.CreateClient();
+        var registrar = new StaffApiClient(registrationHttp);
+        var choices = await registrar.RegistrationOptionsAsync();
+        var department = choices.Locations.First(site => site.Kind == 2);
+        var warehouse = choices.Locations.Single(site => site.Kind == 1);
+        var applicants = choices.Roles.Select(role => (
+            Username: $"UI.Role{role.Id}.{suffix}", Role: role, Location: role.Id == 6 ? warehouse : department)).ToArray();
+        foreach (var employee in applicants)
+        {
+            await registrar.RegisterAsync(new RegisterEmployee($"Örnek {employee.Role.Name}", employee.Username, null,
+                employee.Role.Id, employee.Location.Id, password, password));
+        }
+
+        var extraAssistant = $"UI.Assistant2.{suffix}";
+        var rejected = $"UI.Reject.{suffix}";
+        await registrar.RegisterAsync(new RegisterEmployee("İkinci Yönetici Yardımcısı", extraAssistant, null, 2, department.Id, password, password));
+        await registrar.RegisterAsync(new RegisterEmployee("Reddedilecek Başvuru", rejected, null, 4, department.Id, password, password));
+        var seller = applicants.Single(employee => employee.Role.Id == 4);
+        var pending = await Assert.ThrowsAsync<StaffApiException>(() =>
+            registrar.SignInAsync(false, new StaffLogin(seller.Username, password)));
+        Assert.Equal(HttpStatusCode.Forbidden, pending.Status);
+        Assert.Contains("onay bekliyor", pending.Message, StringComparison.OrdinalIgnoreCase);
+
+        var requests = await manager.GetAsync<StaffRequest[]>("/staff/requests");
+        foreach (var request in requests.Where(row => row.Username != seller.Username && row.Username != rejected))
+        {
+            await manager.SendAsync(HttpMethod.Post, $"/staff/requests/{request.Id}/decision",
+                new DecideAccount(true, request.RequestedRole.Id, [request.RequestedLocation!.Id], null));
+        }
+
+        using var assistantHttp = api.CreateClient();
+        var assistant = new StaffApiClient(assistantHttp);
+        var assistantAccount = applicants.Single(employee => employee.Role.Id == 2);
+        var assistantProfile = await assistant.SignInAsync(false, new StaffLogin(assistantAccount.Username, password));
+        using var secondHttp = api.CreateClient();
+        var secondAssistant = new StaffApiClient(secondHttp);
+        var secondProfile = await secondAssistant.SignInAsync(false, new StaffLogin(extraAssistant, password));
+        Assert.NotEqual(assistantProfile.Id, secondProfile.Id);
+
+        await RunOnDesktopAsync(async () =>
+        {
+            CheckIdentityFormElements(registrar, choices);
+            Console.WriteLine("WinForms: identity form surfaces rendered");
+
+            using var assistantDashboard = new StaffDashboard(assistant, assistantProfile);
+            assistantDashboard.Show();
+            await WithManagementWindowAsync(assistantDashboard, async (window, tabs) =>
+            {
+                var queue = SelectPage(tabs, "Çalışan Onayları · Bekleyen Başvurular");
+                Assert.DoesNotContain(Elements(queue), control => control.Text is "Onayla" or "Reddet");
+                SelectRow<StaffRequest>(queue, row => row.Username == seller.Username);
+                await EditAsync(queue, "Kabul Öner", "Başvuru Önerisi", dialog =>
+                    Field<TextEdit>(dialog, "Gerekçe").Text = "Arayüz kabul testi");
+                await EventuallyAsync(() => Rows<StaffRequest>(queue).Any(row =>
+                    row.Username == seller.Username && row.Reviews.Any(review => review.RecommendApproval)), "recommendation reload");
+                Assert.False(window.IsDisposed);
+            });
+            Click(assistantDashboard, "Çıkış Yap");
+            Assert.True(assistantDashboard.IsDisposed);
+
+            using var managerDashboard = new StaffDashboard(manager, managerProfile);
+            managerDashboard.Show();
+            Assert.Equal("Yönetim Paneli", managerDashboard.Text);
+            await WithManagementWindowAsync(managerDashboard, async (window, tabs) =>
+            {
+                var queue = SelectPage(tabs, "Çalışan Onayları · Bekleyen Başvurular");
+                SelectRow<StaffRequest>(queue, row => row.Username == seller.Username);
+                await EditAsync(queue, "Onayla", "Başvuruyu Onayla", dialog =>
+                    Field<TextEdit>(dialog, "Karar Gerekçesi").Text = "Arayüz onayı");
+                SelectRow<StaffRequest>(queue, row => row.Username == seller.Username && row.Status == (int)EmployeeRequestStatus.Approved);
+                Assert.Equal("Onaylandı", FocusedStatus(queue));
+
+                SelectRow<StaffRequest>(queue, row => row.Username == rejected);
+                await EditAsync(queue, "Reddet", "Başvuruyu Reddet", dialog =>
+                    Field<TextEdit>(dialog, "Karar Gerekçesi").Text = "Arayüz ret testi");
+                SelectRow<StaffRequest>(queue, row => row.Username == rejected && row.Status == (int)EmployeeRequestStatus.Rejected);
+                Assert.Equal("Reddedildi", FocusedStatus(queue));
+
+                var employees = SelectPage(tabs, "Çalışanlar");
+                SelectRow<EmployeeRow>(employees, row => row.Username == seller.Username);
+                await EditAsync(employees, "Görev ve Konumu Değiştir", "Görev ve Çalışma Konumları", dialog =>
+                {
+                    var roles = Field<ComboBoxEdit>(dialog, "Atanacak Görev");
+                    roles.SelectedIndex = Array.FindIndex(choices.Roles, role => role.Id == 5);
+                });
+                await EventuallyAsync(() => Rows<EmployeeRow>(employees).Any(row =>
+                    row.Username == seller.Username && row.RoleId == 5 && row.Locations.Single().Id == department.Id), "assignment reload");
+
+                SelectRow<EmployeeRow>(employees, row => row.Username == seller.Username);
+                await ConfirmAsync(window, employees, "Askıya Al");
+                SelectRow<EmployeeRow>(employees, row => row.Username == seller.Username && row.Status == (int)AccountStatus.Suspended);
+                Assert.Equal("Askıya Alındı", FocusedStatus(employees));
+                await ConfirmAsync(window, employees, "Yeniden Etkinleştir");
+                SelectRow<EmployeeRow>(employees, row => row.Username == seller.Username && row.Status == (int)AccountStatus.Active);
+                Assert.Equal("Aktif", FocusedStatus(employees));
+
+                var helpers = SelectPage(tabs, "Yönetici Yardımcıları");
+                Assert.Equal(2, Rows<EmployeeRow>(helpers).Length);
+                SelectRow<EmployeeRow>(helpers, row => row.Username == assistantAccount.Username);
+                await EditAsync(helpers, "Yetki Ver", "Örnek Yönetici Yardımcısı · Yetki Devri", dialog =>
+                {
+                    Field<ComboBoxEdit>(dialog, "Yetki").SelectedIndex = 0;
+                    Field<ComboBoxEdit>(dialog, "Çalışma Konumu").SelectedIndex = 0;
+                });
+
+                var delegations = SelectPage(tabs, "Rol ve Yetki Yönetimi");
+                await EventuallyAsync(() => Rows<DelegationRow>(delegations).Any(row => row.UserId == assistantProfile.Id), "delegation grid");
+                SelectRow<DelegationRow>(delegations, row => row.UserId == assistantProfile.Id);
+                Click(delegations, "Yetkiyi Kaldır");
+                await EventuallyAsync(() => tabs.Enabled && Rows<DelegationRow>(delegations).Any(row =>
+                    row.UserId == assistantProfile.Id && row.RevokedAt is not null), "revocation reload");
+
+                var locations = SelectPage(tabs, "Çalışma Konumları");
+                Assert.Equal(4, Rows<WorkLocation>(locations).Length);
+                Click(locations, "Yenile");
+                await EventuallyAsync(() => tabs.Enabled, "location refresh");
+                Assert.Equal(100, Rows<IdentityAuditRow>(SelectPage(tabs, "İşlem Geçmişi")).Length);
+            });
+
+            Click(managerDashboard, "Çıkış Yap");
+            Assert.True(managerDashboard.IsDisposed);
+            foreach (var employee in applicants)
+            {
+                using var employeeHttp = api.CreateClient();
+                var client = new StaffApiClient(employeeHttp);
+                var profile = await client.SignInAsync(false, new StaffLogin(employee.Username, password));
+                using var panel = new StaffDashboard(client, profile);
+                panel.Show();
+                var expected = employee.Role.Id switch
+                {
+                    2 => "Yönetici Yardımcısı Paneli",
+                    3 => "Reyon Paneli",
+                    4 or 5 => "Kasa Paneli",
+                    6 => "Depo Paneli",
+                    7 => "Satın Alma Paneli",
+                    _ => throw new InvalidOperationException("Unexpected role fixture.")
+                };
+                Assert.Equal(expected, panel.Text);
+                Assert.Contains(Elements(panel), control => control.Text == $"Çalışan: {profile.DisplayName}");
+                Assert.Contains(Elements(panel), control => control.Text.Contains(employee.Location.Name, StringComparison.Ordinal));
+                Assert.Equal(employee.Role.Id == 2, Elements(panel).Any(control => control.Text == "Çalışan Yönetimi"));
+                AssertButtonsFit(panel);
+                Click(panel, "Çıkış Yap");
+                Assert.True(panel.IsDisposed);
+                await client.SignOutAsync();
+            }
+
+            // Preserve real salesperson coverage after the assignment of the first user to cashier.
+            await manager.SendAsync(HttpMethod.Put, $"/staff/employees/{(await manager.GetAsync<EmployeeRow[]>("/staff/employees")).Single(row => row.Username == seller.Username).Id}/assignment",
+                new AssignEmployee(4, [department.Id]));
+            using var sellerClientHttp = api.CreateClient();
+            var sellerClient = new StaffApiClient(sellerClientHttp);
+            var sellerProfile = await sellerClient.SignInAsync(false, new StaffLogin(seller.Username, password));
+            using var sellerPanel = new StaffDashboard(sellerClient, sellerProfile);
+            sellerPanel.Show();
+            Assert.Equal("Satıcı Paneli", sellerPanel.Text);
+            Click(sellerPanel, "Çıkış Yap");
+            await sellerClient.SignOutAsync();
+
+            using var desktopHttp = api.CreateClient();
+            using var connection = new ServerConnectionForm(new DesktopApiClient(desktopHttp), new StaffApiClient(desktopHttp));
+            connection.Show();
+            await EventuallyAsync(() => Button(connection, "Yönetim Girişi").Enabled, "initial ready");
+            Assert.Contains(Elements(connection), control => control.Text == "Sunucu bağlantısı hazır.");
+            AssertButtonsFit(connection);
+            var display = Screen.FromControl(connection).Bounds;
+            Console.WriteLine($"WinForms layout: {display.Width}x{display.Height}, {connection.DeviceDpi} DPI, {Screen.AllScreens.Length} display(s)");
+            await api.StopAsync();
+            Click(connection, "Bağlantıyı Kontrol Et");
+            await EventuallyAsync(() => Elements(connection).Any(control =>
+                control.Text.StartsWith("Sunucuya ulaşılamıyor.", StringComparison.Ordinal)), "disconnect state");
+            Assert.False(Button(connection, "Personel Girişi").Enabled);
+            await api.RestartAsync();
+            Click(connection, "Bağlantıyı Kontrol Et");
+            await EventuallyAsync(() => Button(connection, "Personel Girişi").Enabled, "same-window reconnection");
+            Assert.Contains(Elements(connection), control => control.Text == "Sunucu bağlantısı hazır.");
+            Click(connection, "Çıkış");
+            Assert.True(connection.IsDisposed);
+        });
+
+        var denied = await Assert.ThrowsAsync<StaffApiException>(() =>
+            registrar.SignInAsync(false, new StaffLogin(rejected, password)));
+        Assert.Equal(HttpStatusCode.Forbidden, denied.Status);
+        Assert.Contains("reddedildi", denied.Message, StringComparison.OrdinalIgnoreCase);
+        await manager.SignOutAsync();
+        var loggedOut = await Assert.ThrowsAsync<StaffApiException>(() => manager.GetAsync<StaffProfile>("/me"));
+        Assert.Equal(HttpStatusCode.Unauthorized, loggedOut.Status);
+        Assert.Equal(936, await db.Stocks.SumAsync(row => row.OnHand));
+    }
+
+    private static async Task GrantFixturePermissionsAsync(InventoryDbContext owner, string runtimeConnection)
+    {
+        var name = new NpgsqlConnectionStringBuilder(runtimeConnection).Username;
+        Assert.Matches(@"^sfi_v3_ui_[0-9a-f]{10}$", name!);
+        using var quoting = new NpgsqlCommandBuilder();
+        var role = quoting.QuoteIdentifier(name!);
+        await using var connection = new NpgsqlConnection(owner.Database.GetConnectionString());
+        await connection.OpenAsync();
+        await using var grant = new NpgsqlCommand($"""
+            GRANT USAGE ON SCHEMA sfi_v3 TO {role};
+            GRANT SELECT ON sfi_v3."Roles", sfi_v3."Users", sfi_v3."Permissions", sfi_v3."RolePermissions",
+              sfi_v3."UserPermissions", sfi_v3."UserLocationAssignments", sfi_v3."EmployeeRequests",
+              sfi_v3."EmployeeRequestReviews", sfi_v3."StoreAuthority", sfi_v3."InventoryLocations", sfi_v3."StaffSessions",
+              sfi_v3."StaffSessionRefreshes", sfi_v3."AuthorityTransfers", sfi_v3."AuditLogs", sfi_v3."Products",
+              sfi_v3."__EFMigrationsHistory" TO {role};
+            GRANT INSERT ON sfi_v3."Users", sfi_v3."UserPermissions", sfi_v3."UserLocationAssignments",
+              sfi_v3."EmployeeRequests", sfi_v3."EmployeeRequestReviews", sfi_v3."StoreAuthority",
+              sfi_v3."StaffSessions", sfi_v3."StaffSessionRefreshes", sfi_v3."AuthorityTransfers", sfi_v3."AuditLogs" TO {role};
+            GRANT UPDATE ON sfi_v3."Users", sfi_v3."UserPermissions", sfi_v3."EmployeeRequests",
+              sfi_v3."EmployeeRequestReviews", sfi_v3."StoreAuthority", sfi_v3."StaffSessions",
+              sfi_v3."StaffSessionRefreshes", sfi_v3."AuthorityTransfers" TO {role};
+            GRANT DELETE ON sfi_v3."UserLocationAssignments" TO {role};
+            GRANT USAGE ON SEQUENCE sfi_v3."Users_Id_seq", sfi_v3."UserPermissions_Id_seq",
+              sfi_v3."EmployeeRequests_Id_seq", sfi_v3."AuditLogs_Id_seq" TO {role};
+            """, connection);
+        await grant.ExecuteNonQueryAsync();
+
+        await using var limited = new NpgsqlConnection(runtimeConnection);
+        await limited.OpenAsync();
+        await using var verify = new NpgsqlCommand("""
+            SELECT NOT has_schema_privilege(current_user, 'sfi_v3', 'CREATE')
+                AND NOT has_table_privilege(current_user, 'sfi_v3."Products"', 'UPDATE')
+                AND NOT has_table_privilege(current_user, 'sfi_v3."AuditLogs"', 'DELETE')
+                AND has_table_privilege(current_user, 'sfi_v3."StaffSessions"', 'INSERT');
+            """, limited);
+        Assert.True((bool)(await verify.ExecuteScalarAsync())!);
+    }
+
+    private static string TestConnection(string variable, out string? database)
+    {
+        var accepted = InventoryDatabaseOptions.TryValidate(Environment.GetEnvironmentVariable(variable), true,
+            out var connection, out database);
+        Assert.True(accepted && database!.StartsWith("sfi_v3_test_ui_", StringComparison.Ordinal),
+            "The WinForms fixture requires a dedicated local acceptance database.");
+        return connection!;
+    }
+
+    private static void CheckIdentityFormElements(StaffApiClient client, RegistrationOptions choices)
+    {
+        using var personnel = new StaffLoginForm(client, management: false);
+        using var management = new StaffLoginForm(client, management: true);
+        using var registration = new StaffRegistrationForm(client, choices);
+        personnel.Show();
+        management.Show();
+        registration.Show();
+
+        Assert.Equal("Personel Girişi", personnel.Text);
+        Assert.Equal("Yönetim Girişi", management.Text);
+        Assert.NotNull(Button(personnel, "Kaydol"));
+        Assert.DoesNotContain(Elements(management), control => control.Text == "Kaydol");
+        Assert.True(Field<TextEdit>(personnel, "Şifre").Properties.UseSystemPasswordChar);
+        Assert.True(Field<TextEdit>(management, "Şifre").Properties.UseSystemPasswordChar);
+        Assert.True(Field<TextEdit>(registration, "Şifre").Properties.UseSystemPasswordChar);
+        Assert.True(Field<TextEdit>(registration, "Şifre Tekrarı").Properties.UseSystemPasswordChar);
+        Assert.NotNull(Field<TextEdit>(registration, "Ad Soyad"));
+        Assert.NotNull(Field<TextEdit>(registration, "Kullanıcı Adı"));
+        Assert.NotNull(Field<TextEdit>(registration, "İş E-postası (isteğe bağlı)"));
+        Assert.Equal(6, Field<ComboBoxEdit>(registration, "Görev Seçiniz").Properties.Items.Count);
+        Assert.NotNull(Field<ComboBoxEdit>(registration, "Reyon / Çalışma Konumu"));
+        AssertButtonsFit(personnel);
+        AssertButtonsFit(management);
+        AssertButtonsFit(registration);
+    }
+
+    private static async Task WithManagementWindowAsync(StaffDashboard panel, Func<StaffManagementForm, XtraTabControl, Task> exercise)
+    {
+        async Task InteractAsync()
+        {
+            StaffManagementForm? active = null;
+            try
+            {
+                await EventuallyAsync(() => (active = Application.OpenForms.OfType<StaffManagementForm>().SingleOrDefault()) is not null,
+                    "open personnel management");
+                var tabs = Elements(active!).OfType<XtraTabControl>().Single();
+                await EventuallyAsync(() => tabs.Enabled && Elements(tabs).OfType<GridControl>().All(grid => grid.DataSource is not null),
+                    "load personnel management and bind each grid");
+                await exercise(active!, tabs);
+            }
+            finally { active?.Close(); }
+        }
+
+        var interaction = InteractAsync();
+        Click(panel, "Çalışan Yönetimi");
+        await interaction;
+        Assert.Empty(Application.OpenForms.OfType<StaffManagementForm>());
+    }
+
+    private static async Task EditAsync(Control page, string command, string title, Action<StaffEditor> fill)
+    {
+        async Task InteractAsync()
+        {
+            StaffEditor? dialog = null;
+            try
+            {
+                await EventuallyAsync(() => (dialog = Application.OpenForms.OfType<StaffEditor>().SingleOrDefault(form => form.Text == title)) is not null,
+                    "open " + title);
+                fill(dialog!);
+                Click(dialog!, "Tamam");
+            }
+            finally
+            {
+                if (dialog is { Visible: true, DialogResult: DialogResult.None })
+                    dialog.Close();
+            }
+        }
+
+        var interaction = InteractAsync();
+        Click(page, command);
+        await interaction;
+        await EventuallyAsync(() => page.Enabled, "finish " + command);
+    }
+
+    private static async Task ConfirmAsync(StaffManagementForm owner, Control page, string command)
+    {
+        async Task RespondAsync()
+        {
+            Form? dialog = null;
+            await EventuallyAsync(() => (dialog = Application.OpenForms.Cast<Form>()
+                .SingleOrDefault(form => form.Modal && form != owner && form.Text == owner.Text)) is not null,
+                "open confirmation for " + command);
+            dialog!.DialogResult = DialogResult.Yes;
+        }
+
+        var confirmation = RespondAsync();
+        Click(page, command);
+        await confirmation;
+        await EventuallyAsync(() => page.Enabled, "finish " + command);
+    }
+
+    private static XtraTabPage SelectPage(XtraTabControl tabs, string title)
+    {
+        var page = tabs.TabPages.Cast<XtraTabPage>().Single(item => item.Text == title);
+        tabs.SelectedTabPage = page;
+        Assert.Same(page, tabs.SelectedTabPage);
+        return page;
+    }
+
+    private static GridControl Grid(Control page) => Elements(page).OfType<GridControl>().Single();
+    private static T[] Rows<T>(Control page) => Assert.IsType<T[]>(Grid(page).DataSource);
+
+    private static string FocusedStatus(Control page)
+    {
+        var view = Assert.IsType<GridView>(Grid(page).MainView);
+        return view.GetRowCellDisplayText(view.FocusedRowHandle, "Status");
+    }
+
+    private static void SelectRow<T>(Control page, Predicate<T> match)
+    {
+        var view = Assert.IsType<GridView>(Grid(page).MainView);
+        var index = Array.FindIndex(Rows<T>(page), match);
+        Assert.InRange(index, 0, Rows<T>(page).Length - 1);
+        view.FocusedRowHandle = view.GetRowHandle(index);
+        Assert.True(view.GetFocusedRow() is T row && match(row), "The DevExpress grid did not focus the expected row.");
+    }
+
+    private static void AssertButtonsFit(Form form)
+    {
+        var workArea = form.RectangleToScreen(form.ClientRectangle);
+        foreach (var button in Elements(form).OfType<SimpleButton>().Where(control => control.Visible))
+        {
+            var bounds = button.RectangleToScreen(button.ClientRectangle);
+            Assert.True(workArea.Contains(bounds), $"{form.Text}: {button.Text} {bounds} is outside {workArea}.");
+        }
+    }
+
+    private static T Field<T>(Control parent, string name) where T : Control =>
+        Elements(parent).OfType<T>().Single(control => control.AccessibleName == name);
+
+    private static SimpleButton Button(Control parent, string title) =>
+        Elements(parent).OfType<SimpleButton>().Single(button => button.Text == title);
+
+    private static void Click(Control form, string title)
+    {
+        var button = Button(form, title);
+        Assert.True(button.Enabled && button.Visible, $"The control '{title}' was not usable.");
+        button.PerformClick();
+    }
+
+    private static IEnumerable<Control> Elements(Control control) =>
+        control.Controls.Cast<Control>().SelectMany(child => new[] { child }.Concat(Elements(child)));
+
+    private static async Task EventuallyAsync(Func<bool> condition, string check)
+    {
+        var till = DateTime.UtcNow.AddSeconds(7);
+        while (!condition() && DateTime.UtcNow < till)
+        {
+            if (Application.OpenForms.Cast<Form>().FirstOrDefault(form => form.Modal && form.Text == "SmartFashionInventory") is { } error)
+            {
+                error.DialogResult = DialogResult.OK;
+                throw new InvalidOperationException($"An unexpected UI error was shown while checking {check}.");
+            }
+
+            await Task.Delay(30);
+        }
+        Assert.True(condition(), check);
+    }
+
+    private static async Task RunOnDesktopAsync(Func<Task> test)
+    {
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr-TR");
+                Application.EnableVisualStyles();
+                Console.WriteLine("WinForms STA: desktop initialized");
+                using var pump = new Form { ShowInTaskbar = false, Opacity = 0 };
+                pump.Shown += async (_, _) =>
+                {
+                    try
+                    {
+                        Console.WriteLine("WinForms STA: message loop ready");
+                        UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+                        Console.WriteLine("WinForms STA: DevExpress theme applied");
+                        await test();
+                    }
+                    catch (Exception error) { finished.TrySetException(error); }
+                    finally
+                    {
+                        foreach (var open in Application.OpenForms.Cast<Form>().Reverse().ToArray())
+                            open.Close();
+                    }
+                };
+                Application.Run(pump);
+                finished.TrySetResult();
+            }
+            catch (Exception error) { finished.TrySetException(error); }
+        }) { IsBackground = true, Name = nameof(StaffWinFormsTests) };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        await finished.Task.WaitAsync(TimeSpan.FromSeconds(90));
+    }
+
+    private sealed class ReadyHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken stop) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = JsonContent.Create(new ServiceHealth(ServiceHealth.Healthy))
+            });
+    }
+
+    private class InteractiveWinFormsFactAttribute : FactAttribute
+    {
+        public InteractiveWinFormsFactAttribute()
+        {
+            if (!OperatingSystem.IsWindows() || !Environment.UserInteractive)
+                Skip = "An interactive Windows session is required.";
+        }
+    }
+
+    private sealed class WinFormsPostgresFactAttribute : InteractiveWinFormsFactAttribute
+    {
+        public WinFormsPostgresFactAttribute()
+        {
+            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(OwnerConnection)) ||
+                string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(RuntimeConnection)))
+                Skip = "Interactive Windows and the isolated PostgreSQL runtime fixture are required.";
+        }
+    }
+}

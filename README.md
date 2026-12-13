@@ -2,7 +2,7 @@
 
 SmartFashionInventory, C# ve .NET 10 ile geliştirilen DevExpress WinForms mağaza yönetimi uygulamasıdır. MVP V3, ayrı Windows bilgisayarlarında çalışan personeli HTTPS üzerinden merkezi ASP.NET Core Web API'ye bağlar. Sunucu, Entity Framework Core ve Npgsql ile PostgreSQL kullanır.
 
-**Durum**. Phase 00 ve Phase 01 onaylandı. Öğrenci Phase 02'yi yerel test kapsamıyla onayladı. İki bağımsız Windows cihazıyla ağ testi Phase 11'e ertelendi ve DevExpress dağıtım lisansı doğrulaması bekliyor. Personel kaydı, giriş ve yetkilendirme Phase 03'tedir. Bu sürüm WinForms'ta **Sunucu Bağlantısı** ekranını açar.
+**Durum**. Phase 00 ve Phase 01 onaylandı. Öğrenci Phase 02'yi yerel test kapsamıyla onayladı. İki bağımsız Windows cihazıyla ağ testi Phase 11'e ertelendi ve DevExpress dağıtım lisansı doğrulaması bekliyor. Öğrenci Phase 03'ü yerel kabul testleri kapsamında onayladı. Phase 04 için ayrı onay bekleniyor. WinForms, sunucu hazır olduğunda **Personel Girişi**, **Yönetim Girişi** ve personel kaydı sunar.
 
 | Proje | Sorumluluk |
 |---|---|
@@ -16,17 +16,19 @@ SmartFashionInventory, C# ve .NET 10 ile geliştirilen DevExpress WinForms mağa
 
 1. Visual Studio 2026, .NET 10 SDK ve DevExpress WinForms 26.1.7 ile `SmartFashionInventory.slnx` dosyasını açın. Yetkili DevExpress paket kaynağını ve lisansı hazırlayın. [DevExpress lisans kurulumu](https://docs.devexpress.com/GeneralInformation/405494/trial-register/set-up-your-dev-express-license-key)
 2. Proje kökünde `dotnet restore SmartFashionInventory.slnx` ve `dotnet build SmartFashionInventory.slnx --no-restore` çalıştırın. Derlemeden önce açık eski uygulama oturumunu kapatın. Çıkarılmış DevExpress çevrimdışı paketleriyle Restore ayrıntıları [Phase 02 raporundadır](docs/PHASE_02_REPORT.md).
-3. Ayrı bir PostgreSQL geliştirme veritabanı hazırlayın, V3 migration'ını uygulayın ve örnek envanteri ekleyin. API bağlantısını **Manage User Secrets** üzerinden yalnızca sunucu projesine tanımlayın. [PostgreSQL, Visual Studio ve LAN adımları](docs/POSTGRESQL_SETUP.md)
-4. `SmartFashionInventory.Api` projesinde **Phase 02 HTTPS** profilini başlatın. `https://localhost:7147/health/live` ve `/health/ready` uçlarını kontrol edin. WinForms istemcisini açın ve **Bağlantıyı Kontrol Et** ile sonucu doğrulayın. İstemciye başka bir sunucu vermek için `SFI_API_BASE_URL` veya yerel istemci ayarındaki `ApiBaseUrl` değerini kullanın.
+3. Ayrı bir PostgreSQL geliştirme veritabanı hazırlayın, V3 migration'larını uygulayın ve örnek envanteri ekleyin. API bağlantısını **Manage User Secrets** üzerinden yalnızca sunucu projesine tanımlayın. [PostgreSQL, Visual Studio ve LAN adımları](docs/POSTGRESQL_SETUP.md)
+4. Çözümün başlangıç menüsünde **Phase 03 - HTTPS and WinForms** profilini seçip **F5**'e basın. `https://localhost:7147/health/live` ve `/health/ready` uçlarını kontrol edin. WinForms'ta **Bağlantıyı Kontrol Et** düğmesini kullanın. İstemciye başka bir sunucu vermek için `SFI_API_BASE_URL` veya yerel istemci ayarındaki `ApiBaseUrl` değerini kullanın.
+5. İlk mağaza yöneticisini yetkili sunucu konsolunda bir kez oluşturun. Çalışanlar **Personel Girişi → Kaydol** ile başvurur. Mağaza yöneticisi **Yönetim Girişi → Çalışan Yönetimi** üzerinden son kararı verir. [Yönetici kurulumu ve kabul adımları](docs/PHASE_03_REPORT.md)
 
-Phase 01 uygulamasının PostgreSQL erişim kodu ve migration geçmişi inceleme için korunur. WinForms derlemesine doğrudan bağlantı kodu veya Npgsql eklenmez. Mağaza işlemleri, sunucu taraflı kimlik doğrulama ve yetkilendirmeyi takiben ilgili aşamalarda açılır.
+Phase 01 uygulamasının PostgreSQL erişim kodu ve migration geçmişi inceleme için korunur. WinForms derlemesine doğrudan bağlantı kodu veya Npgsql eklenmez. Phase 03 kimlik ve çalışan yönetimini kapsar. Katalog, satış, satın alma ve bildirim işlemleri ilgili aşamalarda açılır.
 
 ## Belgeler
 
 - [MVP V3](docs/MVP_V3_DRAFT.md) · [Aşamalar](docs/PHASES.md) · [İlerleme](docs/PROGRESS.md)
 - [Mimari](docs/ARCHITECTURE.md) · [API](docs/API_DESIGN.md) · [Güvenlik](docs/SECURITY.md)
 - [Uygulanan veritabanı ve ER şeması](docs/DB_SCHEMA.md) · [Migration ve geri yükleme](docs/DB_CONVERSION_REPORT.md) · [Test matrisi](docs/TESTING.md)
-- [Phase 00](docs/AUDIT.md) · [Phase 01](docs/PHASE_01_REPORT.md) · [Phase 02](docs/PHASE_02_REPORT.md) · [Crimson Noir](docs/DESIGN_SYSTEM.md) · [UI/UX Pro Max](docs/SKILL_SETUP.md)
+- [Phase 00](docs/AUDIT.md) · [Phase 01](docs/PHASE_01_REPORT.md) · [Phase 02](docs/PHASE_02_REPORT.md) · [Phase 03](docs/PHASE_03_REPORT.md) · [Crimson Noir](docs/DESIGN_SYSTEM.md) · [UI/UX Pro Max](docs/SKILL_SETUP.md)
+- [Ticari hazırlık planı](docs/COMMERCIAL_READINESS.md)
 - [MVP V2](docs/archive/MVP_V2.md) · [SQLite plan arşivi](docs/SQLITE_MIGRATION.md) · [Dönem projesi teslimi](docs/DELIVERY.md)
 
 Bağlantı dizelerini, anahtarları, parolaları, lisans dosyalarını, yerel ayarları, veritabanı kopyalarını ve ders föyünü Git dışında tutun.

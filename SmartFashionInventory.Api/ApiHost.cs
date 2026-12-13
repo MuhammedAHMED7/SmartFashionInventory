@@ -1,29 +1,53 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using SmartFashionInventory.Api.Infrastructure;
+using SmartFashionInventory.Api.Identity;
+using SmartFashionInventory.Core.Domain;
 using SmartFashionInventory.Contracts;
 
 namespace SmartFashionInventory.Api;
 
 public static class ApiHost
 {
-    public static WebApplication Build(string[] args)
+    public static WebApplication Build(string[] args, TimeProvider? timeProvider = null, ILoggerProvider? logProvider = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
             Args = args,
             ApplicationName = typeof(ApiHost).Assembly.GetName().Name
         });
+        if (logProvider is not null)
+            builder.Logging.AddProvider(logProvider);
+
         builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
+        builder.Logging.AddFilter("Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware", LogLevel.None);
         builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database", LogLevel.None);
         builder.Logging.AddFilter("Npgsql", LogLevel.None);
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<ApiExceptionHandler>();
         builder.Services.AddOpenApi();
-        builder.Services.AddAuthentication();
+        builder.Services.AddAuthentication(StaffAuthenticationHandler.SchemeName)
+            .AddScheme<AuthenticationSchemeOptions, StaffAuthenticationHandler>(StaffAuthenticationHandler.SchemeName, _ => { });
+        builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+        builder.Services.AddSingleton<UnknownStaffPassword>();
+        builder.Services.AddSingleton(timeProvider ?? TimeProvider.System);
+        builder.Services.AddScoped<StaffIdentity>();
+        builder.Services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            AddStaffLimit(options, "staff-options", 60);
+            AddStaffLimit(options, "staff-login", 20);
+            AddStaffLimit(options, "staff-registration", 20);
+            AddStaffLimit(options, "staff-refresh", 60);
+            AddStaffLimit(options, "staff-sensitive", 10);
+        });
         builder.Services.AddAuthorizationBuilder().SetFallbackPolicy(
             new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
@@ -42,6 +66,14 @@ public static class ApiHost
         {
             if (context.Request.IsHttps)
             {
+                if (context.Request.Path.StartsWithSegments("/api"))
+                {
+                    context.Response.Headers.CacheControl = "no-store";
+                    if (context.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>()
+                        is { IsReadOnly: false } limit)
+                        limit.MaxRequestBodySize = 32_768;
+                }
+
                 await next(context);
                 return;
             }
@@ -49,8 +81,10 @@ public static class ApiHost
             await Results.Problem(statusCode: StatusCodes.Status400BadRequest,
                 title: "HTTPS kullanılması zorunludur.").ExecuteAsync(context);
         });
+        app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.MapStaffIdentity();
 
         app.MapGet(ServiceHealth.LivePath, (HttpContext context) =>
         {
@@ -87,6 +121,14 @@ public static class ApiHost
 
         return app;
     }
+
+    private static void AddStaffLimit(RateLimiterOptions options, string name, int requests) =>
+        options.AddPolicy(name, context => RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown-address",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = requests, Window = TimeSpan.FromMinutes(1), QueueLimit = 0
+            }));
 
     private static string? GetDatabaseConfiguration(WebApplicationBuilder builder, out bool usedLocalUserSecrets)
     {
@@ -140,6 +182,20 @@ internal sealed class ApiExceptionHandler(
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
     {
+        if (exception is StaffFailure failure)
+        {
+            context.Response.StatusCode = failure.Status;
+            await context.Response.WriteAsJsonAsync(new IdentityProblem(failure.Code, failure.Message), cancellationToken);
+            return true;
+        }
+
+        if (exception is BadHttpRequestException badRequest)
+        {
+            context.Response.StatusCode = badRequest.StatusCode;
+            await context.Response.WriteAsJsonAsync(new IdentityProblem("invalid_request", "İstek biçimi geçersiz."), cancellationToken);
+            return true;
+        }
+
         logger.LogError("Request failed. Trace ID: {TraceId}", context.TraceIdentifier);
         context.Response.StatusCode = StatusCodes.Status500InternalServerError;
         var written = await problemDetailsService.TryWriteAsync(new ProblemDetailsContext

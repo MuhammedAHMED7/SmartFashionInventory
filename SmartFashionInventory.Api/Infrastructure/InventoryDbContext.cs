@@ -15,6 +15,7 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
     {
         model.HasDefaultSchema(Schema);
         ConfigureIdentity(model);
+        ConfigureStaffSessions(model);
         ConfigureInventory(model);
     }
 
@@ -101,6 +102,7 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
             });
             request.Property(r => r.DecisionReason).HasMaxLength(500);
             request.HasIndex(r => r.ApplicantUserId).IsUnique().HasFilter(""" "Status" = 0 """);
+            request.HasOne<InventoryLocation>().WithMany().HasForeignKey(r => r.RequestedLocationId).OnDelete(DeleteBehavior.Restrict);
             request.HasOne<User>().WithMany().HasForeignKey(r => r.ApplicantUserId).OnDelete(DeleteBehavior.Restrict);
             request.HasOne<User>().WithMany().HasForeignKey(r => r.DecidedByUserId).OnDelete(DeleteBehavior.Restrict);
             request.HasOne<RoleDefinition>().WithMany().HasForeignKey(r => r.RequestedRoleId).OnDelete(DeleteBehavior.Restrict);
@@ -110,8 +112,54 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
             authority.ToTable("StoreAuthority", table => table.HasCheckConstraint("CK_StoreAuthority_Singleton",
                 $""" "Id" = {StoreAuthority.SingletonId} """));
             authority.Property(a => a.Id).ValueGeneratedNever();
+            authority.Property(a => a.RecoveryHash).HasMaxLength(64);
             authority.HasOne<User>().WithMany().HasForeignKey(a => a.ManagerUserId).OnDelete(DeleteBehavior.Restrict);
         });
+    }
+
+    private static void ConfigureStaffSessions(ModelBuilder model)
+    {
+        model.Entity<UserSession>(session =>
+        {
+            session.ToTable("StaffSessions");
+            session.Property(s => s.AccessHash).HasMaxLength(64);
+            session.HasIndex(s => s.AccessHash).IsUnique();
+            session.HasOne<User>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
+        model.Entity<SessionRefresh>(token =>
+        {
+            token.ToTable("StaffSessionRefreshes");
+            token.HasKey(t => t.Hash);
+            token.Property(t => t.Hash).HasMaxLength(64);
+            token.HasOne<UserSession>().WithMany().HasForeignKey(t => t.SessionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        model.Entity<AccountReview>(review =>
+        {
+            review.ToTable("EmployeeRequestReviews");
+            review.HasKey(r => new { r.RequestId, r.ReviewerId });
+            review.Property(r => r.Reason).HasMaxLength(500);
+            review.HasOne<EmployeeRequest>().WithMany().HasForeignKey(r => r.RequestId).OnDelete(DeleteBehavior.Restrict);
+            review.HasOne<User>().WithMany().HasForeignKey(r => r.ReviewerId).OnDelete(DeleteBehavior.Restrict);
+        });
+        model.Entity<AuthorityTransfer>(transfer =>
+        {
+            transfer.ToTable("AuthorityTransfers");
+            transfer.Property(t => t.CodeHash).HasMaxLength(64);
+            transfer.HasIndex(t => t.CodeHash).IsUnique();
+            transfer.HasOne<User>().WithMany().HasForeignKey(t => t.FromUserId).OnDelete(DeleteBehavior.Restrict);
+            transfer.HasOne<User>().WithMany().HasForeignKey(t => t.ToUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        var permissions = new (int Id, string Code, bool OwnerOnly, bool Delegable)[]
+        {
+            (1, "requests.review", false, false), (2, "requests.recommend", false, false),
+            (3, "employees.read", false, true), (4, "history.read", false, true),
+            (5, "employees.manage", true, false), (6, "permissions.manage", true, false)
+        };
+        model.Entity<Permission>().HasData(permissions.Select(p => new { p.Id, p.Code, p.OwnerOnly, p.Delegable }));
+        model.Entity<RolePermission>().HasData(
+            new[] { 1, 3, 4, 5, 6 }.Select(id => new RolePermission { RoleId = 1, PermissionId = id })
+                .Concat(new[] { 1, 2 }.Select(id => new RolePermission { RoleId = 2, PermissionId = id })));
     }
 
     private static void ConfigureInventory(ModelBuilder model)

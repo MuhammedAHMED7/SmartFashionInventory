@@ -1,0 +1,9 @@
+[
+  {
+    "Name": "Phase 03 - HTTPS and WinForms",
+    "Projects": [
+      { "Path": "SmartFashionInventory.Api\\SmartFashionInventory.Api.csproj", "Action": "Start" },
+      { "Path": "SmartFashionInventory\\SmartFashionInventory.csproj", "Action": "Start" }
+    ]
+  }
+]

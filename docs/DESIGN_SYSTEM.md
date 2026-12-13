@@ -1,4 +1,4 @@
-# Crimson Noir — SmartFashionInventory visual identity v2
+# Crimson Noir — SmartFashionInventory design system
 
 > **V3 uygulama notu.** لوحة Crimson Noir المعتمدة كأساس تبقى أدناه. التنفيذ البصري الشامل له مرحلة **Phase 09** بعد الموافقة، وفق [مسودة V3](MVP_V3_DRAFT.md) و[خطة المراحل](PHASES.md).
 
@@ -26,17 +26,18 @@ An elegant, confident fashion-retail stock manager: **Crimson Noir**. Red + blac
 
 Do not apply white text over `#D7B08A`. Check actual foreground/background pairs for WCAG-like >=4.5:1 normal text and >=3:1 large/icon visuals where possible; Windows accessibility also requires visible keyboard focus. Color is never the sole signal.
 
-### Dark-mode optional tokens
-- Main canvas `#17191F`, cards `#23262E`, elevated `#2B3039`, dividers `#363D48`, text `#F3F5F8`, muted `#AAB2C0`, sidebar `#0C0D10`, crimson buttons `#B91C35`. Only add dark mode after light mode is correct and verified end-to-end, not as MVP requirement.
+### Light and dark themes
+
+- Phase 09 supports both light and dark themes with the same workflows and centralized tokens. Validate contrast in both themes before acceptance. Dark starting values are canvas `#17191F`, cards `#23262E`, elevated surface `#2B3039`, dividers `#363D48`, primary text `#F3F5F8`, muted text `#AAB2C0`, sidebar `#0C0D10`, and primary buttons `#B91C35`. Verify enabled, hover, focus, selected, disabled and status appearances for each theme.
 
 ## 3. Typography, spacing and geometry
 - Font: Segoe UI Variable if available, else Segoe UI; no web font import. Section headings 20–24px equivalent, page title 26–30, body 13–14, grid rows 12–13, captions 11–12, consistent DPI scaling. All typography tested on Turkish characters İ, ı, ğ, ş, ü, ö, ç.
 - 4/8 spacing grid: sidebar 240px expanded (can collapse to ~70px); header ~64px; work content padding 24px desktop and 16px on narrow widths; cards spacing 16px; border radius 8–12px (where supported); grid row height 36–42px; modal widths 480–720px depending content. Minimal shadows and no glassmorphism over text.
-- Minimum supported work area 1366×768 at 100–150% Windows DPI, reasonable adaptation at 1920×1080; table columns can hide to horizontal scroll, but edit/save/cancel remain visible.
+- Test on displays at 1366×768 and 1920×1080 with 100%, 125% and 150% Windows scaling and when moving a window between monitors with different scaling. Layout uses the available work area. Use docking, responsive rows or columns and scrolling where needed so edit, save, cancel and recovery actions remain reachable. [Windows Forms automatic scaling](https://learn.microsoft.com/en-us/dotnet/desktop/winforms/forms/autoscale)
 
 ## 4. Shared desktop layout and role workspaces
 
-ينفتح مسار **Personel Girişi** مع **Kaydol**، ويحتفظ **Yönetim Girişi** بمسار دخول المدير الرئيسي. يظهر بعد المصادقة إطار DevExpress مشترك بشريط جانبي وتنقل حسب الصلاحيات، وهوية المستخدم والدور والموقع وحالة الإشعارات. تستعمل اللوحات العناصر المشتركة ومؤشرات من بيانات API المؤكدة. تعرض الواجهة حالة انقطاع الخادم وإعادة الاتصال ورسالة **İşlemin sonucu bekleniyor** عند تعليق نتيجة كتابة. تعرض الإشعار اللحظي في Phase 08، وتسترجع الإشعارات غير المقروءة عبر API بعد الاتصال.
+ينفتح مسار **Personel Girişi** مع **Kaydol**، ويحتفظ **Yönetim Girişi** بمسار دخول المدير الرئيسي. يظهر بعد المصادقة إطار DevExpress مشترك بشريط جانبي حديث قابل للطي وتنقل حسب الصلاحيات، وهوية المستخدم والدور والموقع وحالة الإشعارات. تستعمل اللوحات العناصر المشتركة ومؤشرات من بيانات API المؤكدة. تعرض الواجهة حالة انقطاع الخادم وإعادة الاتصال ورسالة **İşlemin sonucu bekleniyor** عند تعليق نتيجة كتابة. تعرض الإشعار اللحظي في Phase 08، وتسترجع الإشعارات غير المقروءة عبر API بعد الاتصال.
 
 | الدور | لوحة العمل |
 |---|---|
@@ -50,15 +51,17 @@ Do not apply white text over `#D7B08A`. Check actual foreground/background pairs
 
 ## 5. Shared theme and screens
 
-- في Phase 09 تُدار ألوان الهوية والخط والمسافات والحالات والأيقونات من طبقة سمات مركزية. تستخدم النوافذ والقوائم والأزرار وبطاقات التقارير عناصر مشتركة، وتأخذ كل لوحة بياناتها وأذونها من الخدمات. يمكن تعديل السمة مركزياً مع بقاء عناصر Designer وملفات `.resx` قابلة للتحرير.
+- منذ الأعمال اللاحقة لهذه المراجعة، تتولى النوافذ العرض والربط والتنقل. يقرر API حالات الأعمال والمصادقة والصلاحيات والمواقع. اعتمد مكوّنات عرض قابلة لإعادة الاستخدام بعقود مستقرة لتسهيل استبدال شكل النافذة. تُهيّأ اتصالات الخدمات عند التشغيل، ويعمل Designer ببيانات عرض اصطناعية بعيداً عن الجلسات والاتصال بالخادم. تُحفظ ملفات `.Designer.cs` و`.resx` قابلة للتحرير.
+- في Phase 09 تُدار ألوان الهوية والخطوط والمسافات والأيقونات SVG وأنماط الحالات والمكونات من نظام تصميم مركزي. خزن SVG المسموح توزيعها في موارد موحدة واستخدم أسماء وظيفية للأيقونات مع تسميات تركية. تعرض الواجهة اسم المتجر وشعاره من إعداد عرض واحد بقيم Crimson Noir الافتراضية. تؤجل إدارة العلامة الدائمة من الخادم إلى [الخطة التجارية](COMMERCIAL_READINESS.md).
 - في **Personel Girişi** و**Yönetim Girişi** تظهر الوجهة مع **Giriş Yap**. يظهر **Kaydol** للموظفين، ويعرض الدور المطلوب وحالة انتظار الاعتماد. استخدم بطاقة سطح فاتح، وحقل كلمة مرور قابل للإظهار، وتركيزاً مرئياً، ورسالة تحقق تركية بجانب الحقل.
 - تستعمل الشاشات نفس بنية العناوين والفلاتر وحالات الخطأ والفراغ والتحميل. تميّز بطاقات المخزون بين `Mevcut` و`Rezerve` و`Kullanılabilir` و`Yolda` بالنص والرمز واللون. يعرض الصندوق نموذج تأكيد بيع مع السعر النهائي وتحديث حالة الطلب.
-- شاشات التقارير وبيانات اللوحات ملائمة لدور وموقع، ومؤشر الإشعار قابل للوصول بالكيبورد. دليل Gemini يعرض مرشحات ونتيجة تقديرية وحالات خطأ تتسق مع السمة. تطبيق الذكاء الاصطناعي نفسه في Phase 10.
+- تعتمد الجداول المتقدمة الفرز والبحث والترشيح والترقيم المناسب لعقد API الحالي، مع استعادة التركيز بعد التحديث. تستخدم بطاقات المنتجات صوراً مصغّرة وبديل عرض عند غياب الصورة، وتربط المنتج بالأمر المسموح به. تعرض اللوحات مخططات تفاعلية بفترة ووسيلة إيضاح ووحدات واضحة وملخص قابل للوصول، مع بيانات التقارير المسموح بها للدور والموقع.
+- يعرض مركز الإشعارات حالة القراءة والفراغ والانقطاع وإجراءات الانتقال المسموحة. تُعتمد بيانات الإشعارات من Phase 08. دليل Gemini يعرض مرشحات ونتيجة تقديرية وحالات خطأ تتسق مع السمة، وتطبيق الذكاء الاصطناعي في Phase 10.
 
 ## 6. DevExpress mapping
-- Form shells: `XtraForm` / `FluentDesignForm` only if compatibility confirmed; `AccordionControl` / `NavigationFrame` as appropriate.
+- Form shells use `XtraForm` or `FluentDesignForm` after a Designer and DPI check. Use `AccordionControl` for collapsible navigation and `NavigationFrame` to host role views where appropriate. [DevExpress navigation controls](https://docs.devexpress.com/WindowsForms/114552/controls-and-libraries/navigation-controls)
 - Tables: `GridControl` + `GridView`; editors: `TextEdit`, `LookUpEdit`, `SearchControl`, `SpinEdit`, `ComboBoxEdit`; buttons: `SimpleButton`; validation: `DXErrorProvider` or built-in appropriate validation; charts: `ChartControl`; status badges: supported appearance styles, accessible text.
-- Use theme WXI or compatible skin and explicit shared token styles; avoid manual owner-draw if accessibility/Designer suffers. Icons can be embedded SVG resources with licensing.
+- Select a supported DevExpress skin for each appearance and use shared tokens for application-specific styling. Prefer built-in keyboard and Designer support. Use `GridControl` with `TileView` or a reusable panel for product cards where layout and accessibility are verified. [DevExpress TileView](https://docs.devexpress.com/WindowsForms/114728/controls-and-libraries/data-grid/views/tile-view)
 
 ## 7. Interaction and QA rules
 - Hierarchy: page title + 1-sentence subtitle, filter/action toolbar, content, feedback. No fake tabs, dead buttons, walls of cards or overloaded sidebar.
@@ -66,9 +69,9 @@ Do not apply white text over `#D7B08A`. Check actual foreground/background pairs
 - Feedback: success toast after persisted writes, field error before request, in-progress busy state, retryable failures, irreversible delete confirmation.
 - Charts: honest data aggregation, proper period/units, no combined unrelated axes, useful labels and empty state.
 - Accessibility: large enough hit areas, proper contrast, unmistakable focus, no color-only indications, localized accessible descriptions where supported, reduce motion.
-- Before completion: capture screenshots for each changed form at 1366x768 and 1920x1080; test 100/125/150% Windows DPI.
+- Before Phase 09 acceptance, open each changed form in Designer, run keyboard-only scenarios in both themes, switch DPI across monitors, change shared typography and branding using sample data, and record screenshots and outcomes in V3-T23–T24.
 
 ## 8. Skill usage — Phase 09
-This visual contract draws on the **approach** of UI UX Pro Max (design-system reasoning, UX checks, industry color/typography guidance), not on an imported React/web theme. Upstream README: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill. Student may install separately in Codex with the official CLI; do not assert installed unless verified.
+Use UI/UX Pro Max during Phase 09 to review enterprise retail workflows, token choices, information hierarchy and accessibility. Verify local availability before crediting its use and document which recommendations were adapted to native DevExpress WinForms controls. [Official UI/UX Pro Max repository](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
 
 راجع [دليل UI/UX Pro Max](SKILL_SETUP.md) و[V3-T23–T24](TESTING.md) قبل تطبيق Phase 09.

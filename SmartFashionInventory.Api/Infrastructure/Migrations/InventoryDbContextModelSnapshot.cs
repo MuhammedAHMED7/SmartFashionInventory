@@ -23,6 +23,32 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.AccountReview", b =>
+                {
+                    b.Property<int>("RequestId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReviewerId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Approve")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("RequestId", "ReviewerId");
+
+                    b.HasIndex("ReviewerId");
+
+                    b.ToTable("EmployeeRequestReviews", "sfi_v3");
+                });
+
             modelBuilder.Entity("SmartFashionInventory.Core.Domain.AuditLog", b =>
                 {
                     b.Property<int>("Id")
@@ -59,6 +85,44 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                     b.HasIndex("Action", "Reference");
 
                     b.ToTable("AuditLogs", "sfi_v3");
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.AuthorityTransfer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FromUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ToUserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CodeHash")
+                        .IsUnique();
+
+                    b.HasIndex("FromUserId");
+
+                    b.HasIndex("ToUserId");
+
+                    b.ToTable("AuthorityTransfers", "sfi_v3");
                 });
 
             modelBuilder.Entity("SmartFashionInventory.Core.Domain.Category", b =>
@@ -132,6 +196,9 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("RequestedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("RequestedLocationId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("RequestedRoleId")
                         .HasColumnType("integer");
 
@@ -145,6 +212,8 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         .HasFilter(" \"Status\" = 0 ");
 
                     b.HasIndex("DecidedByUserId");
+
+                    b.HasIndex("RequestedLocationId");
 
                     b.HasIndex("RequestedRoleId");
 
@@ -253,6 +322,50 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                     b.ToTable("Permissions", "sfi_v3", t =>
                         {
                             t.HasCheckConstraint("CK_Permissions_Delegation", " NOT (\"OwnerOnly\" AND \"Delegable\") ");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "requests.review",
+                            Delegable = false,
+                            OwnerOnly = false
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "requests.recommend",
+                            Delegable = false,
+                            OwnerOnly = false
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "employees.read",
+                            Delegable = true,
+                            OwnerOnly = false
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "history.read",
+                            Delegable = true,
+                            OwnerOnly = false
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "employees.manage",
+                            Delegable = false,
+                            OwnerOnly = true
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "permissions.manage",
+                            Delegable = false,
+                            OwnerOnly = true
                         });
                 });
 
@@ -396,6 +509,65 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                     b.HasIndex("PermissionId");
 
                     b.ToTable("RolePermissions", "sfi_v3");
+
+                    b.HasData(
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 1
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 3
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 4
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 5
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 6
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 1
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 2
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.SessionRefresh", b =>
+                {
+                    b.Property<string>("Hash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Hash");
+
+                    b.HasIndex("SessionId");
+
+                    b.ToTable("StaffSessionRefreshes", "sfi_v3");
                 });
 
             modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockMovement", b =>
@@ -458,6 +630,13 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                     b.Property<int>("ManagerUserId")
                         .HasColumnType("integer");
 
+                    b.Property<DateTimeOffset?>("RecoveryExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RecoveryHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ManagerUserId");
@@ -483,6 +662,12 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)");
+
+                    b.Property<int>("FailedSignIns")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("LockExpiresAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("NormalizedUsername")
                         .IsRequired()
@@ -604,6 +789,57 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.UserSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("AccessExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AccessHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset>("HardExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SecurityStamp")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccessHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("StaffSessions", "sfi_v3");
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.AccountReview", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.EmployeeRequest", null)
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SmartFashionInventory.Core.Domain.AuditLog", b =>
                 {
                     b.HasOne("SmartFashionInventory.Core.Domain.User", null)
@@ -617,6 +853,21 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.AuthorityTransfer", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("FromUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ToUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SmartFashionInventory.Core.Domain.EmployeeRequest", b =>
                 {
                     b.HasOne("SmartFashionInventory.Core.Domain.User", null)
@@ -628,6 +879,11 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                     b.HasOne("SmartFashionInventory.Core.Domain.User", null)
                         .WithMany()
                         .HasForeignKey("DecidedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.InventoryLocation", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedLocationId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("SmartFashionInventory.Core.Domain.RoleDefinition", null)
@@ -689,6 +945,15 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.SessionRefresh", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.UserSession", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -759,6 +1024,15 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("SmartFashionInventory.Core.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.UserSession", b =>
+                {
                     b.HasOne("SmartFashionInventory.Core.Domain.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")

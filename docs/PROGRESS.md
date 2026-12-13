@@ -1,13 +1,13 @@
 # Phase tracker
 
-[MVP V3 with PostgreSQL and central API](MVP_V3_DRAFT.md) is student-approved. The student approved Phase 02 for its local test scope. Independent Windows-device verification is deferred to Phase 11. Earlier entries preserve historical checkpoints.
+[MVP V3 with PostgreSQL and central API](MVP_V3_DRAFT.md) is student-approved. The student approved Phases 02 and 03 for their local test scopes. Independent Windows-device verification is deferred to Phase 11. Earlier entries preserve historical checkpoints.
 
 | Phase | Status | Evidence / student approval |
 |---|---|---|
 | Phase 00 — Repository Audit | Approved | [AUDIT.md](AUDIT.md). Student approval on 2026-12-12. |
 | Phase 01 — Project Setup & Security | Approved | [PHASE_01_REPORT.md](PHASE_01_REPORT.md). Build and isolated startup PASS. DX1000 remains. DB-backed tests and authentication deferred. |
 | Phase 02 — PostgreSQL & Central API Foundation | Approved (local scope) | Student approval on 2026-12-13. [Report](PHASE_02_REPORT.md) · [Schema](DB_SCHEMA.md) · [Migration and backup](DB_CONVERSION_REPORT.md). Local suite PASS (11/11) and student verification PASS. Two independent Windows devices NOT RUN, deferred to Phase 11. |
-| Phase 03 — Authentication & RBAC | Not started | — |
+| Phase 03 — Authentication & RBAC | Approved (local scope) | Student approval on 2026-12-13. [Phase 03 report](PHASE_03_REPORT.md). xUnit: 15 PASS, 0 FAIL, 0 SKIP. Isolated DevExpress acceptance, data integrity and Visual Studio HTTPS passed. |
 | Phase 04 — Catalog & Inventory | Not started | — |
 | Phase 05 — Internal Stock Requests | Not started | — |
 | Phase 06 — Purchasing & Suppliers | Not started | — |
@@ -104,3 +104,32 @@ For each later phase record the date, branch/base commit, changed files, decisio
 - **Approved (local scope)**. The student approved Phase 02 and authorized the release commit and normal push to `main`. [Student results and approval](PHASE_02_REPORT.md#اعتماد-الطالب--2026-12-13).
 - **Deferred**. The independent two-device Windows LAN check remains **NOT RUN** because a second device is unavailable. It moves to Phase 11 (`V3-T27`). DevExpress redistribution license verification and `DX1000` remain open.
 - **Next phase**. Phase 03 is not started and waits for explicit student authorization.
+
+## 2026-12-13 · Phase 03 implementation
+
+- **Authorized scope**. The student authorized Phase 03 from clean `main` at `76f23904f1bbbd7ea042e1126a0b07ad85dfc243`. The five projects and Phase 00–02 approvals carry forward.
+- **Delivered**. Central employee registration and manager/personnel sign-in, seven DevExpress role dashboards, employee review/approval, scoped delegation and audit, revocable sessions and manager bootstrap/recovery/transfer. API and WinForms have a shared Visual Studio F5 profile.
+- **Data**. Encrypted and verified the pre-migration dump by restoring it to a fresh database. The additive identity migration preserves 36 SKUs, 72 balances, 72 opening movements, 936 pieces and four locations on the same volume. Runtime PostgreSQL access is restricted to its development database and required permissions.
+- **Evidence and open items**. Clean Restore and Build pass with zero errors and `DX1000`. Twelve automated tests passed with real HTTPS and two independent PostgreSQL test databases. F5, trusted HTTPS on port 7147 and both health endpoints passed. Both sign-in screens were observed in the real WinForms client. Windows control checks passed for registration and the seven panels with synthetic profiles. The real manager setup and authenticated WinForms acceptance remain for the student. Two independent Windows devices are NOT RUN and deferred to Phase 11. [Phase 03 report](PHASE_03_REPORT.md)
+- **Gate**. Awaiting student approval. Phase 04, commit and push are pending authorization.
+
+## 2026-12-13 · Phase 03 review — professional design and commercial planning
+
+- Recorded a documentation-only strategy update. Phase 09 now targets the professional DevExpress experience, light and dark themes, the seven role workspaces, accessibility and centralized design tokens. Continued UI work follows the service/presentation boundary and preserves Designer and DPI compatibility. [Design system](DESIGN_SYSTEM.md)
+- Added a separate plan for commercial distribution, piloting and support after the course delivery. [Commercial readiness](COMMERCIAL_READINESS.md)
+- Phase 03 remains awaiting student approval. Phase 04 and Phase 09 are not started. No new runtime tests were run for this documentation update.
+
+## 2026-12-13 · Phase 03 self-testing and acceptance
+
+- Codex owns scope-specific tests, repairs and reruns from Phase 03 through final delivery. The student owns phase approval. [Operating rules](../AGENTS.md)
+- Clean Restore and rebuild passed for the five projects with zero errors and one DevExpress `DX1000` warning. Final xUnit run passed 15/15 with zero failures or skips. Visual Studio F5 and both HTTPS health endpoints passed on port 7147.
+- Real DevExpress controls exercised role navigation, independent assistants, recommendations, decisions, assignments, suspension and reactivation, delegation, logout and same-window reconnection against a test-only PostgreSQL role. Reproduced and fixed large audit responses, incorrect request-state labels, clipped connection actions at minimum width and repeated window disposal.
+- Development products, balances and movements matched their baseline fingerprints. The development database retained zero users. All synthetic account and role writes were isolated. Account setup for the real store remains an operational step for a later need. [Phase 03 acceptance report](PHASE_03_REPORT.md)
+- Phase 03 remains awaiting student approval. Physical DPI variation, a second Windows device and DevExpress redistribution were NOT RUN. The desktop tool did not submit credentials through authentication dialogs; the real staff API client covered those requests. Phase 04 and Phase 09 remain unopened.
+
+## 2026-12-13 · Phase 03 student approval
+
+- **Approved (local scope)**. The student accepted the self-testing evidence for Authentication & RBAC and authorized the commit `feat: implement staff authentication and role-based access` and a normal push to `main`. [Approved report](PHASE_03_REPORT.md)
+- **Accepted evidence**. xUnit recorded 15 PASS, 0 FAIL and 0 SKIP. Clean release verification produced zero build errors and the existing `DX1000` warning. An initial WinForms timeout did not recur in two complete reruns, each with 15 PASS, 0 FAIL and 0 SKIP. The inventory fingerprints matched in every run. Development has no permanent manager account.
+- **NOT RUN outside xUnit**. Credential submission via desktop automation is restricted by the tool. The real staff API client covered those requests with synthetic credentials. Additional physical DPI conditions are deferred to Phase 09. The second Windows device is unavailable and moves to Phase 11. DevExpress redistribution remains open with `DX1000`.
+- **Gate**. Phase 04 awaits separate authorization. The self-testing operating rules, professional design and commercial readiness plans carry forward.

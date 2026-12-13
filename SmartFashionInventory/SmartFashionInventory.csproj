@@ -12,6 +12,7 @@
   <ItemGroup>
     <PackageReference Include="DevExpress.Win.Design" Version="26.1.7" />
     <ProjectReference Include="../SmartFashionInventory.Contracts/SmartFashionInventory.Contracts.csproj" />
+    <InternalsVisibleTo Include="SmartFashionInventory.Tests" />
   </ItemGroup>
 
   <ItemGroup>

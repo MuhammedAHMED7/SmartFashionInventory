@@ -44,7 +44,7 @@ public sealed class PostgresTests
         Assert.Empty(await database.Database.GetAppliedMigrationsAsync());
         await database.Database.MigrateAsync();
         await database.Database.MigrateAsync();
-        Assert.Single(await database.Database.GetAppliedMigrationsAsync());
+        Assert.Equal(2, (await database.Database.GetAppliedMigrationsAsync()).Count());
         Assert.Equal(ServerConnectionStatus.Ready, await client.CheckAsync());
 
         await using var otherDatabase = new InventoryDbContext(options.Options);
@@ -117,11 +117,15 @@ public sealed class PostgresTests
 
     private static async Task<string?> InsertUserAsync(NpgsqlConnection connection, string name, int roleId)
     {
-        await using var command = new NpgsqlCommand("""
+        const string insert = """
             INSERT INTO sfi_v3."Users" ("DisplayName", "Username", "NormalizedUsername", "PasswordHash",
-                "Status", "RoleId", "SecurityStamp", "CreatedAt")
-            VALUES (@name, @name, upper(@name), @hash, 1, @role, gen_random_uuid(), now())
-            """, connection);
+                "Status", "RoleId", "SecurityStamp", "CreatedAt", "FailedSignIns")
+            VALUES (@name, @name, upper(@name), @hash, 1, @role, gen_random_uuid(), now(), 0)
+            """;
+        var query = roleId == StoreRoles.PrimaryManager
+            ? $""" WITH manager AS ({insert} RETURNING "Id") INSERT INTO sfi_v3."StoreAuthority" ("Id","ManagerUserId") SELECT 1,"Id" FROM manager """
+            : insert;
+        await using var command = new NpgsqlCommand(query, connection);
         var hash = new PasswordHasher<string>().HashPassword(name, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
         command.Parameters.AddWithValue("name", name);
         command.Parameters.AddWithValue("hash", hash);

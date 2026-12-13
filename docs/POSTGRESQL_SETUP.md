@@ -1,4 +1,4 @@
-# إعداد PostgreSQL وVisual Studio — Phase 02
+# إعداد PostgreSQL وVisual Studio — Phase 02 وPhase 03
 
 تُستخدم PostgreSQL مستقلة بأسماء صغيرة تبدأ بـ `sfi_v3_`. في هذه المرحلة اختُبرت صورة `postgres:16` المحلية على loopback، ونسخت قاعدة التطوير واستعيدت إلى قاعدة منفصلة. اتصال Neon القديمة وترقية سجلاتها يحتاجان موافقة مستقلة. [نتائج المصالحة](DB_CONVERSION_REPORT.md)
 
@@ -44,11 +44,11 @@ dotnet test SmartFashionInventory.Tests/SmartFashionInventory.Tests.csproj
 Remove-Item Env:SFI_V3_TEST_CONNECTION
 ~~~
 
-في التشغيل العادي يقرأ API المفتاح `ConnectionStrings:InventoryV3` من تكوين ASP.NET Core، ويمكن تمثيله بالمتغير `ConnectionStrings__InventoryV3`. في VS استخدم **Manage User Secrets** لمشروع API في Development. أضف مفتاح الاتصال بقيمة قاعدة التطوير عبر المحرّر المحلي. في حالة جلسة F5 التي لم ترَ المخزن الاعتيادي، استُخدم مخزن User Secrets مخصص لهذا المشروع خارج Git ومقيّد بحساب Windows الحالي. يشير إليه المفتاح `Development:UserSecretsFile` في `SmartFashionInventory.Api/appsettings.Local.json` المتجاهَل، ويحمل الملف مساراً فقط. يُقرأ هذا المرجع في Development عند غياب الإعداد المعتاد، وتظل إعدادات البيئة وسطر الأوامر الصريحة ذات أولوية. خصّص هوية تشغيل لها `CONNECT` إلى القاعدة و`USAGE` على `sfi_v3` و`SELECT` على `Products` و`__EFMigrationsHistory` لفحص الصحة الحالي. اضبط الاعتماد عبر قناة محلية محمية، واحفظ دور الترحيل والنسخ بأذونات مستقلة. [إدارة أسرار ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-10.0)
+في التشغيل العادي يقرأ API المفتاح `ConnectionStrings:InventoryV3` من تكوين ASP.NET Core، ويمكن تمثيله بالمتغير `ConnectionStrings__InventoryV3`. في VS استخدم **Manage User Secrets** لمشروع API في Development. أضف مفتاح الاتصال بقيمة قاعدة التطوير عبر المحرّر المحلي. في حالة جلسة F5 التي لم ترَ المخزن الاعتيادي، استُخدم مخزن User Secrets مخصص لهذا المشروع خارج Git ومقيّد بحساب Windows الحالي. يشير إليه المفتاح `Development:UserSecretsFile` في `SmartFashionInventory.Api/appsettings.Local.json` المتجاهَل، ويحمل الملف مساراً فقط. يُقرأ هذا المرجع في Development عند غياب الإعداد المعتاد، وتظل إعدادات البيئة وسطر الأوامر الصريحة ذات أولوية. خصّص هوية تشغيل لها `CONNECT` إلى القاعدة و`USAGE` على `sfi_v3` و`SELECT` على `Products` و`__EFMigrationsHistory` لفحص الصحة. أضف منح الهوية المحددة أدناه في Phase 03. اضبط الاعتماد عبر قناة محلية محمية، واحفظ دور الترحيل والنسخ بأذونات مستقلة. [إدارة أسرار ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-10.0)
 
 ## التشغيل في Visual Studio 2026
 
-1. أغلق أي نسخة قديمة من التطبيق ثم افتح الحل. شغّل `dotnet dev-certs https --trust` على جهاز التطوير، وراجع نافذة ثقة Windows. يضبط ملف `Phase 02 HTTPS` بيئة Development، ويضمن إعداد `Kestrel:Endpoints:Https:Url` الاستماع محلياً على `https://localhost:7147`. اختر مشروع API مع هذا الملف وشغّله، أو شغّل الخادم والعميل من **Configure Startup Projects** باختيار **Multiple startup projects**.
+1. أغلق أي نسخة قديمة من التطبيق ثم افتح الحل. شغّل `dotnet dev-certs https --trust` على جهاز التطوير، وراجع نافذة ثقة Windows. يضبط ملف `Phase 02 HTTPS` بيئة Development، ويضمن إعداد `Kestrel:Endpoints:Https:Url` الاستماع محلياً على `https://localhost:7147`. اختر ملف الحل المشترك **Phase 03 - HTTPS and WinForms** واضغط F5 لتشغيل الخادم والعميل معاً. لبدء API وحده، اختر مشروع API والملف **Phase 02 HTTPS**. إذا ظل إصدار قديم يعمل، أغلق عملية API القديمة الخاصة بالمشروع قبل F5.
 2. افتح `https://localhost:7147/health/live` و`/health/ready`. ينتظر `ready` قاعدة مهاجرة ويمكن للخدمة تشغيل `live` أثناء عدم توافر القاعدة. في Development يتوفر `/openapi/v1.json`.
 3. شغّل مشروع WinForms. الإعداد الافتراضي هو `https://localhost:7147`. لتغييره انسخ نموذج العميل إلى `%LOCALAPPDATA%/SmartFashionInventory/client.settings.local.json` وعدّل `ApiBaseUrl`، أو حدّد `SFI_API_BASE_URL` في بيئة عملية العميل. يظهر **Sunucu Bağlantısı** وإجراء **Bağlantıyı Kontrol Et**. عند تشغيل API والقاعدة تظهر **Sunucu bağlantısı hazır.**.
 
@@ -63,3 +63,30 @@ Remove-Item Env:SFI_V3_TEST_CONNECTION
 خذ نسخة `pg_dump --format=custom` من بيئة التطوير عبر حساب مخول، واحفظها خارج Git. أنشئ قاعدة استعادة فارغة ثم طبّق `pg_restore --exit-on-error --dbname` مع اسم هدف الاستعادة، وقارن عدد الصفوف والأرصدة والحركات والقيود. احتفظ بالنسخ بصلاحيات ضيقة وسياسة احتفاظ. اختبر الاستعادة قبل أي تبديل. [النسخ والاستعادة PostgreSQL](https://www.postgresql.org/docs/current/backup.html)
 
 أُنشئ ترحيل V3 وسجل EF مستقل في `sfi_v3`. تبقى الترحيلات الثلاثة التاريخية وملفات Designer وSnapshot محفوظة. يمكنك توليد SQL للمراجعة دون اتصال باستخدام `dotnet ef migrations script --idempotent --project SmartFashionInventory.Api --context InventoryDbContext`. لأي هدف مخصص بعيد مثل مشروع Neon مستقل بعد موافقتك، تطبّق الإدارة SQL المراجع بهوية منفصلة مع الاتصال المباشر وTLS المتحقق. يبقى فحص محتوى Neon القديمة أو استيراده خارج هذه المرحلة. [طرق تطبيق ترحيلات EF Core](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying) · [تقرير الترحيل](DB_CONVERSION_REPORT.md)
+
+## صلاحيات تشغيل Phase 03
+
+نفّذ المنح بواسطة مسؤول PostgreSQL على قاعدة V3 المستهدفة بعد تطبيق ترحيل الهوية وأخذ نسخة استعادة. تفصل هوية التشغيل عن مالك قاعدة البيانات ودور الترحيل، وتقتصر على الاتصال بقاعدة التطبيق. صيغت الأسماء لقواعد التطوير المحلية. في الخادم المشترك تضبط الإدارة منع الوصول إلى قواعد أخرى بسياسة اتصال خاصة بالدور أو عزل قاعدة التطبيق، وتراجع أثر أي تعديل لصلاحيات PUBLIC قبل تنفيذه.
+
+~~~sql
+GRANT SELECT ON
+  sfi_v3."Roles", sfi_v3."Users", sfi_v3."Permissions", sfi_v3."RolePermissions",
+  sfi_v3."UserPermissions", sfi_v3."UserLocationAssignments", sfi_v3."EmployeeRequests",
+  sfi_v3."EmployeeRequestReviews", sfi_v3."StoreAuthority", sfi_v3."InventoryLocations",
+  sfi_v3."StaffSessions", sfi_v3."StaffSessionRefreshes", sfi_v3."AuthorityTransfers",
+  sfi_v3."AuditLogs", sfi_v3."Products", sfi_v3."__EFMigrationsHistory" TO sfi_v3_runtime;
+GRANT INSERT ON
+  sfi_v3."Users", sfi_v3."UserPermissions", sfi_v3."UserLocationAssignments",
+  sfi_v3."EmployeeRequests", sfi_v3."EmployeeRequestReviews", sfi_v3."StoreAuthority",
+  sfi_v3."StaffSessions", sfi_v3."StaffSessionRefreshes", sfi_v3."AuthorityTransfers",
+  sfi_v3."AuditLogs" TO sfi_v3_runtime;
+GRANT UPDATE ON
+  sfi_v3."Users", sfi_v3."UserPermissions", sfi_v3."EmployeeRequests",
+  sfi_v3."EmployeeRequestReviews", sfi_v3."StoreAuthority", sfi_v3."StaffSessions",
+  sfi_v3."StaffSessionRefreshes", sfi_v3."AuthorityTransfers" TO sfi_v3_runtime;
+GRANT DELETE ON sfi_v3."UserLocationAssignments" TO sfi_v3_runtime;
+GRANT USAGE ON SEQUENCE sfi_v3."Users_Id_seq", sfi_v3."UserPermissions_Id_seq",
+  sfi_v3."EmployeeRequests_Id_seq", sfi_v3."AuditLogs_Id_seq" TO sfi_v3_runtime;
+~~~
+
+تظل صلاحيات تعديل المخزون وDDL وتغيير سجلات التدقيق خارج دور التشغيل. افحص الاتصال بالهوية التشغيلية الحالية من `/health/ready` و`/api/v1/auth/registration-options` بعد تشغيل API.

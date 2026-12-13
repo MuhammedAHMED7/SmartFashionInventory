@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Logging;
 using SmartFashionInventory.Api;
 using SmartFashionInventory.Contracts;
 using SmartFashionInventory.Services;
@@ -13,7 +14,7 @@ namespace SmartFashionInventory.Tests;
 public sealed class ApiTests
 {
     [Fact]
-    public async Task KestrelServesOnlyHealthAndDevelopmentOpenApi()
+    public async Task KestrelServesHealthAndDevelopmentOpenApiWithoutExposingInventory()
     {
         await using var server = await TestApi.StartAsync("Development");
         using var first = server.CreateClient();
@@ -40,6 +41,39 @@ public sealed class ApiTests
     }
 
     [Fact]
+    public async Task StaffClientBoundsTheResponseBodyReadAfterHeaders()
+    {
+        using var http = new HttpClient(new StalledBodyHandler())
+        {
+            BaseAddress = new Uri("https://localhost:7147"),
+            Timeout = TimeSpan.FromMilliseconds(300)
+        };
+
+        var error = await Assert.ThrowsAsync<StaffApiException>(() => new StaffApiClient(http)
+            .RegistrationOptionsAsync().WaitAsync(TimeSpan.FromSeconds(3)));
+
+        Assert.Equal(HttpStatusCode.RequestTimeout, error.Status);
+    }
+
+    private sealed class StalledBodyHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken stop) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StreamContent(new StalledBodyStream())
+            });
+    }
+
+    private sealed class StalledBodyStream : MemoryStream
+    {
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken stop = default)
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan, stop);
+            return 0;
+        }
+    }
+
+    [Fact]
     public async Task DesktopReportsUnavailableServerAndHonorsTls()
     {
         await using var server = await TestApi.StartAsync("Production");
@@ -60,13 +94,16 @@ internal sealed class TestApi : IAsyncDisposable
 {
     private readonly string _certificateFile;
     private readonly X509Certificate2 _certificate;
-    private readonly WebApplication _app;
+    private readonly Func<Uri?, WebApplication> _build;
+    private WebApplication _app;
 
-    private TestApi(string certificateFile, X509Certificate2 certificate, WebApplication app)
+    private TestApi(string certificateFile, X509Certificate2 certificate, WebApplication app,
+        Func<Uri?, WebApplication> build)
     {
         _certificateFile = certificateFile;
         _certificate = certificate;
         _app = app;
+        _build = build;
         HttpsAddress = new Uri(app.Urls.Single(url => url.StartsWith("https:", StringComparison.Ordinal)));
         HttpAddress = new Uri(app.Urls.Single(url => url.StartsWith("http:", StringComparison.Ordinal)));
     }
@@ -74,7 +111,10 @@ internal sealed class TestApi : IAsyncDisposable
     public Uri HttpsAddress { get; }
     public Uri HttpAddress { get; }
 
-    public static async Task<TestApi> StartAsync(string environment, string? database = null)
+    public IServiceProvider Services => _app.Services;
+
+    public static async Task<TestApi> StartAsync(string environment, string? database = null,
+        TimeProvider? timeProvider = null, ILoggerProvider? logs = null)
     {
         using var key = RSA.Create(2048);
         var request = new CertificateRequest("CN=127.0.0.1", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
@@ -88,15 +128,16 @@ internal sealed class TestApi : IAsyncDisposable
         try
         {
             await File.WriteAllBytesAsync(file, certificate.Export(X509ContentType.Pkcs12, password));
-            app = ApiHost.Build(
+            WebApplication Build(Uri? address) => ApiHost.Build(
             [
                 $"--environment={environment}", $"--Kestrel:Certificates:Default:Path={file}",
                 $"--Kestrel:Certificates:Default:Password={password}", $"--ConnectionStrings:InventoryV3={database}",
-                "--Kestrel:Endpoints:Https:Url=https://127.0.0.1:0",
+                $"--Kestrel:Endpoints:Https:Url={address?.GetLeftPart(UriPartial.Authority) ?? "https://127.0.0.1:0"}",
                 "--Kestrel:Endpoints:Http:Url=http://127.0.0.1:0"
-            ]);
+            ], timeProvider, logs);
+            app = Build(null);
             await app.StartAsync();
-            return new TestApi(file, certificate, app);
+            return new TestApi(file, certificate, app, Build);
         }
         catch
         {
@@ -125,6 +166,13 @@ internal sealed class TestApi : IAsyncDisposable
     }
 
     public Task StopAsync() => _app.StopAsync();
+
+    public async Task RestartAsync()
+    {
+        await _app.DisposeAsync();
+        _app = _build(HttpsAddress);
+        await _app.StartAsync();
+    }
 
     public async ValueTask DisposeAsync()
     {

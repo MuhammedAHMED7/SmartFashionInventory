@@ -6,6 +6,7 @@
     <UserSecretsId>SmartFashionInventory.Api-V3</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="SmartFashionInventory.Tests" />
     <ProjectReference Include="../SmartFashionInventory.Core/SmartFashionInventory.Core.csproj" />
     <ProjectReference Include="../SmartFashionInventory.Contracts/SmartFashionInventory.Contracts.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />

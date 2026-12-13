@@ -31,7 +31,7 @@ internal static class Program
                 Timeout = TimeSpan.FromSeconds(6),
                 MaxResponseContentBufferSize = 16_384
             };
-            Application.Run(new ServerConnectionForm(new DesktopApiClient(httpClient)));
+            Application.Run(new ServerConnectionForm(new DesktopApiClient(httpClient), new StaffApiClient(httpClient)));
         }
         catch (AppConfigurationException ex)
         {
