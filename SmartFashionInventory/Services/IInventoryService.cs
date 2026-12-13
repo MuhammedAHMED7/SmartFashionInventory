@@ -1,5 +1,3 @@
-using SmartFashionInventory.Entities;
-
 namespace SmartFashionInventory.Services;
 
 public sealed record CategoryOption(int Id, string Ad);
@@ -40,8 +38,6 @@ public sealed record AddStockRequest(
 
 public interface IInventoryService
 {
-    Task<Seller?> AuthenticateAsync(string kullaniciAdi, string sifre, CancellationToken cancellationToken = default);
-
     Task<IReadOnlyList<CategoryOption>> GetCategoriesAsync(CancellationToken cancellationToken = default);
 
     Task<InventorySummary> GetInventorySummaryAsync(CancellationToken cancellationToken = default);
@@ -61,3 +57,5 @@ public interface IInventoryService
 
     Task RemoveStockAsync(int productId, int miktar, string? aciklama, CancellationToken cancellationToken = default);
 }
+
+internal sealed class InventoryOperationException(string message) : InvalidOperationException(message);

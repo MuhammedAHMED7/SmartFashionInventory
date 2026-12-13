@@ -1,4 +1,6 @@
 # Repository baseline / audit instructions
+
+> وصف تاريخي لمصدر V2 وتدقيقه. حالة العمل الحالية في [PROGRESS](PROGRESS.md)، والمراحل المقبلة في [PHASES](PHASES.md) مع [خطة PostgreSQL](POSTGRESQL_SETUP.md).
 Observed public README and recursive Git tree, main bb6097e11f32d15d1bdbd159f37bfe78ab86c7a7. No full source audit or build performed by plan author. Codex must inspect current local files, not assume remote matches local.
 
 - Root: SmartFashionInventory.slnx, README.md, .gitignore.

@@ -1,18 +1,22 @@
 # Phase tracker
 
-Baseline specification: MVP V2, Crimson Noir and SQLite.
+[MVP V3 with PostgreSQL and central API](MVP_V3_DRAFT.md) is student-approved. The student approved Phase 02 for its local test scope. Independent Windows-device verification is deferred to Phase 11. Earlier entries preserve historical checkpoints.
 
 | Phase | Status | Evidence / student approval |
 |---|---|---|
-| 00 Audit | Approved | [AUDIT.md](AUDIT.md), explicitly approved by the student on 2026-12-12. |
-| 01 Setup | Approved | [PHASE_01_REPORT.md](PHASE_01_REPORT.md), explicitly approved on 2026-12-12. Final build and isolated startup PASS. DX1000 remains. DB-backed tests and authentication deferred. |
-| 02 Data | Not started | — |
-| 03 Services | Not started | — |
-| 04 UI | Not started | — |
-| 05 Reports | Not started | — |
-| 06 AI | Not started | — |
-| 07 QA | Not started | — |
-| 08 Delivery | Not started | — |
+| Phase 00 — Repository Audit | Approved | [AUDIT.md](AUDIT.md). Student approval on 2026-12-12. |
+| Phase 01 — Project Setup & Security | Approved | [PHASE_01_REPORT.md](PHASE_01_REPORT.md). Build and isolated startup PASS. DX1000 remains. DB-backed tests and authentication deferred. |
+| Phase 02 — PostgreSQL & Central API Foundation | Approved (local scope) | Student approval on 2026-12-13. [Report](PHASE_02_REPORT.md) · [Schema](DB_SCHEMA.md) · [Migration and backup](DB_CONVERSION_REPORT.md). Local suite PASS (11/11) and student verification PASS. Two independent Windows devices NOT RUN, deferred to Phase 11. |
+| Phase 03 — Authentication & RBAC | Not started | — |
+| Phase 04 — Catalog & Inventory | Not started | — |
+| Phase 05 — Internal Stock Requests | Not started | — |
+| Phase 06 — Purchasing & Suppliers | Not started | — |
+| Phase 07 — Sales & Cashier | Not started | — |
+| Phase 08 — Notifications & Reports | Not started | — |
+| Phase 09 — Crimson Noir UI/UX | Not started | — |
+| Phase 10 — Gemini AI | Not started | — |
+| Phase 11 — Testing & Optimization | Not started | Includes the deferred two-device Windows LAN check (`V3-T27`). DevExpress redistribution license verification remains an open follow-up. |
+| Phase 12 — Final Delivery | Not started | — |
 
 ## 2026-12-12 · Phase 00
 
@@ -61,3 +65,42 @@ For each later phase record the date, branch/base commit, changed files, decisio
 - **Phase 00 and Phase 01**. Approved. Phase 01 approval covers the technical setup and security scope and accepts the final clean build, Designer check, expected missing-setting warning and isolated login-screen startup.
 - **Remaining checks**. DevExpress license verification for distribution remains open due to DX1000. DB integration and actual authentication were NOT RUN. Database-backed checks follow SQLite integration and the corresponding feature gates.
 - **Publication scope**. The reviewed source, specifications and reports are included. The local course handout, local settings and external draft backups are kept private. Phase 02 remains Not started. Updates to MVP V2, Crimson Noir, application features and Gemini require student approval.
+
+## 2026-12-12 · MVP V3 documentation review
+
+- Incorporated the seven roles, single primary-manager invariant, separate employee and management login, assistant recommendations and scoped delegation, seller-to-cashier sales, and role-aware future Gemini design into the revised specification.
+- Recorded Windows single-device SQLite, separate Phase 09 design and Phase 10 Gemini, and the Phase 00–12 sequence. Phase 00 and 01 remain Approved. Final V3 review and execution authorization are pending.
+- Pre-edit source check at `99a26dd`: no tracked code changes, no EF Core SQLite package reference or `UseSqlite` in active code, and only the previously existing PostgreSQL migrations. The Phase 01 SQLite preparation and preserved work remain intact. Phase 02 is Not started.
+- Documentation checks only. Runtime, migrations and DB/authentication tests were NOT RUN in this review. No code or database modifications, no commit and no push.
+
+## 2026-12-13 · PostgreSQL and central API decision
+
+- **Decision**. Multiple Windows devices will use the application concurrently via ASP.NET Core Web API and HTTPS. PostgreSQL is the target. Retained seven roles and planned SignalR in Phase 08, centralized Crimson Noir in Phase 09 and the mandatory Gemini size guide in Phase 10.
+- **Baseline evidence**. Reviewed `git status`, recent commits, solution/project references, current direct Npgsql use and the three tracked PostgreSQL migrations at `99a26dd`. No active SQLite provider or SQLite migration chain was found in the inspected source. Phase 02 implementation has not started. Read the four pages of the local course handout.
+- **Documents**. Updated the V3 plan, contributor rules, README, data model, phases and tests, and added architecture, API, security and PostgreSQL setup. Preserved the single-device V3 plan under [archive/v3-sqlite](archive/v3-sqlite/README.md) and kept the Phase 00/01 records and V2 archive.
+- **Phase 01 follow-up**. Approval and actual historical results stand. Phase 02 plans HTTPS/client-server configuration, split secret storage and explicit PostgreSQL migration; Phase 03 plans actual authentication and session tests. The DevExpress DX1000 licensing follow-up remains open.
+- **Checks**. PASS for Git diff whitespace, local Markdown link targets, phase label consistency, and a credential-pattern scan of this update. Git verification found an empty index and no source, solution or migration diff. Build, deployment, PostgreSQL connectivity, applying migrations, authentication, SignalR and Gemini integration are `NOT RUN` for this planning update. Source and local settings were preserved. No connection to old Neon, data changes, commit or push.
+- **Gate**. Review the revised plan and explicitly authorize Phase 02. Old Neon access or moving real records requires independent approval. A separate development database with synthetic data is proposed.
+
+## 2026-12-13 · Phase 02 implementation
+
+- **Approval and baseline**. Student approved MVP V3 and explicitly authorized Phase 02 only. Worked at `main / 99a26dd` and preserved the previous uncommitted specification and all historical PostgreSQL migrations.
+- **Changes**. Added Core, Contracts, API and Tests alongside the original DevExpress project. Removed database access from the compiled WinForms client. Implemented HTTPS checks, Development OpenAPI, the V3 PostgreSQL foundation and explicit synthetic seed. See [Phase 02 report](PHASE_02_REPORT.md) and [database schema](DB_SCHEMA.md).
+- **Verified**. Clean Restore and isolated solution build passed. DevExpress DX1000 remains open. Final automated run passed 11/11 on local Windows, including real Kestrel and isolated PostgreSQL 16.15 with a second client on the same machine. Constraints, stock concurrency, migrations, repeated seed, and backup/restore all passed. The existing open window was preserved by using isolated build output. Offline idempotent SQL generation and Desktop Release publication checks passed. The desktop artifacts exclude Npgsql, EF Core and local settings.
+- **Initially pending**. At the implementation checkpoint, Visual Studio F5 visual confirmation and separate Windows-device testing over a trusted LAN were unverified. The local checks were completed in the follow-up below. Authentication, employee business workflows, SignalR, AI and production deployment remain in their own phases. Old Neon was not contacted. No commit or push.
+- **Gate**. Check the two-device and GUI scenarios in [PostgreSQL setup](POSTGRESQL_SETUP.md), review the phase report, and authorize any next phase separately. Phase 02 awaits student approval.
+
+## 2026-12-13 · Phase 02 local Visual Studio follow-up
+
+- **Cause and repair**. Docker inspection confirmed the failed `sfi-v3-dev` container had neither password input. Read-only inspection confirmed the named volume contained no entries. Kept the named volume and replaced only the failed container, using a temporary isolated initialization with an in-memory secret file.
+- **Persistent development**. The development and empty test databases now exist separately in local PostgreSQL 16.15. Applied the V3 migration and verified idempotent seed. The runtime role has only the schema usage and reads needed for readiness. Administrative credentials use Windows DPAPI. The runtime key is in restricted development User Secrets, never in source or reports.
+- **Visual Studio and WinForms**. F5's local endpoint is explicitly set to HTTPS 7147. The F5 process could not see its normal User Secrets directory, while the diagnostic shell could. The development-only, ignored local reference points to a dedicated current-user-only User Secrets store outside Git. Both health endpoints returned HTTP 200 over trusted HTTPS; the same WinForms window displayed outage and successful reconnection after stopping and restarting API.
+- **Evidence**. Clean Restore and build with zero errors, 11/11 automated tests, and persistent database reconciliation passed. Confirmed 36 SKUs, 72 balances and movements, 936 stock units, and zero reconciliation differences. The separate Windows-device LAN test remains NOT RUN. The development containers of other projects and old Neon were untouched.
+- **Gate at that checkpoint**. Phase 02 was awaiting student approval. Phase 03, commit and push had not started. See [the Phase 02 report](PHASE_02_REPORT.md).
+
+## 2026-12-13 · Phase 02 student approval
+
+- **Student verification**. The student manually verified Web API, HTTPS on port 7147, both health endpoints, PostgreSQL, the WinForms connection, server disconnection, and server reconnection. Each check passed.
+- **Approved (local scope)**. The student approved Phase 02 and authorized the release commit and normal push to `main`. [Student results and approval](PHASE_02_REPORT.md#اعتماد-الطالب--2026-12-13).
+- **Deferred**. The independent two-device Windows LAN check remains **NOT RUN** because a second device is unavailable. It moves to Phase 11 (`V3-T27`). DevExpress redistribution license verification and `DX1000` remain open.
+- **Next phase**. Phase 03 is not started and waits for explicit student authorization.

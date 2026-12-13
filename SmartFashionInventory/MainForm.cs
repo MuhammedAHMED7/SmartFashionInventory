@@ -5,16 +5,14 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Columns;
 using DevExpress.XtraGrid.Views.Grid;
-using SmartFashionInventory.Data;
-using SmartFashionInventory.Entities;
 using SmartFashionInventory.Services;
 
 namespace SmartFashionInventory;
 
 public sealed class MainForm : RibbonForm
 {
-    private readonly Seller _seller;
-    private readonly AppDbContext _dbContext;
+    private readonly string _sellerName;
+    private readonly IGeminiGuideService _guideService;
     private readonly IInventoryService _inventoryService;
     private readonly ComboBoxEdit _categoryCombo = new();
     private readonly TextEdit _searchEdit = new();
@@ -32,11 +30,11 @@ public sealed class MainForm : RibbonForm
     private readonly LabelControl _totalStockLabel = new();
     private readonly LabelControl _criticalProductsLabel = new();
 
-    public MainForm(Seller seller)
+    public MainForm(string sellerName, IInventoryService inventoryService, IGeminiGuideService guideService)
     {
-        _seller = seller;
-        _dbContext = AppDbContext.CreateFromSettings();
-        _inventoryService = new InventoryService(_dbContext);
+        _sellerName = sellerName;
+        _inventoryService = inventoryService;
+        _guideService = guideService;
         _gridControl = new GridControl();
         _gridView = new GridView();
         InitializeComponent();
@@ -120,7 +118,7 @@ public sealed class MainForm : RibbonForm
             Height = 34,
             Appearance = { Font = new Font("Segoe UI", 18, FontStyle.Bold) }
         };
-        _sellerLabel.Text = $"Aktif satıcı: {_seller.AdSoyad}";
+        _sellerLabel.Text = $"Aktif satıcı: {_sellerName}";
         _sellerLabel.Dock = DockStyle.Fill;
         _sellerLabel.AutoSizeMode = LabelAutoSizeMode.None;
         _sellerLabel.Appearance.TextOptions.HAlignment = HorzAlignment.Far;
@@ -425,7 +423,7 @@ public sealed class MainForm : RibbonForm
 
         try
         {
-            using var guideForm = new GuideForm(new GeminiGuideService(_dbContext));
+            using var guideForm = new GuideForm(_guideService);
             guideForm.ShowDialog(this);
         }
         catch
@@ -544,13 +542,4 @@ public sealed class MainForm : RibbonForm
         gridView.BestFitColumns();
     }
 
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing)
-        {
-            _dbContext.Dispose();
-        }
-
-        base.Dispose(disposing);
-    }
 }

@@ -279,5 +279,3 @@ public sealed class InventoryService : IInventoryService
         }
     }
 }
-
-internal sealed class InventoryOperationException(string message) : InvalidOperationException(message);

@@ -1,3 +1,7 @@
 <Solution>
   <Project Path="SmartFashionInventory/SmartFashionInventory.csproj" />
+  <Project Path="SmartFashionInventory.Api/SmartFashionInventory.Api.csproj" />
+  <Project Path="SmartFashionInventory.Core/SmartFashionInventory.Core.csproj" />
+  <Project Path="SmartFashionInventory.Contracts/SmartFashionInventory.Contracts.csproj" />
+  <Project Path="SmartFashionInventory.Tests/SmartFashionInventory.Tests.csproj" />
 </Solution>

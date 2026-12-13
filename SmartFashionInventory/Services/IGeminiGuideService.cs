@@ -1,5 +1,3 @@
-using SmartFashionInventory.Entities;
-
 namespace SmartFashionInventory.Services;
 
 public sealed record GeminiGuideRequest(

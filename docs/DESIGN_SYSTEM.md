@@ -1,5 +1,7 @@
 # Crimson Noir — SmartFashionInventory visual identity v2
 
+> **V3 uygulama notu.** لوحة Crimson Noir المعتمدة كأساس تبقى أدناه. التنفيذ البصري الشامل له مرحلة **Phase 09** بعد الموافقة، وفق [مسودة V3](MVP_V3_DRAFT.md) و[خطة المراحل](PHASES.md).
+
 ## 1. Brand idea
 An elegant, confident fashion-retail stock manager: **Crimson Noir**. Red + black are the unmistakable brand; bright neutral working surfaces keep forms readable; muted metal/champagne warms the fashion context; emerald and amber communicate operational status. Avoid a solid red/black page. Professional DevExpress Windows desktop application with efficient, dense data surfaces. Turkish UI.
 
@@ -32,32 +34,26 @@ Do not apply white text over `#D7B08A`. Check actual foreground/background pairs
 - 4/8 spacing grid: sidebar 240px expanded (can collapse to ~70px); header ~64px; work content padding 24px desktop and 16px on narrow widths; cards spacing 16px; border radius 8–12px (where supported); grid row height 36–42px; modal widths 480–720px depending content. Minimal shadows and no glassmorphism over text.
 - Minimum supported work area 1366×768 at 100–150% Windows DPI, reasonable adaptation at 1920×1080; table columns can hide to horizontal scroll, but edit/save/cancel remain visible.
 
-## 4. Screen blueprint — desktop layout
-```
-┌ Sidebar (dark charcoal) ─────┬ Topbar: search, breadcrumb, notifications, seller ─────────┐
-│ SmartFashionInventory        │ Dashboard / Genel Bakış                                 │
-│ ◆ Kırmızı logo mark          │ KPI cards (products / stock / critical / value)          │
-│  Dashboard                   │ ┌ Trend chart ─────────────────┐ ┌ Stock overview ─────┐ │
-│  Ürünler                     │ └──────────────────────────────┘ └─────────────────────┘ │
-│  Kategoriler                 │ Product grid with thumbnails, filter row and badges       │
-│  Stok İşlemleri              │ Search | Add | Export   columns SKU/Size/Price/Stock     │
-│  Hareket Geçmişi             │ AI assistant as separate panel or navigation tab          │
-│  Raporlar                    │                                                       │
-│  Yapay Zeka Rehberi          │ Footer: current DB/offline status                         │
-│  Ayarlar / Çıkış             │                                                       │
-└──────────────────────────────┴───────────────────────────────────────────────────────┘
-```
-Cards use neutral backgrounds and clear 1–2px accents, not full red fills. Max one bright red primary action in a local action group. Primary button says `Ürün Ekle`; destructive says `Sil` and needs confirmation. Success status `Stokta` emerald, warning `Düşük Stok` amber, zero `Stok Yok` crimson. High-level counts must be calculated from the database. No invented TL sales charts without real sale events and dates.
+## 4. Shared desktop layout and role workspaces
 
-## 5. Design inventory per screen
-- **LoginForm:** centered white card, elegant brand-red narrow top border, clear `Kullanıcı Adı` / `Şifre`, show/hide password and status, no hardcoded visible demo credential in production.
-- **MainForm dashboard:** dark sidebar, slim top toolbar, 4 light KPI cards, 1 stock-movement trend or useful stock bar chart, 1 category split (DevExpress ChartControl if available), latest stock movements; all numbers from DB.
-- **Products:** DevExpress GridControl/GridView grouped or searchable product rows; brand/category/size/color filters, table actions, compact licensed local image or neutral placeholder; frozen useful columns, tooltips, row selection, empty state and loading state. All action icons have text/tooltips.
-- **Add/Edit product:** XtraForm or DevExpress layout control with grouped fields, live validation, clear size/color and stock variant semantics; action footer always accessible; stock correction not mixed with field edit.
-- **Stock intake / sale:** clear selected SKU, old/new count preview, numeric quantity, note, confirmation and success/failure banner; no double-submit.
-- **History:** chronological stable audit rows with transaction type badge, exact quantity, before/after, Turkish local timestamp, reversible filter chips; no edit/delete movements.
-- **AI guide:** display `Yapay Zeka Rehberi` as tool tab/panel with optional measured inputs, explicit privacy notice, suggested in-stock variants and size uncertainty; loading/cancel/retry. Local inventory always works offline.
-- **Reports:** printable, uncluttered grid or ChartControl; XLSX/PDF/CSV export menu, privacy-safe.
+ينفتح مسار **Personel Girişi** مع **Kaydol**، ويحتفظ **Yönetim Girişi** بمسار دخول المدير الرئيسي. يظهر بعد المصادقة إطار DevExpress مشترك بشريط جانبي وتنقل حسب الصلاحيات، وهوية المستخدم والدور والموقع وحالة الإشعارات. تستعمل اللوحات العناصر المشتركة ومؤشرات من بيانات API المؤكدة. تعرض الواجهة حالة انقطاع الخادم وإعادة الاتصال ورسالة **İşlemin sonucu bekleniyor** عند تعليق نتيجة كتابة. تعرض الإشعار اللحظي في Phase 08، وتسترجع الإشعارات غير المقروءة عبر API بعد الاتصال.
+
+| الدور | لوحة العمل |
+|---|---|
+| Mağaza Yöneticisi | Yönetim Paneli، قرارات الاعتماد والصلاحيات وتدقيق وتقارير المتجر. |
+| Yönetici Yardımcısı | Yönetici Yardımcısı Paneli، طوابير المراجعة والتوصيات والأعمال المفوضة. |
+| Reyon Sorumlusu | Reyon Paneli، توفر رصيد القسم وطلبات التزويد واستلامه. |
+| Satıcı | Satıcı Paneli، الكتالوج ودليل المقاسات وطلبات البيع إلى الصندوق. |
+| Kasiyer | Kasa Paneli، طابور طلبات البيع والتأكيد والإيصالات والمرتجعات. |
+| Depo Sorumlusu | Depo Paneli، الحجز والشحن والاستلام الفعلي من الموردين. |
+| Satın Alma Görevlisi | Satın Alma Paneli، الموردون وأوامر الشراء وحالاتها. |
+
+## 5. Shared theme and screens
+
+- في Phase 09 تُدار ألوان الهوية والخط والمسافات والحالات والأيقونات من طبقة سمات مركزية. تستخدم النوافذ والقوائم والأزرار وبطاقات التقارير عناصر مشتركة، وتأخذ كل لوحة بياناتها وأذونها من الخدمات. يمكن تعديل السمة مركزياً مع بقاء عناصر Designer وملفات `.resx` قابلة للتحرير.
+- في **Personel Girişi** و**Yönetim Girişi** تظهر الوجهة مع **Giriş Yap**. يظهر **Kaydol** للموظفين، ويعرض الدور المطلوب وحالة انتظار الاعتماد. استخدم بطاقة سطح فاتح، وحقل كلمة مرور قابل للإظهار، وتركيزاً مرئياً، ورسالة تحقق تركية بجانب الحقل.
+- تستعمل الشاشات نفس بنية العناوين والفلاتر وحالات الخطأ والفراغ والتحميل. تميّز بطاقات المخزون بين `Mevcut` و`Rezerve` و`Kullanılabilir` و`Yolda` بالنص والرمز واللون. يعرض الصندوق نموذج تأكيد بيع مع السعر النهائي وتحديث حالة الطلب.
+- شاشات التقارير وبيانات اللوحات ملائمة لدور وموقع، ومؤشر الإشعار قابل للوصول بالكيبورد. دليل Gemini يعرض مرشحات ونتيجة تقديرية وحالات خطأ تتسق مع السمة. تطبيق الذكاء الاصطناعي نفسه في Phase 10.
 
 ## 6. DevExpress mapping
 - Form shells: `XtraForm` / `FluentDesignForm` only if compatibility confirmed; `AccordionControl` / `NavigationFrame` as appropriate.
@@ -72,5 +68,7 @@ Cards use neutral backgrounds and clear 1–2px accents, not full red fills. Max
 - Accessibility: large enough hit areas, proper contrast, unmistakable focus, no color-only indications, localized accessible descriptions where supported, reduce motion.
 - Before completion: capture screenshots for each changed form at 1366x768 and 1920x1080; test 100/125/150% Windows DPI.
 
-## 8. Skill usage
+## 8. Skill usage — Phase 09
 This visual contract draws on the **approach** of UI UX Pro Max (design-system reasoning, UX checks, industry color/typography guidance), not on an imported React/web theme. Upstream README: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill. Student may install separately in Codex with the official CLI; do not assert installed unless verified.
+
+راجع [دليل UI/UX Pro Max](SKILL_SETUP.md) و[V3-T23–T24](TESTING.md) قبل تطبيق Phase 09.

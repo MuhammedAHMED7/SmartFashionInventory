@@ -1,0 +1,164 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration.Json;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using SmartFashionInventory.Api.Infrastructure;
+using SmartFashionInventory.Contracts;
+
+namespace SmartFashionInventory.Api;
+
+public static class ApiHost
+{
+    public static WebApplication Build(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            Args = args,
+            ApplicationName = typeof(ApiHost).Assembly.GetName().Name
+        });
+        builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
+        builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database", LogLevel.None);
+        builder.Logging.AddFilter("Npgsql", LogLevel.None);
+        builder.Services.AddProblemDetails();
+        builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+        builder.Services.AddOpenApi();
+        builder.Services.AddAuthentication();
+        builder.Services.AddAuthorizationBuilder().SetFallbackPolicy(
+            new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
+        var configuredValue = GetDatabaseConfiguration(builder, out var usedLocalUserSecrets);
+        var hasDatabase = InventoryDatabaseOptions.TryValidate(configuredValue,
+            localOnly: false, out var connectionString, out _);
+        builder.Services.AddDbContext<InventoryDbContext>(options =>
+            InventoryDatabaseOptions.Configure(options, connectionString));
+        builder.Services.AddSingleton(new DatabaseConfiguration(hasDatabase));
+        builder.Services.AddHealthChecks().AddCheck<PostgresReadiness>(
+            "postgres", tags: ["ready"], timeout: TimeSpan.FromSeconds(3));
+
+        var app = builder.Build();
+        app.UseExceptionHandler();
+        app.Use(async (context, next) =>
+        {
+            if (context.Request.IsHttps)
+            {
+                await next(context);
+                return;
+            }
+
+            await Results.Problem(statusCode: StatusCodes.Status400BadRequest,
+                title: "HTTPS kullanılması zorunludur.").ExecuteAsync(context);
+        });
+        app.UseAuthentication();
+        app.UseAuthorization();
+
+        app.MapGet(ServiceHealth.LivePath, (HttpContext context) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            return TypedResults.Ok(new ServiceHealth(ServiceHealth.Healthy));
+        }).AllowAnonymous();
+        app.MapGet(ServiceHealth.ReadyPath, CheckReadinessAsync)
+            .Produces<ServiceHealth>(StatusCodes.Status200OK)
+            .Produces<ServiceHealth>(StatusCodes.Status503ServiceUnavailable)
+            .AllowAnonymous();
+        if (app.Environment.IsDevelopment())
+        {
+            app.MapOpenApi().AllowAnonymous();
+        }
+
+        app.MapFallback("{**path}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound,
+            title: "İstenen kaynak bulunamadı.")).AllowAnonymous();
+        app.Logger.LogInformation("SmartFashionInventory API starting. Database configuration accepted: {Configured}", hasDatabase);
+        if (usedLocalUserSecrets)
+        {
+            app.Logger.LogInformation("Loaded the development database setting from the local User Secrets reference.");
+        }
+
+        if (!hasDatabase && app.Environment.IsDevelopment())
+        {
+            var key = $"ConnectionStrings:{InventoryDatabaseOptions.ConnectionName}";
+            var sources = ((IConfigurationRoot)app.Configuration).Providers
+                .Where(provider => provider.TryGet(key, out _))
+                .Select(provider => provider is FileConfigurationProvider file
+                    ? Path.GetFileName(file.Source.Path)
+                    : provider.GetType().Name);
+            app.Logger.LogWarning("Database configuration sources (in precedence order): {Sources}", string.Join(", ", sources));
+        }
+
+        return app;
+    }
+
+    private static string? GetDatabaseConfiguration(WebApplicationBuilder builder, out bool usedLocalUserSecrets)
+    {
+        usedLocalUserSecrets = false;
+        var value = builder.Configuration.GetConnectionString(InventoryDatabaseOptions.ConnectionName);
+        if (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(value))
+        {
+            return value;
+        }
+
+        var key = $"ConnectionStrings:{InventoryDatabaseOptions.ConnectionName}";
+        var provider = ((IConfigurationRoot)builder.Configuration).Providers.LastOrDefault(source => source.TryGet(key, out _));
+        if (provider is not null && (provider is not JsonConfigurationProvider json ||
+            !string.Equals(Path.GetFileName(json.Source.Path), "appsettings.json", StringComparison.OrdinalIgnoreCase)))
+        {
+            return value;
+        }
+
+        // A development host can reference its User Secrets store when its default profile store
+        // is unavailable. The ignored reference file contains a file path, not a credential.
+        using var local = new ConfigurationManager();
+        local.SetBasePath(builder.Environment.ContentRootPath);
+        local.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
+        var path = local["Development:UserSecretsFile"];
+        if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path))
+        {
+            return value;
+        }
+
+        using var secrets = new ConfigurationManager();
+        secrets.AddJsonFile(path, optional: true, reloadOnChange: false);
+        var fallback = secrets.GetConnectionString(InventoryDatabaseOptions.ConnectionName);
+        usedLocalUserSecrets = !string.IsNullOrWhiteSpace(fallback);
+        return usedLocalUserSecrets ? fallback : value;
+    }
+
+    private static async Task<IResult> CheckReadinessAsync(
+        HttpContext context, HealthCheckService healthChecks, CancellationToken cancellationToken)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        var report = await healthChecks.CheckHealthAsync(check => check.Tags.Contains("ready"), cancellationToken);
+        return report.Status == HealthStatus.Healthy
+            ? TypedResults.Ok(new ServiceHealth(ServiceHealth.Healthy))
+            : TypedResults.Json(new ServiceHealth(ServiceHealth.Unavailable),
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+}
+
+internal sealed class ApiExceptionHandler(
+    IProblemDetailsService problemDetailsService, ILogger<ApiExceptionHandler> logger) : IExceptionHandler
+{
+    public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
+    {
+        logger.LogError("Request failed. Trace ID: {TraceId}", context.TraceIdentifier);
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        var written = await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = context,
+            ProblemDetails = new ProblemDetails
+            {
+                Status = StatusCodes.Status500InternalServerError,
+                Title = "Sunucuda beklenmeyen bir hata oluştu.",
+                Extensions = { ["traceId"] = context.TraceIdentifier }
+            }
+        });
+        if (!written)
+        {
+            await context.Response.WriteAsync("Sunucuda beklenmeyen bir hata oluştu.", cancellationToken);
+        }
+
+        return true;
+    }
+}
+
+internal sealed record DatabaseConfiguration(bool IsConfigured);

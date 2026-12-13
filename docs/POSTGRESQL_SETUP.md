@@ -1,0 +1,65 @@
+# إعداد PostgreSQL وVisual Studio — Phase 02
+
+تُستخدم PostgreSQL مستقلة بأسماء صغيرة تبدأ بـ `sfi_v3_`. في هذه المرحلة اختُبرت صورة `postgres:16` المحلية على loopback، ونسخت قاعدة التطوير واستعيدت إلى قاعدة منفصلة. اتصال Neon القديمة وترقية سجلاتها يحتاجان موافقة مستقلة. [نتائج المصالحة](DB_CONVERSION_REPORT.md)
+
+## البيئة المحلية التي جرى إصلاحها
+
+في البيئة الحالية، أُنشئت قاعدة `sfi_v3_dev_local` وطبقت عليها الترحيلات والبيانات الاصطناعية. حاوية `sfi-v3-dev` تستخدم الوحدة الدائمة `sfi-v3-dev-data` وتستمع على `127.0.0.1:15432`. قاعدة `sfi_v3_test_local` مستقلة وفارغة للتشغيل المستقبلي. شُغّل التحقق الآلي على قاعدة اختبار مؤقتة أخرى وحُذفت قاعدة الاختبار المؤقتة بعد اكتماله.
+
+إذا كان Docker أو الحاوية متوقفاً عند جلسة لاحقة، شغّل الحاوية الحالية من Docker Desktop. أُعدّت قاعدة التطوير واتصال API لهذا الجهاز بالفعل. اختر **Phase 02 HTTPS** واضغط F5. احتفظ بوحدة التخزين عند إعادة تشغيل الحاوية.
+
+## إنشاء قاعدة اصطناعية محلية
+
+استخدم PostgreSQL مثبتة مسبقاً على جهازك أو Docker Desktop محلياً. إن لم تتوفر الأداة، ثبّت الخيار الذي تختاره من موزعه الرسمي. إذا لم توجد صورة `postgres:16` لدى Docker، نزّلها بإجراء صريح `docker pull postgres:16`. المثال التالي لـ PowerShell 7 ويحتاج منفذاً محلياً متاحاً. اختر اسم حاوية ومنفذاً مميزين لأهدافك، واحفظ كلمة المرور في مخزن محلي لتتمكن من إعادة الاتصال. [PostgreSQL على Windows](https://www.postgresql.org/download/windows/)
+
+~~~powershell
+$env:POSTGRES_PASSWORD = Read-Host 'Choose the dedicated local PostgreSQL password' -MaskInput
+docker run --pull never --detach --name sfi-v3-dev --publish 127.0.0.1:15432:5432 --env POSTGRES_PASSWORD postgres:16
+Remove-Item Env:POSTGRES_PASSWORD
+docker exec sfi-v3-dev pg_isready -h 127.0.0.1 -U postgres -d postgres
+docker exec sfi-v3-dev createdb -U postgres sfi_v3_dev_local
+docker exec sfi-v3-dev createdb -U postgres sfi_v3_test_local
+~~~
+
+انتظر أن يعيد `pg_isready` حالة قبول الاتصالات قبل إنشاء القاعدتين. في PostgreSQL محلية مثبتة أنشئ القاعدتين نفسيهما بواسطة `createdb` أو pgAdmin، واستخدم عنوان loopback والمنفذ الفعلي. يصل عميل WinForms إلى الخادم عبر API فقط. تُعرض خطوات الترخيص والإعداد في [README](../README.md).
+
+## إعداد مخطط التطوير والاختبار
+
+- من جذر الحل، اضبط بيئة `Development` ومتغير `SFI_V3_ADMIN_CONNECTION` بإدخال محلي مقنّع. استخدم `Host=127.0.0.1`، والمنفذ المخصص وقاعدة `sfi_v3_dev_local` وهوية تشغيل الترحيل الخاصة بالمضيف. يمكن استخدام `SSL Mode=Disable` لتجربة PostgreSQL الاصطناعية على loopback. يتطلب الاتصال البعيد `SSL Mode=VerifyFull`. [أمان Npgsql](https://www.npgsql.org/doc/security.html)
+- يرفض الأمر الإداري الأهداف البعيدة، وقواعد الإنتاج، وقاعدة غير قابلة للاتصال. يشغّل `db seed` بيانات العرض فقط ويعيد النتيجة دون مضاعفة في مرات التشغيل اللاحقة.
+
+~~~powershell
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+$env:SFI_V3_ADMIN_CONNECTION = Read-Host 'Paste the dedicated local development connection string' -MaskInput
+dotnet run --project SmartFashionInventory.Api --no-launch-profile -- db migrate
+dotnet run --project SmartFashionInventory.Api --no-launch-profile -- db seed
+Remove-Item Env:SFI_V3_ADMIN_CONNECTION
+~~~
+
+اختبار التكامل يحتاج قاعدة `sfi_v3_test_*` فارغة وقابلة للتخلص منها. ينشئ الترحيل بيانات الاختبار ويحفظها في تلك القاعدة، لذلك اختر قاعدة اختبار فارغة جديدة لكل تشغيل لهذا السيناريو. للتحقق المحلي على نفس الجهاز:
+
+~~~powershell
+$env:SFI_V3_TEST_CONNECTION = Read-Host 'Paste the empty local test database connection string' -MaskInput
+dotnet test SmartFashionInventory.Tests/SmartFashionInventory.Tests.csproj
+Remove-Item Env:SFI_V3_TEST_CONNECTION
+~~~
+
+في التشغيل العادي يقرأ API المفتاح `ConnectionStrings:InventoryV3` من تكوين ASP.NET Core، ويمكن تمثيله بالمتغير `ConnectionStrings__InventoryV3`. في VS استخدم **Manage User Secrets** لمشروع API في Development. أضف مفتاح الاتصال بقيمة قاعدة التطوير عبر المحرّر المحلي. في حالة جلسة F5 التي لم ترَ المخزن الاعتيادي، استُخدم مخزن User Secrets مخصص لهذا المشروع خارج Git ومقيّد بحساب Windows الحالي. يشير إليه المفتاح `Development:UserSecretsFile` في `SmartFashionInventory.Api/appsettings.Local.json` المتجاهَل، ويحمل الملف مساراً فقط. يُقرأ هذا المرجع في Development عند غياب الإعداد المعتاد، وتظل إعدادات البيئة وسطر الأوامر الصريحة ذات أولوية. خصّص هوية تشغيل لها `CONNECT` إلى القاعدة و`USAGE` على `sfi_v3` و`SELECT` على `Products` و`__EFMigrationsHistory` لفحص الصحة الحالي. اضبط الاعتماد عبر قناة محلية محمية، واحفظ دور الترحيل والنسخ بأذونات مستقلة. [إدارة أسرار ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-10.0)
+
+## التشغيل في Visual Studio 2026
+
+1. أغلق أي نسخة قديمة من التطبيق ثم افتح الحل. شغّل `dotnet dev-certs https --trust` على جهاز التطوير، وراجع نافذة ثقة Windows. يضبط ملف `Phase 02 HTTPS` بيئة Development، ويضمن إعداد `Kestrel:Endpoints:Https:Url` الاستماع محلياً على `https://localhost:7147`. اختر مشروع API مع هذا الملف وشغّله، أو شغّل الخادم والعميل من **Configure Startup Projects** باختيار **Multiple startup projects**.
+2. افتح `https://localhost:7147/health/live` و`/health/ready`. ينتظر `ready` قاعدة مهاجرة ويمكن للخدمة تشغيل `live` أثناء عدم توافر القاعدة. في Development يتوفر `/openapi/v1.json`.
+3. شغّل مشروع WinForms. الإعداد الافتراضي هو `https://localhost:7147`. لتغييره انسخ نموذج العميل إلى `%LOCALAPPDATA%/SmartFashionInventory/client.settings.local.json` وعدّل `ApiBaseUrl`، أو حدّد `SFI_API_BASE_URL` في بيئة عملية العميل. يظهر **Sunucu Bağlantısı** وإجراء **Bağlantıyı Kontrol Et**. عند تشغيل API والقاعدة تظهر **Sunucu bağlantısı hazır.**.
+
+## الاختبار من جهاز Windows آخر
+
+1. في شبكة خاصة مخوّلة، جهّز اسماً ثابتاً مثل `inventory.test.example` يطابق شهادة الخادم التي يثق بها الجهازان. أضف إعداد endpoint محلياً باسم `Kestrel:Endpoints:Https:Url` بالقيمة `https://<server-LAN-IP>:7147`، وحدّد مسار شهادة الخادم وكلمة مرورها في إعدادات Kestrel المحمية. اربط Kestrel بواجهة LAN المحددة، وافتح TCP 7147 من شبكة الاختبار فقط. لا تفتح منفذ PostgreSQL لأجهزة الموظفين. [إعداد نقاط HTTPS في Kestrel](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/endpoints?view=aspnetcore-10.0)
+2. في الجهاز الثاني، تأكّد من حل اسم DNS ومن الثقة بسلسلة الشهادة، ثم افتح `https://inventory.test.example:7147/health/ready` وتحقق من 200. اضبط `ApiBaseUrl` بالقيمة نفسها دون مسار، وشغّل نسختي WinForms على الجهازين واضغط **Bağlantıyı Kontrol Et** على كل منهما. دوّن النتيجة على الجهازين.
+3. أوقف API وأعد الفحص. يظهر تعذر الاتصال بالتركية. أعد تشغيل الخادم وتحقق من عودة الاتصال. استخدم شهادة موقعة وموثوقة للـ LAN. شهادة `localhost` التطويرية تخص الاختبار المحلي على المضيف.
+
+## النسخ والاستعادة والترحيلات التاريخية
+
+خذ نسخة `pg_dump --format=custom` من بيئة التطوير عبر حساب مخول، واحفظها خارج Git. أنشئ قاعدة استعادة فارغة ثم طبّق `pg_restore --exit-on-error --dbname` مع اسم هدف الاستعادة، وقارن عدد الصفوف والأرصدة والحركات والقيود. احتفظ بالنسخ بصلاحيات ضيقة وسياسة احتفاظ. اختبر الاستعادة قبل أي تبديل. [النسخ والاستعادة PostgreSQL](https://www.postgresql.org/docs/current/backup.html)
+
+أُنشئ ترحيل V3 وسجل EF مستقل في `sfi_v3`. تبقى الترحيلات الثلاثة التاريخية وملفات Designer وSnapshot محفوظة. يمكنك توليد SQL للمراجعة دون اتصال باستخدام `dotnet ef migrations script --idempotent --project SmartFashionInventory.Api --context InventoryDbContext`. لأي هدف مخصص بعيد مثل مشروع Neon مستقل بعد موافقتك، تطبّق الإدارة SQL المراجع بهوية منفصلة مع الاتصال المباشر وTLS المتحقق. يبقى فحص محتوى Neon القديمة أو استيراده خارج هذه المرحلة. [طرق تطبيق ترحيلات EF Core](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying) · [تقرير الترحيل](DB_CONVERSION_REPORT.md)

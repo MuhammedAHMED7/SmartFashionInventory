@@ -1,50 +1,36 @@
-# Acceptance test matrix
-Use an isolated, disposable file-backed SQLite test DB; never source Neon or live production. Use actual SQLite relational tests, not EF InMemory. Record ID, actual result, PASS/FAIL/NOT RUN, date, commit, environment, evidence and issue. Reset test fixtures safely between cases. Unit tests for validation/calculation; integration tests for real SQLite FK/unique constraints/transactions; UI manual tests on Windows; mock HTTP tests plus real AI smoke. EF InMemory is not proof of relational behavior.
+# اختبارات القبول — MVP V3
 
-| ID | Phase | Scenario | Expected |
-|---|---|---|---|
-| T01 | 00–01 | restore/build clean checkout | success or explicit blocker; no hidden errors |
-| T02 | 01 | missing DB config; inspect git tracked files | Turkish safe message; no secret/generated files tracked |
-| T03 | 02 | fresh DB and upgrade/import from approved isolated PostgreSQL snapshot if necessary | schema matches model; existing records preserved |
-| T04 | 02 | seed twice | >=36 SKUs, >=12/category, no duplicates/overwrites, opening movements reconcile |
-| T05 | 02–03 | invalid FK, negative stock, duplicate SKU | rejected; no partial writes |
-| T06 | 03 | valid/invalid/inactive login; logout | correct access; session cleared; password not logged |
-| T07 | 03–04 | create product with stock 10; restart | SKU persists; opening movement +10 |
-| T08 | 03–04 | edit name/price; duplicate SKU; blank fields | valid edit persists; invalid rejected; stock unchanged |
-| T09 | 03–04 | delete unused zero-stock SKU; archive historical SKU | delete works; archive retains history; no cascade |
-| T10 | 03–04 | add 5 to stock 10; sell 3 | stock 12; two movements with seller and before/after |
-| T11 | 03–04 | sell 13 from stock 12; quantity 0/-1/fraction | reject; stock/history unchanged |
-| T12 | 03–04 | sell exact 12; cancel another dialog | zero stock; cancel no writes |
-| T13 | 03 | simulate movement insert failure | stock rollback |
-| T14 | 03 | two concurrent sales of 7 from stock 10 | only one succeeds; stock 3; one movement |
-| T15 | 04 | combined category/brand/size/color/SKU filters | correct intersection; reset restores list |
-| T16 | 04 | stock equals threshold; zero stock | critical filter includes both; zero distinguishable |
-| T17 | 04 | 1366x768, 1920x1080, 125% DPI, tab navigation | no inaccessible controls; clear focus |
-| T18 | 05 | history filter by dates/type/seller; archived SKU | correct immutable history and local time |
-| T19 | 05 | dashboard after stock update | counts/units match database |
-| T20 | 05 | export filtered rows to XLSX/CSV/PDF | files open, correct rows/headers/Turkish characters |
-| T21 | 05 | cancel/locked path/empty export; formula-like text | safe handling; no executable CSV formula |
-| T22 | 06 | valid guide with in-stock candidates | approximate size and real SKU only; no stock change |
-| T23 | 06 | invalid measurements/no candidates | validation or no-match message; no needless API call |
-| T24 | 06 | mock invented SKU/malformed JSON | reject invalid output; no fake recommendation |
-| T25 | 06 | missing key/401/429/timeout/offline/cancel | clear error; UI responsive; inventory remains usable |
-| T26 | 06 | actual Gemini request with synthetic inputs | real successful response verified against inventory |
-| T27 | 07 | restart, repeated operations, DB outage | persistence; safe errors; no duplicate submissions |
-| T28 | 08 | clean offline-first SQLite setup following README; live demo | student can reproduce and explain all core flows |
+تُنفَّذ الحالات بعد الإذن ضمن بيئة اصطناعية معزولة. استخدم ASP.NET Core API وPostgreSQL فعليين لاختبارات المعاملات والقيود والسباقات، باتصالين مستقلين على الأقل في حالات التزامن. تستخدم الوحدات بدائل للتكاملات الخارجية فقط. تحقّق من الواجهة على Windows ومن اتصال جهازين مستقلين بخادم واحد عبر HTTPS. سجل الحالة `PASS / FAIL / NOT RUN`، والتاريخ والفرع/commit والبيئة والدليل والنتيجة والمتابعة في [PROGRESS](PROGRESS.md). أدلة Phase 00 وPhase 01 باقية كما هي؛ ترقيم الاختبارات التاريخي موضح في تقريرَيهما.
 
-Suggested commands: `dotnet restore SmartFashionInventory.slnx`, `dotnet build SmartFashionInventory.slnx`, `dotnet test SmartFashionInventory.slnx` (after test project is included), `dotnet run --project SmartFashionInventory/SmartFashionInventory.csproj` on Windows after safe DB configuration. Verify EF tool version before `dotnet ef migrations list --project SmartFashionInventory/SmartFashionInventory.csproj --startup-project SmartFashionInventory/SmartFashionInventory.csproj`; never apply migration blindly. Record manual tests separately; successful compilation is not a UI test.
+| الاختبار | المرحلة | الإجراء والنتيجة المطلوبة |
+|---|---|---|
+| V3-T01 | 02 | أنشئ PostgreSQL معزولة بترحيلات الأساس المراجعة، وأعد تشغيل API. تحقق من فحص الصحة وOpenAPI في بيئة التطوير واتصال عميلين محليين بعنوان HTTPS وعزل أسرار القاعدة في الخادم. اختبار جهازَي Windows مستقلين `NOT RUN` ومؤجل إلى `V3-T27` في Phase 11. أثبت أن بدء الخدمة العادي لا يطبق ترحيلاً أو seed وأن سلسلة Npgsql التاريخية محفوظة. |
+| V3-T02 | 02 | اختبر FK والتفرّد والحدود: اسم مستخدم وSKU مكرران، حساب مدير ثانٍ حتى لو كان معلقاً أو غير نشط، كمية أو رصيد غير صالح، وغياب مرجع موقع. تُرفض السجلات المخالفة. اختبر TRY وUTC والأحرف التركية. |
+| V3-T03 | 02 | هيئ مجموعات البيانات الاصطناعية لقيود الأساس، وتحقق من إمكانية إعادة التهيئة أو إعادة تطبيق أمر seed بأمان على الهدف المعزول. تقبل مجموعة العرض عند اكتمال الكتالوج بوجود 36 SKU مميزة على الأقل وأدوار ثابتة وأرصدة مواقع متسقة. يبقى حساب المدير الفعلي محصوراً في إعداد مخوّل. |
+| V3-T04 | 02 | انسخ PostgreSQL الاصطناعية واستعدها إلى قاعدة مختلفة. تحقق من سلامة العلاقات والأرصدة والقيود المطبقة. أعد الفحص للمستندات والجلسات عبر المراحل وفق النطاق، وسجل زمناً قابلاً للمراجعة. |
+| V3-T05 | 02 | اختبر خريطة وترقية البيانات باستخدام عينة مصدر اصطناعية. للاستيراد الحقيقي، قارن قوائم قبل/بعد من نسخة مكفولة ومصرح بها. إذا لم يُعتمد الوصول أو الاستيراد الحقيقي يُسجل `NOT RUN` لهذا السيناريو. |
+| V3-T06 | 03 | سجّل عبر `Kaydol` واختر وظيفة. يبقى `RequestedRoleId` طلباً وتُرفض الجلسة المعلقة، ثم يحدد المدير الدور والموقع. مسار المدير منفصل، وتُرفض محاولة حساب موظف الدخول عبره. |
+| V3-T07 | 03 | اعتمد حسابين مستقلين أو أكثر لكل دور غير رئيسي، بمن فيهم المساعدون. لكل حساب بيانات اعتماد ونطاق وسجل مستقل. اختبر التهيئة المكررة والمتزامنة وطلب الدور الرئيسي عبر واجهة التسجيل والخدمة، فتحول دون وجود مدير ثانٍ. |
+| V3-T08 | 03 | يسجّل مساعدان توصيتين منفصلتين على طلب حساب أو طلب إداري. تبقى حالة الطلب معلقة إلى قرار المدير. يرفض الاستدعاء المباشر لمحاولة الموافقة النهائية بواسطة المساعد. |
+| V3-T09 | 03 | يختلف تفويض المساعدين وتختلف مواقعهم. تحظر الخدمة منح الذات وتعيين الدور الإداري واقتراح عبر موقع خارج التفويض وحشر صلاحية حساسة في منح. تحقق من الإلغاء والانتهاء ومنع تمرير التفويض وحتى الصف المخالف في بيانات الاختبار. |
+| V3-T10 | 03 | جرّب دخول الحساب الصحيح لكل دور وتوجيهه إلى لوحته، ومخالفة نطاق الموقع عبر استدعاء الخدمة أو رابط سجل. اختبر التعليق وتغير الدور وإبطال سياق الجلسة القديمة. |
+| V3-T11 | 03 | انقل المسؤولية بعد تحقق المالك وقبول المستلم. يبقى مدير واحد نشط، وتلغى صلاحية المالك السابقة وتؤرشف القرارات. تراجع النقل الفاشل يعيد المسؤولية السابقة. |
+| V3-T12 | 03 | اختبر استرداد حساب المدير عبر القناة المحلية المخولة مع رمز لمرة واحدة، ورفض إعادة استخدام الرمز أو قفزة الامتياز، وإبطال الجلسات وتدوين الحدث دون أسرار. |
+| V3-T13 | 04 | أنشئ وعدّل وأرشف منتجاً، وراجع مرشحات الاسم وSKU والمقاس واللون والموقع وحد المخزون. راجع التحقق من السجل المرجعي ومن إدارة سعر البيع والصلاحيات. |
+| V3-T14 | 04 | عدّل المخزون عبر حركة معللة واختبر رفض السالب والتزامن واتصالين مستقلين. فشل المعاملة يترك الرصيد والحركات السابقة كما كانت. |
+| V3-T15 | 05 | مسؤول القسم ينشئ طلباً، والمستودع يحجز المسموح ويشحن على دفعتين، والقسم يستلم جزئياً. تطابق الفعلي والمحجوز وقيد النقل والمستلم للحركة والموقع. |
+| V3-T16 | 05 | اختبر رفض الزيادة وتحرير الحجز الملغى وفرق الاستلام. شغّل محاولتين متزامنتين لتسجيل دفعة الاستلام نفسها، ثم دفعتين مختلفتين تتجاوزان المتبقي معاً. تتطابق النتيجة مع الكميات الملتزمة مرة واحدة. |
+| V3-T17 | 06 | يسجل موظف المشتريات أمر المورد، ويضيف المساعد توصية، ويعتمد المدير، ويسجل المستودع الاستلام الجزئي. يتغير الرصيد بالاستلام المثبت، وتُرفض زيادة أو تكرار الاستلام. نافس طلبَي اعتماد للمستند نفسه من جلستين، ثم نافس محاولات تسجيل دفعة الاستلام ذاتها بعد فقد الرد. |
+| V3-T18 | 07 | يجهّز `Satıcı` الطلب ويرسله. يراه الكاشير المخوّل ضمن موقعه ويعيد التحقق من السعر والتوافر. يبقى المخزون كما هو قبل التأكيد، وتُرفض محاولة تأكيد من البائع أو من موقع آخر. |
+| V3-T19 | 07 | يحاول كاشيران تأكيد الطلب نفسه أو يحاول المستخدم التأكيد مرتين. ينتج بيع وإيصال فريد وحركة واحدة فقط. عند بقاء وحدة واحدة، يؤكد طلبان مختلفان من جهازين في وقت واحد، فينجح أحدهما فقط. اقطع الاتصال قبل الالتزام وبعده وأعد المحاولة بالمفتاح الأصلي ثم بحمولة أخرى للمفتاح نفسه. تحقق من الرصيد والإيصال والتدقيق واسترجاع النتيجة ورفض الحمولة المختلفة. |
+| V3-T20 | 07 | اختبر إلغاء الطلب قبل التأكيد، والمرتجع الجزئي بعد البيع. يتطلب المرتجع اعتماد المدير ويشير إلى البيع الأصلي، وتُرفض الكمية الزائدة أو الموافقة من المساعد. |
+| V3-T21 | 08 | تتحقق معالجة الإشعارات من فاعل القرار والموقع، ولكل مستلم حالة قراءة. تصل إشارة SignalR من جهاز إلى الآخر بعد الالتزام؛ افصل العميل وسجّل أحداثاً، ثم أعد الاتصال واسترجع قائمة الإشعارات المؤكدة من API. اختبر تعطل عامل الإرسال وإعادته، وتغير الصلاحية أو تعليق الجلسة، وعدم فتح سجل غير مصرح به. |
+| V3-T22 | 08 | تقارن التقارير والتصدير بالأرصدة والحركات في القاعدة وتفلترها بالدور والموقع. تحقق من UTF-8 وTRY وتواريخ العرض وحماية CSV من الصيغ. |
+| V3-T23 | 09 | افتح لوحات الأدوار السبعة وDesigner وشاشتي الدخول وKaydol على Windows، ثم غيّر لوناً في سمة الاختبار المركزية. تنعكس السمة في العناصر المشتركة وتبقى مواضع العمل والصلاحيات صحيحة. |
+| V3-T24 | 09 | افحص التركيز وTab والنص التركي والتباين ودلالات الحالة في 1366×768 و1920×1080، و100/125/150% DPI. احفظ لقطات فعلية. |
+| V3-T25 | 10 | اختبر دليل المقاسات بجواب صحيح ومخرجات خارج SKU أو مع غياب مفتاح وشبكة ومهلة. يبقى Gemini مقيداً بالدور والموقع ويعرض متغيرات متاحة فقط. |
+| V3-T26 | 10 | نفّذ اختبار Gemini فعلياً بمدخلات اصطناعية وإذن وإعداد مناسب. وثّق حالة الاختبار. محاكاة HTTP دليل منفصل. اختبر أن أي قدرة إضافية غير معتمدة غير متاحة. |
+| V3-T27 | 11 | نفذ اختبار طرف إلى طرف على جهازَي Windows مستقلين. قس زمن المهام الرئيسية على عينة معلنة. كرر سباقات البيع والاستلام واعتماد الطلب وإبطال الجلسة. اختبر شهادة غير موثوقة، وتعطل API أو PostgreSQL أو LAN، وعودة النتائج بعد الاتصال. جرّب غياب الإنترنت الخارجي مع PostgreSQL محلية، ثم تعذر Gemini بصورة مستقلة. كرر الاستعادة وتحقق من إصدار العميل وترخيص DevExpress. |
+| V3-T28 | 12 | تحقق من نشر نسخة عرض جديدة للخادم والعميل، وإعادة تشغيل Windows Service، واستعادة قاعدة اصطناعية منفصلة، وعرض عملي بأدوار مختلفة وGemini، مع توثيق ER/UML ونتائج فعلية وترخيص DevExpress. |
 
-
-## Additional v2 tests (29–38)
-| ID | Phase | Scenario | Expected |
-|---|---|---|---|
-| T29 | 01 | Verify Codex skill presence and CLI version | Skill is loaded and verified, or clearly NOT INSTALLED; no false claim |
-| T30 | 02 | Open fresh SQLite database offline, restart | DB persists at stable app-data path with data intact |
-| T31 | 02 | PRAGMA foreign_keys and CHECK/UNIQUE constraints | Invalid FK, duplicate SKU and negative stock blocked in real SQLite |
-| T32 | 02 | Legacy PostgreSQL data audit on an approved copy | counts, IDs, money, dates, history and totals match after import; originals unchanged |
-| T33 | 02 | Backup and restore after stock movement | restored file is consistent; no missing journal/WAL transactions |
-| T34 | 03 | Two independent SQLite connections perform simultaneous outflows | no oversell; precisely one successful write/movement |
-| T35 | 04 | Crimson Noir text and button contrast, keyboard focus | >=4.5:1 regular text, distinct focus/danger status, readable disabled state |
-| T36 | 04 | Resizing and Windows DPI 100,125,150% | sidebar, table, dialogs and error messages remain usable |
-| T37 | 05 | Chart labels, category counts, charts after updates | actual DB values; no fabricated revenue trend |
-| T38 | 06–08 | Internet disconnected with AI key configured | inventory fully usable, AI shows safe connection error only |
+أوامر البناء المرجعية `dotnet restore SmartFashionInventory.slnx` و`dotnet build SmartFashionInventory.slnx`. ينفذ `dotnet test` على بيئة الاختبار وفق [تهيئة PostgreSQL](POSTGRESQL_SETUP.md). [نتائج Phase 02](PHASE_02_REPORT.md) تفصل اختبار عميلين محلياً عن اختبار جهازين Windows. تُراجع أوامر وإصدارات ترحيلات PostgreSQL في Phase 02 على هدف معزول قبل تشغيلها. أي وصول إلى البيانات القديمة تابع لموافقة مستقلة. راجع [ضوابط الاختبار](POSTGRESQL_SETUP.md) و[عقود API](API_DESIGN.md).

@@ -1,17 +1,105 @@
-# Data and architecture contract
-Logical model, adapt to existing names/types after audit. **Target SQLite via EF Core Sqlite**, no server required. Original Neon PostgreSQL/Npgsql is the existing source only, to be retired after optional safe transfer and approval. Use isolated SQLite test file, never live data for tests. No Access. No automatic destructive reset, EnsureDeleted or replacement of migration history.
+# PostgreSQL ونموذج العلاقات — MVP V3
 
-Category 1:N Product; Product 1:N StockMovement; Seller 1:N StockMovement. Product represents sellable variant; optional parent style only if needed and approved. Category: ID, unique name, active. Product: ID, CategoryId FK, SKU unique, name, brand, garment type, size, color, decimal price (precision e.g. 12,2), integer stock and threshold, active, timestamps. Seller: ID, normalized unique username, password hash (salted adaptive algorithm via established library), active, timestamps. StockMovement: ID, ProductId FK, SellerId FK (explicit system actor for seed if needed), type, positive quantity, before/after, timestamp UTC, note, SKU/name snapshot if needed. Existing identifiers and history retained. Restrict FK deletes; archive referenced records. Database checks for nonnegative stock/price/threshold, positive movement quantity and valid relationships; indexes for SKU, category and movement date/product. Define opening balance migration for existing stock without fabricated history. Document reconciliation and backup before changes.
+**الحالة** مخطط V3 المنطقي للوحدات الحالية والقادمة. يوثق [DB_SCHEMA](DB_SCHEMA.md) الجداول التي أنشأها Phase 02 فعلياً. يستخدم التنفيذ `EmployeeRequests` و`UserLocationAssignments` و`Products` و`InventoryStocks` و`StockMovements` للأسماء المنطقية المقابلة. تبقى سلسلة Npgsql التاريخية ومصدر Neon القديم محفوظين. [مراجعة الترحيلات والإعداد](POSTGRESQL_SETUP.md)
 
-Transactions: stock service owns stock mutation and history write in same transaction; use atomic conditional SQL update (`WHERE Stock >= requested`) in one SQLite write transaction and conflict/busy handling (SQLite has no PostgreSQL row locking); test two simultaneous outflows. No generic repository operation may bypass stock invariants. Use short-lived DbContext per operation, not shared across concurrent tasks. Seed idempotently by stable key, no overwrite, transactional initial stock and movement.
+## مخطط العلاقات المقترح
 
-Logical layers: Forms -> service interfaces -> service implementations -> repositories/DbContext -> SQLite. Entities enforce invariants; DTOs for grid and AI; configuration at composition root Program; no SQL or HTTP in form events. Keep existing BaseEntity/IAuditable if meaningful; generic IRepository<T> for ordinary CRUD, specialized stock transaction service; collections List<T>/Dictionary where useful; dependency injection via constructors (simple composition sufficient). Avoid gratuitous abstractions and project splitting. Exceptions handled at boundaries with Turkish messages; preserve technical diagnostics without secrets. AI interface and HttpClient adapter separate from inventory; tests use fake HTTP handler. Export and dashboard services only if useful; reuse working code.
+### الهوية والصلاحيات
 
-Migration workflow: inspect current model/snapshot and applied migrations on test DB, generate additive migration only if required, review SQL for drops/renames and data loss, backup and obtain approval before applying to existing data. Test fresh DB and upgrade from prior schema on a disposable source copy only. Separate provider-specific migrations; do not run existing Npgsql migrations as-is. Document rollback; do not promise down migration restores deleted data. Configuration: ignored appsettings.Development.json or environment variables, example file with placeholders, secure local SQLite file path and filesystem permissions, no secrets in tracked config or logs.
+~~~mermaid
+erDiagram
+    ROLES |o--o{ USERS : assigned_role
+    ROLES ||--o{ ROLE_PERMISSIONS : includes
+    PERMISSIONS ||--o{ ROLE_PERMISSIONS : listed_in
+    USERS ||--o{ USER_PERMISSIONS : recipient
+    USERS ||--o{ USER_PERMISSIONS : grantor
+    PERMISSIONS ||--o{ USER_PERMISSIONS : delegated_permission
+    INVENTORY_LOCATIONS |o--o{ USER_PERMISSIONS : restricts_scope
+    USERS ||--o{ USER_WORK_LOCATIONS : assigned_user
+    INVENTORY_LOCATIONS ||--o{ USER_WORK_LOCATIONS : assigned_location
+    DEPARTMENTS |o--o{ INVENTORY_LOCATIONS : owns
+    USERS ||--o{ ACCOUNT_REQUESTS : applicant
+    ROLES ||--o{ ACCOUNT_REQUESTS : requested_role
+    USERS |o--o{ ACCOUNT_REQUESTS : final_decider
+    ACCOUNT_REQUESTS ||--o{ ACCOUNT_REQUEST_REVIEWS : has
+    USERS ||--o{ ACCOUNT_REQUEST_REVIEWS : assistant_reviewer
+    USERS ||--o| STORE_AUTHORITY : current_primary_manager
+    USERS ||--o{ SESSIONS : authenticates
+    USERS |o--o{ AUDIT_LOGS : actor
+    INVENTORY_LOCATIONS |o--o{ AUDIT_LOGS : operation_scope
+    USERS ||--o{ IDEMPOTENCY_OPERATIONS : submits
+~~~
 
+| السجل | المفاتيح والحقول الأساسية |
+|---|---|
+| `Users` و`Roles` | مستخدم له معرف واسم كامل واسم دخول معياري فريد وتجزئة اعتماد وحالة ونسخة أمنية. يظل `RoleId` فارغاً للحساب المعلّق. معرفات الأدوار السبعة ثابتة. الأدوار الستة غير الرئيسية تستوعب عدة مستخدمين مستقلين. |
+| `Permissions` و`RolePermissions` | إذن ثابت بالرمز وتصنيف خاص بالمدير أو قابل للتفويض أو عادي، مع تفرد ربط الدور بالإذن. |
+| `UserPermissions` و`UserWorkLocations` | منح محدد للحساب والإذن والنطاق المصرح، مع معرّف المانح وأوقات البدء والانتهاء أو الإلغاء وسببها. للحساب مواقع عمل متعددة بعلاقة مركبة فريدة، وتتحقق الخدمة من تقاطع الموقع والإذن. يُضبط تفرد المنح المفتوحة، العامة أو محددة الموقع، مع الحفاظ على التاريخ. |
+| `Departments` و`InventoryLocations` | القسم مستقل عن التصنيف التسويقي. لكل موقع نوع وحالة، ويمكن ربطه بقسم. قيد النقل والتالف لا يعدان ضمن المتاح للبيع. |
+| `AccountRequests` و`AccountRequestReviews` | طلب واحد مفتوح لكل حساب، ودور مطلوب غير رئيسي، وحالة وقرار نهائي وهوية المدير وسببه. لكل مساعد سجل توصيته المستقل. توصيات شراء أو مرتجع ترتبط بمستنداتها. |
+| `StoreAuthority` | صف وحيد بمعرف ثابت، يشير إلى المدير النشط. يُنشأ في المعاملة الأولى للتهيئة، وتتحقق الخدمة من المؤشر والدور والحالة. |
+| `Sessions` و`AuditLogs` | جلسة مستقلة لكل جهاز مرتبطة بنسخة أمنية وبصمات الرموز وحالة الإلغاء والانتهاء. التدقيق يحفظ الفاعل، أو نظاماً موثقاً، والموقع والمرجع والنتيجة والوقت UTC دون أسرار. |
+| `IdempotencyOperations` | مفتاح فريد للمستخدم ونوع الأمر ومفتاح الإعادة، مع بصمة الحمولة والهدف ومرجع النتيجة وحالتها. |
 
-## SQLite-specific design
-- Stable DB location: per-user `Environment.SpecialFolder.LocalApplicationData` / `SmartFashionInventory` / `inventory.db` (or documented configured path), not `bin/` or repo. Use deterministic path resolution with test override. Directory created with safe permissions.
-- SQLite lacks native PostgreSQL precision types, some migration ALTERs and equivalent case-insensitive text comparison; explicitly model `decimal`/money with a consistent conversion (preferred integer minor units or tested converter), `DateTimeOffset` stored as UTC using reliable conversion, invariant normalized uniqueness (`SKU`, `UserName`) and correct Turkish text filtering. Validate migration SQL and read/write roundtrips.
-- Enable `PRAGMA foreign_keys=ON` for every connection; configure busy timeout, WAL only if tested with backup strategy, transactions and disposal. Use SQLite file backup/restore and fail gracefully on locked files.
-- Do not apply automatic migration and seed against any imported live file at startup until approved and backup verified. Fresh demo database creation allowed only in isolated environment and after student consent in phase gates.
+قيد جزئي فريد ثابت على دور **Mağaza Yöneticisi** يمنع أي مستخدم ثانٍ بهذا الدور مهما كانت الحالة. يفرض قيد على الطلبات العامة استبعاد معرف ذلك الدور. يثبت مؤشر المسؤولية فقط في عملية خادم مخوّلة. بعد التهيئة، يمنع حذف المؤشر أو تعطيل المدير قبل نقل المسؤولية؛ يقفل الخادم صف المؤشر لتسلسل النقل ويوحّد تحديث الدور والإسناد وإلغاء الجلسات والتدقيق في معاملة واحدة. بعد اعتماد الدور والمواقع، يقتصر دخول المدير على **Yönetim Girişi**، ودخول الآخرين على **Personel Girişi**. [سياسات الهوية والاسترداد](SECURITY.md) · [الفهارس الجزئية في PostgreSQL](https://www.postgresql.org/docs/current/indexes-partial.html)
+
+### مستندات المتجر والمخزون
+
+~~~mermaid
+erDiagram
+    CATEGORIES ||--o{ PRODUCT_VARIANTS : classifies
+    PRODUCT_VARIANTS ||--o{ INVENTORY_BALANCES : stocked
+    INVENTORY_LOCATIONS ||--o{ INVENTORY_BALANCES : holds
+    INVENTORY_BALANCES ||--o{ INVENTORY_MOVEMENTS : records
+    USERS |o--o{ INVENTORY_MOVEMENTS : acts
+    INVENTORY_LOCATIONS ||--o{ STOCK_REQUESTS : supplies
+    INVENTORY_LOCATIONS ||--o{ STOCK_REQUESTS : requests
+    STOCK_REQUESTS ||--|{ STOCK_REQUEST_LINES : has
+    PRODUCT_VARIANTS ||--o{ STOCK_REQUEST_LINES : requested
+    STOCK_REQUEST_LINES ||--o{ STOCK_RESERVATIONS : reserves
+    INVENTORY_BALANCES ||--o{ STOCK_RESERVATIONS : allocated_from
+    STOCK_REQUESTS ||--o{ SHIPMENTS : ships
+    SHIPMENTS ||--|{ SHIPMENT_LINES : contains
+    STOCK_REQUEST_LINES ||--o{ SHIPMENT_LINES : fulfills
+    SHIPMENTS ||--o{ STOCK_RECEIPTS : received_in
+    STOCK_RECEIPTS ||--|{ STOCK_RECEIPT_LINES : contains
+    SHIPMENT_LINES ||--o{ STOCK_RECEIPT_LINES : reconciles
+    SUPPLIERS ||--o{ PURCHASE_ORDERS : supplies
+    PURCHASE_ORDERS ||--|{ PURCHASE_ORDER_LINES : has
+    PRODUCT_VARIANTS ||--o{ PURCHASE_ORDER_LINES : bought
+    PURCHASE_ORDERS ||--o{ PURCHASE_RECEIPTS : received_in
+    PURCHASE_RECEIPTS ||--|{ PURCHASE_RECEIPT_LINES : contains
+    PURCHASE_ORDER_LINES ||--o{ PURCHASE_RECEIPT_LINES : reconciles
+    USERS ||--o{ SALE_REQUESTS : salesperson
+    INVENTORY_LOCATIONS ||--o{ SALE_REQUESTS : checkout_location
+    SALE_REQUESTS ||--|{ SALE_REQUEST_LINES : has
+    PRODUCT_VARIANTS ||--o{ SALE_REQUEST_LINES : requested
+    SALE_REQUESTS ||--o| SALES : confirms
+    USERS ||--o{ SALES : cashier
+    SALES ||--|{ SALE_LINES : contains
+    PRODUCT_VARIANTS ||--o{ SALE_LINES : sold
+    SALES ||--o| SALE_INVOICES : documents
+    SALES ||--o{ SALE_RETURNS : corrected_by
+    SALE_RETURNS ||--|{ SALE_RETURN_LINES : contains
+    SALE_LINES ||--o{ SALE_RETURN_LINES : reverses
+    OUTBOX_EVENTS ||--o| NOTIFICATIONS : materializes
+    NOTIFICATIONS ||--o{ NOTIFICATION_RECIPIENTS : delivered_to
+    USERS ||--o{ NOTIFICATION_RECIPIENTS : recipient
+~~~
+
+| الوحدة | العلاقات وضوابطها |
+|---|---|
+| الكتالوج والرصيد | SKU معياري فريد. مفتاح الرصيد `ProductVariantId + InventoryLocationId` مع فعلي ومحجوز وحد تنبيه. تحفظ الحركات مرجع المستند والبند والرصيد قبل/بعد ولقطة تعريف المنتج عند الحاجة. يختبر التطبيع مع الحروف التركية. تستخدم المبالغ أصغر وحدة TRY صحيحة، وتستخدم الوقائع التشغيلية UTC و`timestamptz`. |
+| التزويد | يربط الطلب موقع المصدر بالوجهة والحجز بالبند والرصيد. للشحن والاستلام دفعات مستقلة؛ مجموع المقبول لا يزيد على المرسل، ومجموع المرسل لا يزيد على المحجوز للطلب. تتابع الكميات قيد النقل حتى الاستلام أو تسوية مدققة. |
+| المشتريات | مورد وأمر وبنود وسعر وقت العملية، وموقع استلام، وتوصية واعتماد موثقان. الاستلام على دفعات بمرجع فريد ضمن الأمر، ولا يتجاوز المقبول الرصيد المتبقي من البند. |
+| البيع والمرتجع | طلب البائع لا يحجز. ينشئ تأكيد الكاشير بيعاً واحداً لكل طلب وإيصالاً واحداً مرقماً فريداً من تسلسل الخادم، مع بند وسعر لحظة البيع. الإيصال سجل تشغيلي حسب نطاق V3. المرتجعات الجزئية ترجع للبنود الأصلية ويقيد مجموعها بالمبيع، وتخضع لاعتماد المدير. |
+| الإشعارات | `OutboxEvents` تحفظ الحدث مع المعاملة، و`Notifications` له حدث فريد، و`NotificationRecipients` له مفتاح مركب ووقت القراءة. تخضع القراءة وفتح المرجع لصلاحية السجل الحالية؛ يدفع SignalR إشارة بعد الالتزام. |
+
+## التزامن وسلامة البيانات
+
+1. **الأرصدة**. يطبق PostgreSQL قيود `CHECK` على الكميات والمال و`0 ≤ Reserved ≤ OnHand`. في المخزون المتاح يقيد تحديث الرصيد نفسه بوجود `OnHand - Reserved` الكافي. عند بيع آخر قطعة، تنجح كتابة واحدة ويرجع للثانية تعارض. في أمر متعدد البنود تتراجع كل الكتابات والحركات والإيصال إذا فشل أي بند.
+2. **المستندات**. يعتمد الخادم حالة المستند الحالية ونسخته؛ يقفل صف المستند أو يعدله شرطياً بالنسخة والحالة حتى لا يفوز قراران. تحفظ الدفعات مرجع استلام ثابتاً وفريداً في نطاق مستندها. تعيد المحاولة من جهاز آخر استخدام مرجع الدفعة نفسه، وتُفحص كميات البند المتبقية بعد قفله. تفرض القيود تفرد البيع حسب طلبه والإيصال حسب البيع والرقم. تدخل تسلسل الفاتورة فجوات ممكنة؛ يبقى الرقم فريداً.
+3. **المعاملة**. يعتمد `Read Committed` مع تخطيط أقفال ثابت للصفوف، ومنها مواقع المخزون والـ SKU بترتيب ثابت. تستخدم معاملة أو قفل أقوى عند وجود قيد يعبر صفوفاً ويحتاج ذلك فعلاً. تتسق كتابة المستند والرصيد والحركات والتدقيق وoutbox ونتيجة العملية. ينفذ عامل إشعارات قابل لإعادة المحاولة الإدراج والتسليم بعد الالتزام؛ تُسوّى الأعطال العابرة بمحاولات محدودة لنفس مفتاح الطلب. [عزل المعاملات في PostgreSQL](https://www.postgresql.org/docs/current/transaction-iso.html) · [أقفال PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html)
+4. **انقطاع الاتصال**. المرجع هو حالة الالتزام المسجلة في PostgreSQL. الاستعلام عن المستند أو إعادة الأمر بمفتاحه تسترجع النتيجة الملتزمة؛ تبقى قيود الأعمال حامية حتى بعد انتهاء مدة حفظ مفاتيح الإعادة. تختبر الخطة قطع الاتصال قبل الالتزام وبعده وتزامن مفتاح الإعادة من عميلين. [بروتوكول API](API_DESIGN.md#إعادة-الطلب-عند-الانقطاع)
+
+تحقق Phase 02 من قيود الأساس و`xmin` على PostgreSQL معزولة. تضيف المراحل الوظيفية ترحيلات مستنداتها وقيودها مع اختبارات السباق. [مراحل التنفيذ](PHASES.md) · [النسخ والاستعادة ومراجعة الترحيلات](POSTGRESQL_SETUP.md)
