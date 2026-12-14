@@ -89,6 +89,14 @@ public sealed class InventoryStock
         LowStockThreshold = limit;
     }
 
+    public void ChangeReservation(int difference)
+    {
+        var reserved = checked(Reserved + difference);
+        ArgumentOutOfRangeException.ThrowIfNegative(reserved);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(reserved, OnHand);
+        Reserved = reserved;
+    }
+
     internal void Apply(int onHand)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(onHand, Reserved);
@@ -96,7 +104,7 @@ public sealed class InventoryStock
     }
 }
 
-public enum StockMovementKind { Opening = 1, Adjustment = 2, Correction = 3 }
+public enum StockMovementKind { Opening = 1, Adjustment = 2, Correction = 3, TransferOut = 4, TransferIn = 5, TransferReturn = 6 }
 
 public sealed class StockMovement : Entity
 {
@@ -115,6 +123,22 @@ public sealed class StockMovement : Entity
             Kind = originalId.HasValue ? StockMovementKind.Correction : StockMovementKind.Adjustment,
             ActorUserId = actor, OccurredAt = now, Reason = reason, Document = document, OriginalMovementId = originalId
         };
+    }
+
+    public static StockMovement Transfer(InventoryStock stock, StockMovementKind kind, int quantity, string reference,
+        int actor, DateTimeOffset now, string document)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+        var delta = kind switch
+        {
+            StockMovementKind.TransferOut => -quantity,
+            StockMovementKind.TransferIn or StockMovementKind.TransferReturn => quantity,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+        if (kind == StockMovementKind.TransferOut) stock.ChangeReservation(-quantity);
+        var movement = Adjust(stock, delta, reference, actor, now, "Stok transferi", document, null);
+        movement.Kind = kind;
+        return movement;
     }
 
     public StockMovement(InventoryStock stock, string reference, DateTimeOffset occurredAt)

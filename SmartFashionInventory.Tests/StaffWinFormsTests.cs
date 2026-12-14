@@ -19,6 +19,7 @@ using SmartFashionInventory.Core.Domain;
 using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.InventoryUi;
 using SmartFashionInventory.Services;
+using SmartFashionInventory.TransferUi;
 using Xunit;
 
 namespace SmartFashionInventory.Tests;
@@ -48,6 +49,59 @@ public sealed class StaffWinFormsTests
             AssertButtonsFit(form);
             form.Close();
         });
+    }
+
+    [InteractiveWinFormsFact]
+    [Trait("Phase", "05")]
+    [Trait("Area", "Desktop")]
+    public async Task TransferWorkspaceShowsRowsAndAppliesTheTransitFilter()
+    {
+        var profile = new StaffProfile(1, "Örnek Personel", new StaffRole(3, "department-supervisor", "Reyon Sorumlusu"),
+            [new WorkLocation(2, "Kadın Reyonu", 2)], [TransferPermissions.Request]);
+        using var handler = new TransferWorkspaceHandler(profile);
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://localhost:7147") };
+        var client = new StaffApiClient(http);
+        await client.SignInAsync(false, new StaffLogin("fixture", "fixture"));
+        await RunOnDesktopAsync(async () =>
+        {
+            using var form = new StockRequestsForm(client, profile);
+            Console.WriteLine("Transfer workspace constructed");
+            form.Show();
+            Console.WriteLine("Transfer workspace displayed");
+            form.Size = form.MinimumSize;
+            var grid = Elements(form).OfType<GridControl>().Single();
+            var view = Assert.IsType<GridView>(grid.MainView);
+            await EventuallyAsync(() => grid.Enabled && view.RowCount == 1, "transfer grid row");
+            Assert.Equal("ST-TEST", view.GetRowCellValue(view.GetVisibleRowHandle(0), "Number"));
+            AssertButtonsFit(form);
+            var mode = Field<ComboBoxEdit>(form, "Talep görünümü");
+            mode.SelectedIndex = mode.Properties.Items.IndexOf("Yoldaki Ürünler");
+            await EventuallyAsync(() => handler.SawTransit && grid.Enabled && view.RowCount == 0, "transit filter and empty grid");
+            Assert.Contains(Elements(form), x => x.Text == "Kayıt bulunamadı.");
+            form.Close();
+        });
+    }
+
+    private sealed class TransferWorkspaceHandler(StaffProfile profile) : HttpMessageHandler
+    {
+        internal bool SawTransit { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken stop)
+        {
+            var uri = request.RequestUri!;
+            var now = DateTimeOffset.UtcNow;
+            var response = new HttpResponseMessage(HttpStatusCode.OK);
+            if (uri.AbsolutePath.EndsWith("/login", StringComparison.Ordinal))
+                response.Content = JsonContent.Create(new StaffSession("fixture", now.AddMinutes(10), "fixture", profile));
+            else
+            {
+                SawTransit = uri.Query.Contains("transit=true", StringComparison.Ordinal);
+                StockRequestRow[] rows = SawTransit ? [] :
+                    [new(1, "ST-TEST", profile.DisplayName, 1, "Depo", 2, "Kadın Reyonu", TransferStatus.Pending, 0, now)];
+                response.Content = JsonContent.Create(new PageResult<StockRequestRow>(rows, rows.Length, 1, 25));
+            }
+            return Task.FromResult(response);
+        }
     }
 
     [WinFormsPostgresFact]

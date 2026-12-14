@@ -152,7 +152,7 @@
 | Phase 02 — PostgreSQL & Central API Foundation | **Approved (local scope)**. [التنفيذ والاختبارات](PHASE_02_REPORT.md). اختبار الجهازين `NOT RUN` ومؤجل إلى Phase 11. |
 | Phase 03 — Authentication & RBAC | **Approved (local scope)**. التسجيل، مسارا الدخول، الحساب الرئيسي، التوصيات والتفويض. [تقرير القبول](PHASE_03_REPORT.md) |
 | Phase 04 — Catalog & Inventory | الكتالوج والأرصدة متعددة المواقع والحركات. **Closed (local verification)**. [تقرير الاختبارات](PHASE_04_REPORT.md) |
-| Phase 05 — Internal Stock Requests | طلبات التزويد والحجز والشحن والاستلام الجزئي. |
+| Phase 05 — Internal Stock Requests | **Closed (selective local verification)**. طلبات التزويد والحجز والشحن والاستلام الجزئي. [تقرير Phase 05](PHASE_05_REPORT.md) |
 | Phase 06 — Purchasing & Suppliers | الموردون وأوامر الشراء والاستلام المعتمد. |
 | Phase 07 — Sales & Cashier | طلبات البائع والكاشير وتسجيل البيع مرة واحدة والمرتجع. |
 | Phase 08 — Notifications & Reports | SignalR وإشعارات قابلة للاسترجاع من PostgreSQL، وتقارير وتصدير بالنطاق الصحيح. |

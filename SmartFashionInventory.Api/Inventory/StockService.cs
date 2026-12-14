@@ -164,7 +164,7 @@ internal sealed partial class CatalogService
         var movement = await db.Movements.AsNoTracking().SingleOrDefaultAsync(m => m.Id == id &&
             m.ProductId == product && m.LocationId == location, stop);
         if (movement is null) throw StaffFailure.Missing();
-        if (movement.Kind == StockMovementKind.Correction || -(long)movement.Delta != delta ||
+        if (movement.Kind is not (StockMovementKind.Opening or StockMovementKind.Adjustment) || -(long)movement.Delta != delta ||
             await db.Movements.AnyAsync(m => m.OriginalMovementId == id, stop))
             throw StaffFailure.Conflict("Karşı hareket, düzeltilmemiş bir hareketin miktarını tam olarak ters çevirmelidir.");
     }

@@ -533,6 +533,34 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                             Code = "inventory.approve",
                             Delegable = false,
                             OwnerOnly = true
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Code = "transfers.request",
+                            Delegable = false,
+                            OwnerOnly = false
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Code = "transfers.warehouse",
+                            Delegable = false,
+                            OwnerOnly = false
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Code = "transfers.review",
+                            Delegable = true,
+                            OwnerOnly = false
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Code = "transfers.resolve",
+                            Delegable = false,
+                            OwnerOnly = true
                         });
                 });
 
@@ -805,6 +833,26 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         },
                         new
                         {
+                            RoleId = 1,
+                            PermissionId = 12
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 13
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 14
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 15
+                        },
+                        new
+                        {
                             RoleId = 2,
                             PermissionId = 1
                         },
@@ -872,6 +920,16 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         {
                             RoleId = 6,
                             PermissionId = 9
+                        },
+                        new
+                        {
+                            RoleId = 3,
+                            PermissionId = 12
+                        },
+                        new
+                        {
+                            RoleId = 6,
+                            PermissionId = 13
                         });
                 });
 
@@ -961,9 +1019,258 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
 
                     b.ToTable("StockMovements", "sfi_v3", t =>
                         {
-                            t.HasCheckConstraint("CK_StockMovements_Adjustment", "\"Kind\" = 1 OR\n(\"Kind\" IN (2, 3) AND \"Delta\" <> 0 AND \"ActorUserId\" IS NOT NULL AND\n length(btrim(\"Reason\")) > 0 AND \"Reason\" IS NOT NULL AND ((\"Kind\" = 3) = (\"OriginalMovementId\" IS NOT NULL)))");
+                            t.HasCheckConstraint("CK_StockMovements_Adjustment", "\"Kind\" = 1 OR\n(\"Kind\" IN (2, 3, 4, 5, 6) AND \"Delta\" <> 0 AND \"ActorUserId\" IS NOT NULL AND\n length(btrim(\"Reason\")) > 0 AND \"Reason\" IS NOT NULL AND ((\"Kind\" = 3) = (\"OriginalMovementId\" IS NOT NULL))\n AND (\"Kind\" <> 4 OR \"Delta\" < 0) AND (\"Kind\" NOT IN (5, 6) OR \"Delta\" > 0))");
 
                             t.HasCheckConstraint("CK_StockMovements_Quantity", "\"Before\" >= 0 AND \"After\" >= 0 AND \"Before\"::bigint + \"Delta\" = \"After\" AND\n(\"Kind\" <> 1 OR (\"Before\" = 0 AND \"ActorUserId\" IS NULL))");
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FromLocationId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int>("RequestedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ToLocationId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.HasIndex("RequestedBy");
+
+                    b.HasIndex("FromLocationId", "Status", "Id");
+
+                    b.HasIndex("ToLocationId", "Status", "Id");
+
+                    b.ToTable("StockRequests", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_StockRequests_RouteState", "\"FromLocationId\" <> \"ToLocationId\" AND \"Status\" BETWEEN 1 AND 11");
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockRequestEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Action")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ActorId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("Key")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("RequestId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId", "Key")
+                        .IsUnique();
+
+                    b.HasIndex("RequestId", "Id");
+
+                    b.ToTable("StockRequestEvents", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_StockRequestEvents_Action", "\"Action\" BETWEEN 1 AND 11 AND \"Status\" BETWEEN 1 AND 11");
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockRequestLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Approved")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Cancelled")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Received")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RequestId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Requested")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Returned")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Shipped")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WrittenOff")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("RequestId", "ProductId")
+                        .IsUnique();
+
+                    b.ToTable("StockRequestLines", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_StockRequestLines_Quantities", "\"Requested\" BETWEEN 1 AND 100000 AND \"Approved\" BETWEEN 0 AND \"Requested\"\nAND \"Shipped\" >= 0 AND \"Cancelled\" >= 0 AND \"Shipped\"::bigint + \"Cancelled\" <= \"Approved\"\nAND \"Received\" >= 0 AND \"Returned\" >= 0 AND \"WrittenOff\" >= 0\nAND \"Received\"::bigint + \"Returned\" + \"WrittenOff\" <= \"Shipped\"");
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockTransfer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActorId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("RequestId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ShipmentId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("ShipmentId");
+
+                    b.HasIndex("RequestId", "Kind", "Reference")
+                        .IsUnique();
+
+                    b.ToTable("StockTransfers", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_StockTransfers_Shipment", "(\"Kind\" = 5 AND \"ShipmentId\" IS NULL) OR (\"Kind\" IN (6, 8, 9, 10) AND \"ShipmentId\" IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockTransferLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Received")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Reported")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RequestLineId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Settled")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ShipmentLineId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StockTransferId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestLineId");
+
+                    b.HasIndex("ShipmentLineId");
+
+                    b.HasIndex("StockTransferId", "RequestLineId")
+                        .IsUnique();
+
+                    b.ToTable("StockTransferLines", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_StockTransferLines_Quantities", "\"Quantity\" BETWEEN 1 AND 100000 AND \"Received\" >= 0 AND \"Settled\" >= 0 AND \"Reported\" >= 0\nAND \"Received\"::bigint + \"Settled\" + \"Reported\" <= \"Quantity\"\nAND (\"ShipmentLineId\" IS NULL OR (\"Received\" = 0 AND \"Settled\" = 0 AND \"Reported\" = 0))");
                         });
                 });
 
@@ -1389,6 +1696,99 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                     b.Navigation("Stock");
                 });
 
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockRequest", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.InventoryLocation", null)
+                        .WithMany()
+                        .HasForeignKey("FromLocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.InventoryLocation", null)
+                        .WithMany()
+                        .HasForeignKey("ToLocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockRequestEvent", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.StockRequest", null)
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockRequestLine", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.StockRequest", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockTransfer", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.StockRequest", null)
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.StockTransfer", null)
+                        .WithMany()
+                        .HasForeignKey("ShipmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockTransferLine", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.StockRequestLine", null)
+                        .WithMany()
+                        .HasForeignKey("RequestLineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.StockTransferLine", null)
+                        .WithMany()
+                        .HasForeignKey("ShipmentLineId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.StockTransfer", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("StockTransferId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SmartFashionInventory.Core.Domain.StoreAuthority", b =>
                 {
                     b.HasOne("SmartFashionInventory.Core.Domain.User", null)
@@ -1454,6 +1854,16 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockRequest", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockTransfer", b =>
+                {
+                    b.Navigation("Lines");
                 });
 #pragma warning restore 612, 618
         }

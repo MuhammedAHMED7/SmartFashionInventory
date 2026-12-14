@@ -110,3 +110,23 @@ COMMIT;
 ~~~
 
 صلاحيات التشغيل تستبعد تعديل العمود `Reserved` وتعديل أو حذف `StockMovements` وإنشاء كائنات المخطط. افحص `/health/ready` عند تشغيل API، وتحقق من الكتالوج باستخدام حساب اصطناعي على قاعدة اختبار عند اختبار منحة الكتابة. قاعدة التطوير بقيت دون مدير دائم. [أدلة الترقية والاستعادة](PHASE_04_REPORT.md)
+
+## ترحيل وصلاحيات Phase 05
+
+يرقّي `20261214010842_InternalTransfersV3` المخطط بأمر `db migrate` بهوية الترحيل. احفظ نسخة مشفرة، اختبر استعادتها على قاعدة خاصة، ثم جرّب الترقية وتحقق من بصمات بيانات المرحلة السابقة. تُضاف المنح الآتية إلى منح Phase 03 وPhase 04، ويمتد حق التعديل إلى عمود المحجوز لتوثيق الحجز في المعاملة. تستمر حماية دفتر المخزون من التعديل والحذف. [دليل الاستعادة في Phase 05](PHASE_05_REPORT.md)
+
+~~~sql
+BEGIN;
+GRANT SELECT ON sfi_v3."StockRequests", sfi_v3."StockRequestLines", sfi_v3."StockTransfers",
+    sfi_v3."StockTransferLines", sfi_v3."StockRequestEvents" TO sfi_v3_runtime;
+GRANT INSERT ON sfi_v3."StockRequests", sfi_v3."StockRequestLines", sfi_v3."StockTransfers",
+    sfi_v3."StockTransferLines", sfi_v3."StockRequestEvents" TO sfi_v3_runtime;
+GRANT UPDATE ("Status","UpdatedAt") ON sfi_v3."StockRequests" TO sfi_v3_runtime;
+GRANT UPDATE ("Approved","Shipped","Received","Cancelled","Returned","WrittenOff") ON sfi_v3."StockRequestLines" TO sfi_v3_runtime;
+GRANT UPDATE ("Received","Settled","Reported") ON sfi_v3."StockTransferLines" TO sfi_v3_runtime;
+GRANT UPDATE ("Result") ON sfi_v3."StockRequestEvents" TO sfi_v3_runtime;
+GRANT UPDATE ("Reserved") ON sfi_v3."InventoryStocks" TO sfi_v3_runtime;
+GRANT USAGE ON SEQUENCE sfi_v3."StockRequests_Id_seq", sfi_v3."StockRequestLines_Id_seq", sfi_v3."StockTransfers_Id_seq",
+    sfi_v3."StockTransferLines_Id_seq", sfi_v3."StockRequestEvents_Id_seq" TO sfi_v3_runtime;
+COMMIT;
+~~~

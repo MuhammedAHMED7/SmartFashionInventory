@@ -18,6 +18,7 @@ public sealed partial class InventoryDbContext(DbContextOptions<InventoryDbConte
         ConfigureStaffSessions(model);
         ConfigureInventory(model);
         ConfigureCatalog(model);
+        ConfigureTransfers(model);
     }
 
     private static void ConfigureIdentity(ModelBuilder model)
@@ -157,14 +158,17 @@ public sealed partial class InventoryDbContext(DbContextOptions<InventoryDbConte
             (3, "employees.read", false, true), (4, "history.read", false, true),
             (5, "employees.manage", true, false), (6, "permissions.manage", true, false),
             (7, "catalog.read", false, true), (8, "inventory.read", false, true), (9, "inventory.propose", false, false),
-            (10, "catalog.manage", true, false), (11, "inventory.approve", true, false)
+            (10, "catalog.manage", true, false), (11, "inventory.approve", true, false),
+            (12, "transfers.request", false, false), (13, "transfers.warehouse", false, false),
+            (14, "transfers.review", false, true), (15, "transfers.resolve", true, false)
         };
         model.Entity<Permission>().HasData(permissions.Select(p => new { p.Id, p.Code, p.OwnerOnly, p.Delegable }));
         model.Entity<RolePermission>().HasData(
-            new[] { 1, 3, 4, 5, 6, 7, 8, 9, 10, 11 }.Select(id => new RolePermission { RoleId = 1, PermissionId = id })
+            new[] { 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 }.Select(id => new RolePermission { RoleId = 1, PermissionId = id })
                 .Concat(new[] { 1, 2 }.Select(id => new RolePermission { RoleId = 2, PermissionId = id }))
                 .Concat(Enumerable.Range(3, 5).SelectMany(role => new[] { 7, 8 }.Select(id => new RolePermission { RoleId = role, PermissionId = id })))
-                .Concat(new[] { 3, 6 }.Select(role => new RolePermission { RoleId = role, PermissionId = 9 })));
+                .Concat(new[] { 3, 6 }.Select(role => new RolePermission { RoleId = role, PermissionId = 9 }))
+                .Concat([new RolePermission { RoleId = 3, PermissionId = 12 }, new RolePermission { RoleId = 6, PermissionId = 13 }]));
     }
 
     private static void ConfigureInventory(ModelBuilder model)

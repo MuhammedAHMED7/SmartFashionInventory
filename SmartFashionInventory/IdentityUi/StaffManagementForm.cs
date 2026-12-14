@@ -166,7 +166,7 @@ internal sealed class StaffManagementForm : XtraForm
         using var editor = new StaffEditor($"{employee.DisplayName} · Yetki Devri");
         var permission = StaffUi.Choice(editor.Fields, "Yetki");
         var site = StaffUi.Choice(editor.Fields, "Çalışma Konumu");
-        string[] choices = [StaffPermissions.Employees, StaffPermissions.History, InventoryPermissions.CatalogRead, InventoryPermissions.InventoryRead];
+        string[] choices = [StaffPermissions.Employees, StaffPermissions.History, InventoryPermissions.CatalogRead, InventoryPermissions.InventoryRead, TransferPermissions.Review];
         StaffUi.Fill(permission, choices.Select(StaffUi.PermissionName));
         StaffUi.Fill(site, employee.Locations.Select(location => location.Name));
         editor.Fields.Add(new LabelControl { Text = "Bitiş zamanı (yerel)" });

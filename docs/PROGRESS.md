@@ -9,7 +9,7 @@
 | Phase 02 — PostgreSQL & Central API Foundation | Approved (local scope) | Student approval on 2026-12-13. [Report](PHASE_02_REPORT.md) · [Schema](DB_SCHEMA.md) · [Migration and backup](DB_CONVERSION_REPORT.md). Local suite PASS (11/11) and student verification PASS. Two independent Windows devices NOT RUN, deferred to Phase 11. |
 | Phase 03 — Authentication & RBAC | Approved (local scope) | Student approval on 2026-12-13. [Phase 03 report](PHASE_03_REPORT.md). xUnit: 15 PASS, 0 FAIL, 0 SKIP. Isolated DevExpress acceptance, data integrity and Visual Studio HTTPS passed. |
 | Phase 04 — Catalog & Inventory | Closed (local verification) | Phase 04 local delivery. Clean Restore, Build, 16 xUnit PASS, trusted HTTPS F5 and PostgreSQL backup/restore passed. [Phase 04 report](PHASE_04_REPORT.md). |
-| Phase 05 — Internal Stock Requests | Not started | — |
+| Phase 05 — Internal Stock Requests | Closed (selective local verification) | V3-T15–T16, targeted DevExpress and impacted regressions passed. [Phase 05 report](PHASE_05_REPORT.md). |
 | Phase 06 — Purchasing & Suppliers | Not started | — |
 | Phase 07 — Sales & Cashier | Not started | — |
 | Phase 08 — Notifications & Reports | Not started | — |
@@ -142,3 +142,10 @@ For each later phase record the date, branch/base commit, changed files, decisio
 - **Data**. Encrypted backup and isolated restore verified before applying `20261213171151_CatalogInventoryV3`. Original row fingerprints match: 36 SKU, 72 balances, 72 opening movements and 936 pieces in 4 locations, 7 roles and no users in development. No changes to old Neon or other Docker projects.
 - **Pending**. Extended physical DPI, standalone credential-entry automation, a second Windows device and DevExpress redistribution are NOT RUN. A second Windows device remains in Phase 11. DX1000 remains open.
 - **Closure**. The student authorized publication and Phase 05 after verifying the Phase 04 push. Source and dependency evidence carries forward from the final run above. The workflow changes are documentation and a repository skill. Codex CLI 0.177.4 `skills/list` discovered `smartfashion-selective-testing` under `.agents/skills` and returned it enabled. The skill was applied directly in the running session. Broad final acceptance remains in Phase 11.
+
+## 2026-12-14 · Phase 05 selective verification
+
+- Phase 04 was published and its remote head verified before starting Phase 05. [Phase 04 commit](https://github.com/MuhammedAHMED7/SmartFashionInventory/commit/15dca38b69c35c250d8d0d14350e7c2c6890535e)
+- Phase 05 adds scoped, multi-line requests, reservations, dispatch, receipts, cancellations and audited reconciliation. PostgreSQL migration `20261214010842_InternalTransfersV3` passed restoration and upgrade on an isolated copy before development was migrated. Original stock fingerprints matched and development users and transfer requests remain zero.
+- Build and selective Phase 05 and impacted regression evidence appear in the [Phase 05 report](PHASE_05_REPORT.md). Broad regression, additional DPI and actual multi-device testing remain scheduled for later phases. DX1000 remains open.
+- Phase 06 awaits separate authorization. Final acceptance remains distinct from selective closure.
