@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using SmartFashionInventory.Api.Infrastructure;
+using SmartFashionInventory.Api.Assistant;
 using SmartFashionInventory.Api.Identity;
 using SmartFashionInventory.Api.Inventory;
 using SmartFashionInventory.Api.Operations;
@@ -21,7 +22,11 @@ namespace SmartFashionInventory.Api;
 
 public static class ApiHost
 {
-    public static WebApplication Build(string[] args, TimeProvider? timeProvider = null, ILoggerProvider? logProvider = null)
+    public static WebApplication Build(string[] args, TimeProvider? timeProvider = null, ILoggerProvider? logProvider = null) =>
+        Build(args, timeProvider, logProvider, null);
+
+    internal static WebApplication Build(string[] args, TimeProvider? timeProvider, ILoggerProvider? logProvider,
+        Action<WebApplicationBuilder>? configure)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -51,6 +56,20 @@ public static class ApiHost
         builder.Services.AddScoped<NoticeFactory>();
         builder.Services.AddScoped<NoticeService>();
         builder.Services.AddScoped<ReportService>();
+        builder.Services.AddSingleton<AssistantRegistry>();
+        builder.Services.AddSingleton<GeminiBudget>();
+        builder.Services.AddScoped<SizeGuideCatalog>();
+        builder.Services.AddScoped<SizeGuideService>();
+        builder.Services.AddOptions<GeminiOptions>().BindConfiguration("Gemini");
+        builder.Services.AddHttpClient(GeminiClient.ClientName, http =>
+        {
+            http.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
+            http.Timeout = Timeout.InfiniteTimeSpan;
+        }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
+            .RemoveAllLoggers();
+        builder.Services.AddScoped<IGeminiClient>(service => new GeminiClient(
+            service.GetRequiredService<IHttpClientFactory>().CreateClient(GeminiClient.ClientName),
+            service.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<GeminiOptions>>()));
         builder.Services.AddSingleton<NoticeConnections>();
         builder.Services.AddHostedService<NoticeWorker>();
         builder.Services.AddSignalR();
@@ -62,9 +81,12 @@ public static class ApiHost
             AddStaffLimit(options, "staff-registration", 20);
             AddStaffLimit(options, "staff-refresh", 60);
             AddStaffLimit(options, "staff-sensitive", 10);
+            AddStaffLimit(options, "assistant-read", 90);
         });
         builder.Services.AddAuthorizationBuilder().SetFallbackPolicy(
             new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
+        configure?.Invoke(builder);
 
         var configuredValue = GetDatabaseConfiguration(builder, out var usedLocalUserSecrets);
         var hasDatabase = InventoryDatabaseOptions.TryValidate(configuredValue,
@@ -86,8 +108,11 @@ public static class ApiHost
                     context.Response.Headers.CacheControl = "no-store";
                     if (context.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>()
                         is { IsReadOnly: false } limit)
-                        limit.MaxRequestBodySize = context.GetEndpoint()?.Metadata.GetMetadata<ProductImageUpload>() is null
-                            ? 32_768 : 1_400_000;
+                    {
+                        var metadata = context.GetEndpoint()?.Metadata;
+                        limit.MaxRequestBodySize = metadata?.GetMetadata<SizeGuideBody>() is not null ? 4096 :
+                            metadata?.GetMetadata<ProductImageUpload>() is not null ? 1_400_000 : 32_768;
+                    }
                 }
 
                 await next(context);
@@ -107,6 +132,7 @@ public static class ApiHost
         app.MapSales();
         app.MapNotices();
         app.MapReports();
+        app.MapAssistant();
 
         app.MapGet(ServiceHealth.LivePath, (HttpContext context) =>
         {

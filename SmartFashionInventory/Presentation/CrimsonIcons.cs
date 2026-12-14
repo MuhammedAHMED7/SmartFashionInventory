@@ -33,6 +33,7 @@ internal static class CrimsonIcons
             "eye" => "M12 4c5.3 0 9.1 3.8 11 8-1.9 4.2-5.7 8-11 8S2.9 16.2 1 12C2.9 7.8 6.7 4 12 4Zm0 2c-4 0-7 2.8-8.8 6C5 15.2 8 18 12 18s7-2.8 8.8-6C19 8.8 16 6 12 6Zm0 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
             "warning" => "M12 2 1 21h22Zm0 4.1L19.5 19h-15ZM11 9h2v5h-2Zm0 6.5h2v2h-2Z",
             "check" => "m3 12 2-2 4 4 10-10 2 2L9 18Z",
+            "fit" => "M3 6h18v12H3Zm2 2v8h14V8Zm2 1h2v3H7Zm4 0h2v4h-2Zm4 0h2v3h-2Z",
             "grid" => "M3 4h18v16H3Zm2 2v3h14V6Zm0 5v2h14v-2Zm0 4v3h14v-3Z",
             _ => "M11 3h2v3h-2Zm0 5h2v13h-2Z"
         };

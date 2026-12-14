@@ -114,7 +114,8 @@ internal sealed class TestApi : IAsyncDisposable
     public IServiceProvider Services => _app.Services;
 
     public static async Task<TestApi> StartAsync(string environment, string? database = null,
-        TimeProvider? timeProvider = null, ILoggerProvider? logs = null, string[]? settings = null)
+        TimeProvider? timeProvider = null, ILoggerProvider? logs = null, string[]? settings = null,
+        Action<WebApplicationBuilder>? configure = null)
     {
         using var key = RSA.Create(2048);
         var request = new CertificateRequest("CN=127.0.0.1", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
@@ -134,7 +135,7 @@ internal sealed class TestApi : IAsyncDisposable
                 $"--Kestrel:Certificates:Default:Password={password}", $"--ConnectionStrings:InventoryV3={database}",
                 $"--Kestrel:Endpoints:Https:Url={address?.GetLeftPart(UriPartial.Authority) ?? "https://127.0.0.1:0"}",
                 "--Kestrel:Endpoints:Http:Url=http://127.0.0.1:0", .. settings ?? []
-            ], timeProvider, logs);
+            ], timeProvider, logs, configure);
             app = Build(null);
             await app.StartAsync();
             return new TestApi(file, certificate, app, Build);

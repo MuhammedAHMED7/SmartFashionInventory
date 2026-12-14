@@ -13,7 +13,7 @@ internal sealed class StaffApiException(HttpStatusCode status, string message, s
     public string? Code { get; } = code;
 }
 
-internal sealed class StaffApiClient(HttpClient http)
+internal sealed class StaffApiClient(HttpClient http, HttpClient? assistantHttp = null)
 {
     private readonly SemaphoreSlim _sessionGate = new(1);
     private StaffSession? _session;
@@ -72,13 +72,29 @@ internal sealed class StaffApiClient(HttpClient http)
 
     internal Uri NotificationAddress => new(http.BaseAddress ?? throw new InvalidOperationException("Sunucu adresi eksik."), "/hubs/notifications");
 
-    internal async Task<string?> NotificationTokenAsync()
+    internal async Task<string?> NotificationTokenAsync() => await AccessTokenAsync(default).ConfigureAwait(false);
+
+    internal Task<SizeGuideFilter[]> SizeGuideOptionsAsync(int site, CancellationToken stop) =>
+        AssistantRequestAsync<SizeGuideFilter[]>(HttpMethod.Get, $"/assistant/size-guide/options?locationId={site}", null, stop);
+
+    internal Task<SizeGuideResponse> SizeGuideAsync(SizeGuideRequest input, CancellationToken stop) =>
+        AssistantRequestAsync<SizeGuideResponse>(HttpMethod.Post, "/assistant/size-guide", input, stop);
+
+    private async Task<T> AssistantRequestAsync<T>(HttpMethod method, string path, object? input, CancellationToken stop) where T : class
     {
-        await _sessionGate.WaitAsync().ConfigureAwait(false);
+        var token = await AccessTokenAsync(stop).ConfigureAwait(false);
+        // Release the session gate before waiting for the external model through the central API.
+        return await RequestAsync<T>(method, path, input, token, stop: stop, client: assistantHttp ?? http).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("Beden rehberi yanıtı eksik.");
+    }
+
+    private async Task<string> AccessTokenAsync(CancellationToken stop)
+    {
+        await _sessionGate.WaitAsync(stop).ConfigureAwait(false);
         try
         {
             await EnsureFreshAsync().ConfigureAwait(false);
-            return _session?.AccessToken;
+            return _session!.AccessToken;
         }
         finally { _sessionGate.Release(); }
     }
@@ -144,8 +160,10 @@ internal sealed class StaffApiClient(HttpClient http)
         }
     }
 
-    private async Task<T?> RequestAsync<T>(HttpMethod method, string path, object? input, string? token, Guid? key = null) where T : class
+    private async Task<T?> RequestAsync<T>(HttpMethod method, string path, object? input, string? token, Guid? key = null,
+        CancellationToken stop = default, HttpClient? client = null) where T : class
     {
+        client ??= http;
         using var request = new HttpRequestMessage(method, "/api/v1" + path);
         if (input is not null)
             request.Content = JsonContent.Create(input);
@@ -154,10 +172,11 @@ internal sealed class StaffApiClient(HttpClient http)
         if (key is Guid requestKey)
             request.Headers.Add("Idempotency-Key", requestKey.ToString("D"));
 
-        using var deadline = new CancellationTokenSource(http.Timeout);
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stop);
+        deadline.CancelAfter(client.Timeout);
         try
         {
-            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
             if (!response.IsSuccessStatusCode)
             {
                 IdentityProblem? problem = null;
@@ -179,7 +198,7 @@ internal sealed class StaffApiClient(HttpClient http)
         {
             throw new StaffApiException(HttpStatusCode.ServiceUnavailable, "Sunucuya güvenli bağlantı kurulamadı. Bağlantıyı kontrol edin.");
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (!stop.IsCancellationRequested)
         {
             throw new StaffApiException(HttpStatusCode.RequestTimeout, "Sunucu yanıt süresi doldu.");
         }

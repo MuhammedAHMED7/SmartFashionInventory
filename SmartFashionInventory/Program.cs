@@ -21,13 +21,21 @@ internal static class Program
 
         try
         {
-            using var httpClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+            var address = AppSettings.GetApiBaseAddress();
+            using var transport = new HttpClientHandler { AllowAutoRedirect = false };
+            using var httpClient = new HttpClient(transport, disposeHandler: false)
             {
-                BaseAddress = AppSettings.GetApiBaseAddress(),
+                BaseAddress = address,
                 Timeout = TimeSpan.FromSeconds(6),
                 MaxResponseContentBufferSize = 16_384
             };
-            Application.Run(new ServerConnectionForm(new DesktopApiClient(httpClient), new StaffApiClient(httpClient)));
+            using var assistantHttp = new HttpClient(transport, disposeHandler: false)
+            {
+                BaseAddress = address,
+                Timeout = TimeSpan.FromSeconds(25),
+                MaxResponseContentBufferSize = 16_384
+            };
+            Application.Run(new ServerConnectionForm(new DesktopApiClient(httpClient), new StaffApiClient(httpClient, assistantHttp)));
         }
         catch (AppConfigurationException ex)
         {

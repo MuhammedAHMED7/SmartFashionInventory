@@ -14,7 +14,7 @@
 | Phase 07 — Sales & Cashier | Closed (selective local verification) | V3-T18–T20, targeted barcode/receipt and directly affected regressions passed. [Phase 07 report](PHASE_07_REPORT.md). |
 | Phase 08 — Notifications & Reports | Closed (selective local verification) | V3-T21–T22, DevExpress and seven directly affected regressions passed. [Phase 08 report](PHASE_08_REPORT.md). |
 | Phase 09 — Crimson Noir UI/UX | Closed (selective local verification) | V3-T23–T24 and directly affected Windows UI checks passed. [Report](PHASE_09_REPORT.md) · [Screenshots](screenshots/phase09/README.md). |
-| Phase 10 — Gemini AI | Not started | — |
+| Phase 10 — Gemini AI | Implemented (selective local verification) | **5 PASS / 0 FAIL / 0 SKIP** across targeted xUnit runs. Real Google Gemini **NOT RUN**, server key unavailable. [Report](PHASE_10_REPORT.md) · [Mock-based WinForms screenshots](screenshots/phase10/README.md). |
 | Phase 11 — Testing & Optimization | Not started | Includes the deferred two-device Windows LAN check (`V3-T27`). DevExpress redistribution license verification remains an open follow-up. |
 | Phase 12 — Final Delivery | Not started | — |
 
@@ -174,4 +174,10 @@ For each later phase record the date, branch/base commit, changed files, decisio
 
 - Started at verified `7915494e8098a07e0921cdf58c36e911ca536427`. Implemented the Crimson Noir desktop shell, seven role dashboards, light/dark appearance, local branding, product cards, DevExpress charts, and operational forms.
 - Seven targeted Windows cases passed across the relevant runs. Build had zero errors, and `DX1000` remains open. Development fingerprints matched. No database migration or business-service change was needed.
-- Physical display verification covered 1536×864 at 100% DPI. Additional DPI, the full Visual Studio Designer and F5 matrix, and two-device network checks are NOT RUN. Phase 10 requires separate authorization. [Results](PHASE_09_REPORT.md)
+- Physical display verification covered 1536×864 at 100% DPI. Additional DPI, the full Visual Studio Designer and F5 matrix, and two-device network checks are NOT RUN. The student verified Phase 09 and authorized Phase 10. [Results](PHASE_09_REPORT.md)
+
+## 2026-12-14 · Phase 10
+
+- Implemented the seller-only Gemini size guide with location-scoped live inventory, explicit consent, server-side output validation and the existing cart flow. Development database fingerprints matched before and after the isolated tests.
+- Build **PASS**, zero errors, `DX1000` remains open. Targeted xUnit totals across runs were **5 PASS / 0 FAIL / 0 SKIP**. Windows WinForms and HTTPS were exercised with mock Gemini. Live Google Gemini **NOT RUN** because the server secret is unavailable. [Report and evidence](PHASE_10_REPORT.md)
+- Logged the visual and deployment follow-ups in [Phase 11](PHASES.md). Phase 11 requires separate authorization.

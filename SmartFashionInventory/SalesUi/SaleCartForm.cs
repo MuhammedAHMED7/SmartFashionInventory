@@ -18,7 +18,7 @@ internal sealed class SaleCartForm : CrimsonForm
     private readonly SimpleButton _find;
     internal SaveSaleRequest? Result { get; private set; }
 
-    internal SaleCartForm(StaffApiClient client, WorkLocation[] sites, SaleRequestDetail? detail)
+    internal SaleCartForm(StaffApiClient client, WorkLocation[] sites, SaleRequestDetail? detail, SizeGuideSelection? recommendation = null)
     {
         Text = detail is null ? "Yeni Satış Talebi" : "Sepeti Düzenle";
         AutoScaleMode = AutoScaleMode.Font;
@@ -37,7 +37,8 @@ internal sealed class SaleCartForm : CrimsonForm
         StaffUi.Heading(layout, "Ürün Ara");
         var location = StaffUi.Choice(layout, "Satış Konumu");
         StaffUi.Fill(location, sites.Select(x => x.Name));
-        if (sites.Length > 0) location.SelectedIndex = Math.Max(0, Array.FindIndex(sites, x => x.Id == detail?.Request.LocationId));
+        var requestedSite = detail?.Request.LocationId ?? recommendation?.LocationId;
+        if (sites.Length > 0) location.SelectedIndex = Math.Max(0, Array.FindIndex(sites, x => x.Id == requestedSite));
         location.Enabled = detail is null;
         var search = _barcode = StaffUi.Field(layout, "Barkod, SKU veya Ürün Adı", max: 80);
         var product = StaffUi.Choice(layout, "Ürün / Beden / Renk");
@@ -110,7 +111,9 @@ internal sealed class SaleCartForm : CrimsonForm
             try
             {
                 var selected = sites[location.SelectedIndex].Id;
-                results = await client.GetAsync<SaleProduct[]>($"{SalesWorkspace.Orders}/products?locationId={selected}&q={Uri.EscapeDataString(text)}");
+                var found = await client.GetAsync<SaleProduct[]>($"{SalesWorkspace.Orders}/products?locationId={selected}&q={Uri.EscapeDataString(text)}");
+                if (IsDisposed) return;
+                results = found;
                 StaffUi.Fill(product, results.Select(x => $"{x.Sku} · {x.Name} · {x.Size} / {x.Color}"));
                 if (results.Length > 0)
                 {
@@ -120,7 +123,10 @@ internal sealed class SaleCartForm : CrimsonForm
                 }
                 status.Text = results.Length == 0 ? "Ürün bulunamadı." : $"{results.Length} ürün";
             }
-            catch (Exception ex) { status.Text = "Arama tamamlanamadı."; StaffUi.Error(this, ex); }
+            catch (Exception ex)
+            {
+                if (!IsDisposed) { status.Text = "Arama tamamlanamadı."; StaffUi.Error(this, ex); }
+            }
             finally
             {
                 searchInProgress = false;
@@ -213,7 +219,33 @@ internal sealed class SaleCartForm : CrimsonForm
             DialogResult = DialogResult.OK;
         };
         Disposed += (_, _) => image.Image?.Dispose();
-        Shown += (_, _) => search.Focus();
+        Shown += async (_, _) =>
+        {
+            search.Focus();
+            if (detail is not null || recommendation is not { } pick || location.SelectedIndex < 0) return;
+            if (sites[location.SelectedIndex].Id != pick.LocationId)
+            {
+                DesktopLayout.Status(status, "Önerinin satış konumu artık yetkinizde değil.", Tone.Warning);
+                return;
+            }
+
+            // Search through the existing sale endpoint so the cart uses the current price and authorized stock.
+            search.Text = pick.Product.Sku;
+            await SearchAsync();
+            if (IsDisposed) return;
+            var match = Array.FindIndex(results, x => x.Id == pick.Product.ProductId &&
+                x.Sku == pick.Product.Sku && x.Size == pick.Product.Size && x.Color == pick.Product.Color && x.Available > 0);
+            if (match < 0)
+            {
+                DesktopLayout.Status(status, "Önerilen ürünün güncel stoku doğrulanamadı.", Tone.Warning);
+                return;
+            }
+            product.SelectedIndex = match;
+            amount.Value = 1;
+            AddItem();
+            DesktopLayout.Status(status, results[match].PriceKurus != pick.Product.PriceKurus
+                ? "Ürün güncel fiyatla sepete eklendi." : "Önerilen ürün sepete eklendi. Satış henüz oluşturulmadı.", Tone.Success);
+        };
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

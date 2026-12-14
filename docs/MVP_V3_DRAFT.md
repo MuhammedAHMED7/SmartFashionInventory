@@ -157,7 +157,7 @@
 | Phase 07 — Sales & Cashier | **Closed (selective local verification)**. طلبات البائع والكاشير وتسجيل البيع مرة واحدة والمرتجع. [تقرير Phase 07](PHASE_07_REPORT.md) |
 | Phase 08 — Notifications & Reports | SignalR وإشعارات قابلة للاسترجاع من PostgreSQL، وتقارير وتصدير بالنطاق الصحيح. [التنفيذ والتحقق](PHASE_08_REPORT.md) |
 | Phase 09 — Crimson Noir UI/UX | واجهة مؤسسية على DevExpress، لوحات الأدوار والسمتان، ومكونات موحدة قابلة للتخصيص باستخدام UI/UX Pro Max. |
-| Phase 10 — Gemini AI | دليل المقاسات الإلزامي وأساس المساعد وفق الدور. |
+| Phase 10 — Gemini AI | دليل المقاسات الإلزامي للبائع وأساس المساعد وفق الدور. [التنفيذ والتحقق](PHASE_10_REPORT.md). |
 | Phase 11 — Testing & Optimization | تحقق من جهازَي Windows مستقلين عبر API وPostgreSQL، واختبارات التزامن والأمان والتعافي والأداء. |
 | Phase 12 — Final Delivery | توثيق وعرض وتسليم مطابقان لشروط المقرر. |
 

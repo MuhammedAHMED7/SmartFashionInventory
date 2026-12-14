@@ -43,6 +43,8 @@ internal sealed partial class SalesWorkspace : CrimsonForm
         filters.Controls.AddRange([_mode, _site, _term]);
         Button(filters, "Ara / Filtrele", async () => { _page = 1; await LoadAsync(); });
         if (seller) Button(buttons, "Yeni Satış Talebi", () => EditAsync(null));
+        if (AssistantCapabilities.CanUseSizeGuide(profile))
+            CrimsonTheme.WithButton(Button(buttons, AssistantCapabilities.SizeGuideTitle, OpenSizeGuideAsync), icon: "fit");
         Button(buttons, "Satış Detayları", OpenAsync);
         Button(buttons, "Önceki", async () => { if (_page > 1) { _page--; await LoadAsync(); } });
         Button(buttons, "Sonraki", async () => { if (_page * 25 < _total) { _page++; await LoadAsync(); } });
@@ -180,9 +182,17 @@ internal sealed partial class SalesWorkspace : CrimsonForm
         }
     }
 
-    private async Task EditAsync(SaleRequestDetail? existing)
+    private async Task OpenSizeGuideAsync()
     {
-        using var editor = new SaleCartForm(Client, _sites, existing);
+        var currentSite = _site.SelectedIndex > 0 ? _sites[_site.SelectedIndex - 1].Id : (int?)null;
+        using var guide = new SizeGuideForm(Client, _sites, currentSite);
+        if (guide.ShowDialog(DialogOwner) == DialogResult.OK && guide.Selection is { } selection)
+            await EditAsync(null, selection);
+    }
+
+    private async Task EditAsync(SaleRequestDetail? existing, SizeGuideSelection? recommendation = null)
+    {
+        using var editor = new SaleCartForm(Client, _sites, existing, recommendation);
         if (editor.ShowDialog(DialogOwner) != DialogResult.OK || editor.Result is not { } cart) return;
         await SendAsync(existing is null ? HttpMethod.Post : HttpMethod.Put,
             existing is null ? Orders : Orders + "/" + existing.Request.Id, cart, Guid.NewGuid());
