@@ -54,6 +54,16 @@ internal sealed class StaffDashboard : XtraForm
             };
             actions.Controls.Add(transfers);
         }
+        if (profile.Permissions.Any(p => p is PurchasePermissions.Manage or PurchasePermissions.Review or PurchasePermissions.Receive or PurchasePermissions.Decide))
+        {
+            var purchasing = StaffUi.Button("Satın Alma", primary: true);
+            purchasing.Click += (_, _) =>
+            {
+                using var window = new PurchaseUi.PurchaseWorkspace(client, profile);
+                window.ShowDialog(this);
+            };
+            actions.Controls.Add(purchasing);
+        }
         if (profile.Permissions.Any(p => p is StaffPermissions.Review or StaffPermissions.Employees or StaffPermissions.History or StaffPermissions.Delegate))
         {
             var manage = StaffUi.Button("Çalışan Yönetimi", primary: true);

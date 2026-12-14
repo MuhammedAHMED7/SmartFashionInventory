@@ -561,6 +561,34 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                             Code = "transfers.resolve",
                             Delegable = false,
                             OwnerOnly = true
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Code = "purchases.manage",
+                            Delegable = false,
+                            OwnerOnly = false
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Code = "purchases.review",
+                            Delegable = true,
+                            OwnerOnly = false
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Code = "purchases.receive",
+                            Delegable = false,
+                            OwnerOnly = false
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Code = "purchases.decide",
+                            Delegable = false,
+                            OwnerOnly = true
                         });
                 });
 
@@ -696,6 +724,273 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                     b.ToTable("ProductImages", "sfi_v3", t =>
                         {
                             t.HasCheckConstraint("CK_ProductImages_Length", "octet_length(\"Png\") BETWEEN 45 AND 1048576");
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.PurchaseEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Action")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ActorId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Differences")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Document")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("Key")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ReceiptId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool?>("RecommendedApproval")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId", "Key")
+                        .IsUnique();
+
+                    b.HasIndex("OrderId", "Id");
+
+                    b.HasIndex("OrderId", "ReceiptId");
+
+                    b.HasIndex("OrderId", "Action", "Document")
+                        .IsUnique();
+
+                    b.ToTable("PurchaseEvents", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_PurchaseEvents_Action", "\"Action\" BETWEEN 1 AND 10 AND \"Status\" BETWEEN 1 AND 8\nAND ((\"Action\" = 4) = (\"RecommendedApproval\" IS NOT NULL))\nAND ((\"Action\" = 8) = (\"ReceiptId\" IS NOT NULL))");
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.PurchaseOrder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ApprovedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("ExpectedDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateOnly>("OrderDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("WarehouseId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovedBy");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.HasIndex("SupplierId", "OrderDate", "Id");
+
+                    b.HasIndex("WarehouseId", "Status", "OrderDate", "Id");
+
+                    b.ToTable("PurchaseOrders", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_PurchaseOrders_StateDates", "\"Status\" BETWEEN 1 AND 8 AND (\"ExpectedDate\" IS NULL OR \"ExpectedDate\" >= \"OrderDate\")\nAND (\"Status\" NOT IN (3, 5, 6, 7) OR \"ApprovedBy\" IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.PurchaseOrderLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Approved")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Cancelled")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Received")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Requested")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("UnitCostKurus")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("OrderId", "ProductId")
+                        .IsUnique();
+
+                    b.ToTable("PurchaseOrderLines", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_PurchaseOrderLines_Quantities", "\"Requested\" BETWEEN 1 AND 100000 AND \"Approved\" BETWEEN 0 AND \"Requested\"\nAND \"Received\" >= 0 AND \"Cancelled\" >= 0 AND \"Received\"::bigint + \"Cancelled\" <= \"Approved\"\nAND \"UnitCostKurus\" BETWEEN 0 AND 1000000000");
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.PurchaseReceipt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Document")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ReceivedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WarehouseId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReceivedBy");
+
+                    b.HasIndex("SupplierId", "Document")
+                        .IsUnique();
+
+                    b.ToTable("PurchaseReceipts", "sfi_v3");
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.PurchaseReceiptLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("MovementId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OrderLineId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReceiptId")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("UnitCostKurus")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovementId")
+                        .IsUnique();
+
+                    b.HasIndex("OrderId", "OrderLineId");
+
+                    b.HasIndex("OrderId", "ReceiptId");
+
+                    b.HasIndex("ReceiptId", "OrderLineId")
+                        .IsUnique();
+
+                    b.ToTable("PurchaseReceiptLines", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_PurchaseReceiptLines_QuantityCost", "\"Quantity\" BETWEEN 1 AND 100000 AND \"UnitCostKurus\" BETWEEN 0 AND 1000000000");
                         });
                 });
 
@@ -853,6 +1148,21 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         },
                         new
                         {
+                            RoleId = 1,
+                            PermissionId = 16
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 18
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 19
+                        },
+                        new
+                        {
                             RoleId = 2,
                             PermissionId = 1
                         },
@@ -930,6 +1240,16 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         {
                             RoleId = 6,
                             PermissionId = 13
+                        },
+                        new
+                        {
+                            RoleId = 6,
+                            PermissionId = 18
+                        },
+                        new
+                        {
+                            RoleId = 7,
+                            PermissionId = 16
                         });
                 });
 
@@ -1019,7 +1339,7 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
 
                     b.ToTable("StockMovements", "sfi_v3", t =>
                         {
-                            t.HasCheckConstraint("CK_StockMovements_Adjustment", "\"Kind\" = 1 OR\n(\"Kind\" IN (2, 3, 4, 5, 6) AND \"Delta\" <> 0 AND \"ActorUserId\" IS NOT NULL AND\n length(btrim(\"Reason\")) > 0 AND \"Reason\" IS NOT NULL AND ((\"Kind\" = 3) = (\"OriginalMovementId\" IS NOT NULL))\n AND (\"Kind\" <> 4 OR \"Delta\" < 0) AND (\"Kind\" NOT IN (5, 6) OR \"Delta\" > 0))");
+                            t.HasCheckConstraint("CK_StockMovements_Adjustment", "\"Kind\" = 1 OR\n(\"Kind\" IN (2, 3, 4, 5, 6, 7) AND \"Delta\" <> 0 AND \"ActorUserId\" IS NOT NULL AND\n length(btrim(\"Reason\")) > 0 AND \"Reason\" IS NOT NULL AND ((\"Kind\" = 3) = (\"OriginalMovementId\" IS NOT NULL))\n AND (\"Kind\" <> 4 OR \"Delta\" < 0) AND (\"Kind\" NOT IN (5, 6, 7) OR \"Delta\" > 0))");
 
                             t.HasCheckConstraint("CK_StockMovements_Quantity", "\"Before\" >= 0 AND \"After\" >= 0 AND \"Before\"::bigint + \"Delta\" = \"After\" AND\n(\"Kind\" <> 1 OR (\"Before\" = 0 AND \"ActorUserId\" IS NULL))");
                         });
@@ -1296,6 +1616,88 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                     b.ToTable("StoreAuthority", "sfi_v3", t =>
                         {
                             t.HasCheckConstraint("CK_StoreAuthority_Singleton", " \"Id\" = 1 ");
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.Supplier", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Company")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("CompanyKey")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("Contact")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("TaxNumber")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)");
+
+                    b.Property<string>("TaxOffice")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("TaxNumber")
+                        .IsUnique();
+
+                    b.HasIndex("IsActive", "CompanyKey", "Id");
+
+                    b.ToTable("Suppliers", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_Suppliers_Identity", "\"Code\" ~ '^[A-Z0-9][A-Z0-9_-]{1,29}$' AND length(btrim(\"Company\")) > 0\n  AND (\"TaxNumber\" IS NULL OR \"TaxNumber\" ~ '^[0-9]{10,11}$')");
                         });
                 });
 
@@ -1651,6 +2053,114 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.PurchaseEvent", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.PurchaseOrder", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.PurchaseReceipt", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId", "ReceiptId")
+                        .HasPrincipalKey("OrderId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.PurchaseOrder", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ApprovedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.InventoryLocation", "Warehouse")
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Supplier");
+
+                    b.Navigation("Warehouse");
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.PurchaseOrderLine", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.PurchaseOrder", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.PurchaseReceipt", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.PurchaseOrder", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReceivedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.PurchaseReceiptLine", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.StockMovement", "Movement")
+                        .WithOne()
+                        .HasForeignKey("SmartFashionInventory.Core.Domain.PurchaseReceiptLine", "MovementId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.PurchaseOrderLine", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId", "OrderLineId")
+                        .HasPrincipalKey("OrderId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.PurchaseReceipt", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("OrderId", "ReceiptId")
+                        .HasPrincipalKey("OrderId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Movement");
+                });
+
             modelBuilder.Entity("SmartFashionInventory.Core.Domain.RolePermission", b =>
                 {
                     b.HasOne("SmartFashionInventory.Core.Domain.Permission", null)
@@ -1854,6 +2364,16 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.PurchaseOrder", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.PurchaseReceipt", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("SmartFashionInventory.Core.Domain.StockRequest", b =>

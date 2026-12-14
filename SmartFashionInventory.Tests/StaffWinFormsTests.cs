@@ -20,6 +20,7 @@ using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.InventoryUi;
 using SmartFashionInventory.Services;
 using SmartFashionInventory.TransferUi;
+using SmartFashionInventory.PurchaseUi;
 using Xunit;
 
 namespace SmartFashionInventory.Tests;
@@ -49,6 +50,60 @@ public sealed class StaffWinFormsTests
             AssertButtonsFit(form);
             form.Close();
         });
+    }
+
+    [InteractiveWinFormsFact]
+    [Trait("Phase", "06")]
+    [Trait("Area", "Desktop")]
+    public async Task PurchasingWorkspaceLoadsOrdersAndSupplierPages()
+    {
+        var profile = new StaffProfile(1, "Örnek Personel", new StaffRole(7, "purchasing-officer", "Satın Alma Görevlisi"),
+            [new WorkLocation(1, "Depo", 1)], [PurchasePermissions.Manage]);
+        using var handler = new PurchasingWorkspaceHandler(profile);
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://localhost:7147") };
+        var client = new StaffApiClient(http);
+        await client.SignInAsync(false, new StaffLogin("fixture", "fixture"));
+        await RunOnDesktopAsync(async () =>
+        {
+            using var form = new PurchaseWorkspace(client, profile);
+            form.Show();
+            form.Size = form.MinimumSize;
+            var grid = Elements(form).OfType<GridControl>().Single();
+            var view = Assert.IsType<GridView>(grid.MainView);
+            await EventuallyAsync(() => grid.Enabled && view.RowCount == 1, "purchase grid row");
+            Assert.Equal("SA-ORNEK", view.GetRowCellValue(view.GetVisibleRowHandle(0), "Number"));
+            AssertButtonsFit(form);
+            var mode = Field<ComboBoxEdit>(form, "Satın alma görünümü");
+            mode.SelectedIndex = mode.Properties.Items.IndexOf("Tedarikçiler");
+            await EventuallyAsync(() => handler.SawSuppliers && grid.Enabled && view.RowCount == 1, "supplier page");
+            Assert.Equal("Örnek Firma", view.GetRowCellValue(view.GetVisibleRowHandle(0), "Company"));
+            Assert.NotNull(Button(form, "Tedarikçi Ekle"));
+            form.Close();
+        });
+    }
+
+    private sealed class PurchasingWorkspaceHandler(StaffProfile profile) : HttpMessageHandler
+    {
+        internal bool SawSuppliers { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken stop)
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            var response = new HttpResponseMessage(HttpStatusCode.OK);
+            var date = DateOnly.FromDateTime(DateTime.Today);
+            if (path.EndsWith("/login", StringComparison.Ordinal))
+                response.Content = JsonContent.Create(new StaffSession("fixture", DateTimeOffset.UtcNow.AddMinutes(10), "fixture", profile));
+            else if (path.EndsWith("/suppliers", StringComparison.Ordinal))
+            {
+                SawSuppliers = true;
+                response.Content = JsonContent.Create(new PageResult<SupplierRow>(
+                    [new(1, "TED-1", "Örnek Firma", null, null, null, true)], 1, 1, 25));
+            }
+            else
+                response.Content = JsonContent.Create(new PageResult<PurchaseOrderRow>(
+                    [new(1, "SA-ORNEK", 1, "Örnek Firma", 1, "Depo", date, null, PurchaseStatus.Ordered, 1234, 1234, 2)], 1, 1, 25));
+            return Task.FromResult(response);
+        }
     }
 
     [InteractiveWinFormsFact]

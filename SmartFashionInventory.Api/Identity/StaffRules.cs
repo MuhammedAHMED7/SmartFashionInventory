@@ -14,7 +14,7 @@ internal static class StaffRules
     internal static readonly TimeSpan RefreshLifetime = TimeSpan.FromHours(8);
     internal static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(24);
     internal static readonly TimeSpan RecoveryLifetime = TimeSpan.FromDays(180);
-    internal static readonly string[] Delegable = [StaffPermissions.Employees, StaffPermissions.History, InventoryPermissions.CatalogRead, InventoryPermissions.InventoryRead, TransferPermissions.Review];
+    internal static readonly string[] Delegable = [StaffPermissions.Employees, StaffPermissions.History, InventoryPermissions.CatalogRead, InventoryPermissions.InventoryRead, TransferPermissions.Review, PurchasePermissions.Review];
 
     internal static bool IsEmployeeRole(int role) => role != Manager && StoreRoles.All.Any(entry => entry.Id == role);
 

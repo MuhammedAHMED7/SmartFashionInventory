@@ -10,7 +10,7 @@
 | Phase 03 — Authentication & RBAC | Approved (local scope) | Student approval on 2026-12-13. [Phase 03 report](PHASE_03_REPORT.md). xUnit: 15 PASS, 0 FAIL, 0 SKIP. Isolated DevExpress acceptance, data integrity and Visual Studio HTTPS passed. |
 | Phase 04 — Catalog & Inventory | Closed (local verification) | Phase 04 local delivery. Clean Restore, Build, 16 xUnit PASS, trusted HTTPS F5 and PostgreSQL backup/restore passed. [Phase 04 report](PHASE_04_REPORT.md). |
 | Phase 05 — Internal Stock Requests | Closed (selective local verification) | V3-T15–T16, targeted DevExpress and impacted regressions passed. [Phase 05 report](PHASE_05_REPORT.md). |
-| Phase 06 — Purchasing & Suppliers | Not started | — |
+| Phase 06 — Purchasing & Suppliers | Closed (selective local verification) | V3-T17, targeted DevExpress and affected regressions passed. [Phase 06 report](PHASE_06_REPORT.md). |
 | Phase 07 — Sales & Cashier | Not started | — |
 | Phase 08 — Notifications & Reports | Not started | — |
 | Phase 09 — Crimson Noir UI/UX | Not started | — |
@@ -149,3 +149,9 @@ For each later phase record the date, branch/base commit, changed files, decisio
 - Phase 05 adds scoped, multi-line requests, reservations, dispatch, receipts, cancellations and audited reconciliation. PostgreSQL migration `20261214010842_InternalTransfersV3` passed restoration and upgrade on an isolated copy before development was migrated. Original stock fingerprints matched and development users and transfer requests remain zero.
 - Build and selective Phase 05 and impacted regression evidence appear in the [Phase 05 report](PHASE_05_REPORT.md). Broad regression, additional DPI and actual multi-device testing remain scheduled for later phases. DX1000 remains open.
 - Phase 06 awaits separate authorization. Final acceptance remains distinct from selective closure.
+
+## 2026-12-14 · Phase 06 selective verification
+
+- Started at verified `236ebbd8ee817db61193db6bd88e54bf34e5d7c8`. Phase 06 adds suppliers, purchase orders, scoped recommendations and approval, warehouse receipts and traceable corrections.
+- The selective filter ran six tests with six passes, zero failures and zero skips. Build completed with zero errors and DX1000. The encrypted backup was restored and upgraded on a clone before migration `20261214014023_PurchasingSuppliersV3` was applied to development. Previous inventory, transfer and audit fingerprints matched. Development still has zero users or synthetic purchase records.
+- Broad tests and multi-device checks remain in Phase 11. Phase 07 requires separate authorization. [Details](PHASE_06_REPORT.md)

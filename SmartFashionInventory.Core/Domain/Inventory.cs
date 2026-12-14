@@ -104,7 +104,7 @@ public sealed class InventoryStock
     }
 }
 
-public enum StockMovementKind { Opening = 1, Adjustment = 2, Correction = 3, TransferOut = 4, TransferIn = 5, TransferReturn = 6 }
+public enum StockMovementKind { Opening = 1, Adjustment = 2, Correction = 3, TransferOut = 4, TransferIn = 5, TransferReturn = 6, PurchaseReceipt = 7 }
 
 public sealed class StockMovement : Entity
 {
@@ -138,6 +138,15 @@ public sealed class StockMovement : Entity
         if (kind == StockMovementKind.TransferOut) stock.ChangeReservation(-quantity);
         var movement = Adjust(stock, delta, reference, actor, now, "Stok transferi", document, null);
         movement.Kind = kind;
+        return movement;
+    }
+
+    public static StockMovement ReceivePurchase(InventoryStock stock, int quantity, string reference, int actor,
+        DateTimeOffset now, string document)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+        var movement = Adjust(stock, quantity, reference, actor, now, "Satın alma mal kabulü", document, null);
+        movement.Kind = StockMovementKind.PurchaseReceipt;
         return movement;
     }
 

@@ -130,3 +130,23 @@ GRANT USAGE ON SEQUENCE sfi_v3."StockRequests_Id_seq", sfi_v3."StockRequestLines
     sfi_v3."StockTransferLines_Id_seq", sfi_v3."StockRequestEvents_Id_seq" TO sfi_v3_runtime;
 COMMIT;
 ~~~
+
+## ترحيل وصلاحيات Phase 06
+
+يُطبق `20261214014023_PurchasingSuppliersV3` بهوية الترحيل بعد أخذ نسخة مشفرة والتحقق من استعادتها على قاعدة مستقلة. أضف منح التشغيل الآتية إلى منح المراحل السابقة. يحصر محفّز قاعدة البيانات حذف بنود أوامر الشراء في المسودات، وتغطي قيود الحركات سلامة دفعات الاستلام. [دليل الاستعادة](PHASE_06_REPORT.md)
+
+~~~sql
+BEGIN;
+GRANT SELECT, INSERT ON sfi_v3."Suppliers", sfi_v3."PurchaseOrders", sfi_v3."PurchaseOrderLines",
+    sfi_v3."PurchaseReceipts", sfi_v3."PurchaseReceiptLines", sfi_v3."PurchaseEvents" TO sfi_v3_runtime;
+GRANT UPDATE ("Code","Company","CompanyKey","Contact","Phone","Email","Address","TaxNumber","TaxOffice","Note","IsActive","UpdatedAt")
+    ON sfi_v3."Suppliers" TO sfi_v3_runtime;
+GRANT UPDATE ("SupplierId","WarehouseId","OrderDate","ExpectedDate","Note","Status","ApprovedBy","UpdatedAt")
+    ON sfi_v3."PurchaseOrders" TO sfi_v3_runtime;
+GRANT UPDATE ("Requested","Approved","Received","Cancelled","UnitCostKurus") ON sfi_v3."PurchaseOrderLines" TO sfi_v3_runtime;
+GRANT UPDATE ("Result") ON sfi_v3."PurchaseEvents" TO sfi_v3_runtime;
+GRANT DELETE ON sfi_v3."PurchaseOrderLines" TO sfi_v3_runtime;
+GRANT USAGE ON SEQUENCE sfi_v3."Suppliers_Id_seq", sfi_v3."PurchaseOrders_Id_seq", sfi_v3."PurchaseOrderLines_Id_seq",
+    sfi_v3."PurchaseReceipts_Id_seq", sfi_v3."PurchaseReceiptLines_Id_seq", sfi_v3."PurchaseEvents_Id_seq" TO sfi_v3_runtime;
+COMMIT;
+~~~

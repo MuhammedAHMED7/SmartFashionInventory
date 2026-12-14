@@ -19,6 +19,7 @@ public sealed partial class InventoryDbContext(DbContextOptions<InventoryDbConte
         ConfigureInventory(model);
         ConfigureCatalog(model);
         ConfigureTransfers(model);
+        ConfigurePurchasing(model);
     }
 
     private static void ConfigureIdentity(ModelBuilder model)
@@ -160,15 +161,18 @@ public sealed partial class InventoryDbContext(DbContextOptions<InventoryDbConte
             (7, "catalog.read", false, true), (8, "inventory.read", false, true), (9, "inventory.propose", false, false),
             (10, "catalog.manage", true, false), (11, "inventory.approve", true, false),
             (12, "transfers.request", false, false), (13, "transfers.warehouse", false, false),
-            (14, "transfers.review", false, true), (15, "transfers.resolve", true, false)
+            (14, "transfers.review", false, true), (15, "transfers.resolve", true, false),
+            (16, "purchases.manage", false, false), (17, "purchases.review", false, true),
+            (18, "purchases.receive", false, false), (19, "purchases.decide", true, false)
         };
         model.Entity<Permission>().HasData(permissions.Select(p => new { p.Id, p.Code, p.OwnerOnly, p.Delegable }));
         model.Entity<RolePermission>().HasData(
-            new[] { 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 }.Select(id => new RolePermission { RoleId = 1, PermissionId = id })
+            new[] { 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19 }.Select(id => new RolePermission { RoleId = 1, PermissionId = id })
                 .Concat(new[] { 1, 2 }.Select(id => new RolePermission { RoleId = 2, PermissionId = id }))
                 .Concat(Enumerable.Range(3, 5).SelectMany(role => new[] { 7, 8 }.Select(id => new RolePermission { RoleId = role, PermissionId = id })))
                 .Concat(new[] { 3, 6 }.Select(role => new RolePermission { RoleId = role, PermissionId = 9 }))
-                .Concat([new RolePermission { RoleId = 3, PermissionId = 12 }, new RolePermission { RoleId = 6, PermissionId = 13 }]));
+                .Concat([new RolePermission { RoleId = 3, PermissionId = 12 }, new RolePermission { RoleId = 6, PermissionId = 13 },
+                    new RolePermission { RoleId = 6, PermissionId = 18 }, new RolePermission { RoleId = 7, PermissionId = 16 }]));
     }
 
     private static void ConfigureInventory(ModelBuilder model)
