@@ -12,7 +12,7 @@
 | Phase 05 — Internal Stock Requests | Closed (selective local verification) | V3-T15–T16, targeted DevExpress and impacted regressions passed. [Phase 05 report](PHASE_05_REPORT.md). |
 | Phase 06 — Purchasing & Suppliers | Closed (selective local verification) | V3-T17, targeted DevExpress and affected regressions passed. [Phase 06 report](PHASE_06_REPORT.md). |
 | Phase 07 — Sales & Cashier | Closed (selective local verification) | V3-T18–T20, targeted barcode/receipt and directly affected regressions passed. [Phase 07 report](PHASE_07_REPORT.md). |
-| Phase 08 — Notifications & Reports | Not started | — |
+| Phase 08 — Notifications & Reports | Closed (selective local verification) | V3-T21–T22, DevExpress and seven directly affected regressions passed. [Phase 08 report](PHASE_08_REPORT.md). |
 | Phase 09 — Crimson Noir UI/UX | Not started | — |
 | Phase 10 — Gemini AI | Not started | — |
 | Phase 11 — Testing & Optimization | Not started | Includes the deferred two-device Windows LAN check (`V3-T27`). DevExpress redistribution license verification remains an open follow-up. |
@@ -162,3 +162,10 @@ For each later phase record the date, branch/base commit, changed files, decisio
 - Two Phase 07 tests passed on the final targeted rerun. All five directly affected regression tests passed in the combined run. The final Build had zero errors. Trusted HTTPS health and anonymous access checks passed on the migrated development instance. [Phase 07 report](PHASE_07_REPORT.md)
 - Encrypted backup and restore rehearsal passed before applying `20261214033434_SalesCashierReturnsV3`. Inventory, transfer, purchase and previous audit fingerprints matched. Development has zero users, sale requests, sales and refunds.
 - Broad testing and two independent devices remain in Phase 11. Physical scanner and paper printing were not exercised. Phase 08 requires separate authorization.
+
+## 2026-12-14 · Phase 08 selective verification
+
+- Started at verified `2964e79d3be6e867dac95433b2e98ab7bce34d1d`. Added transactional notifications, scoped SignalR, per-recipient read state, role dashboards, 31 reports and bounded CSV, Excel and PDF export.
+- Final selective xUnit evidence is **9 PASS / 0 FAIL / 0 SKIP** across test runs. Trusted HTTPS Live and Ready on 7147 passed, and anonymous notification, report and SignalR endpoints returned 401. Restore and Build passed. DevExpress DX1000 remains open. [Phase 08 report](PHASE_08_REPORT.md)
+- Verified encrypted backup and restoration before applying `20261214091959_NotificationsReportsV3`. Development data fingerprints match. 36 SKU, 72 balance rows, 72 opening movements, 936 units, 4 sites, 7 roles and zero users.
+- Two independent Windows devices and the broad validation suite are NOT RUN and remain in Phase 11. Phase 09 requires separate authorization.

@@ -1,0 +1,196 @@
+using System.Net.Http;
+using DevExpress.XtraEditors;
+using DevExpress.XtraGrid;
+using DevExpress.XtraGrid.Views.Grid;
+using SmartFashionInventory.Contracts;
+using SmartFashionInventory.IdentityUi;
+using SmartFashionInventory.Services;
+using SmartFashionInventory.TransferUi;
+
+namespace SmartFashionInventory.OperationsUi;
+
+internal sealed class NoticeForm : XtraForm
+{
+    private readonly StaffApiClient? _client;
+    private readonly Action? _changed;
+    private readonly GridControl _grid = new() { Dock = DockStyle.Fill, AccessibleName = "Bildirim Listesi" };
+    private readonly GridView _view = new();
+    private readonly ComboBoxEdit _mode = StockRequestsForm.Choice("Okuma durumu");
+    private readonly TextEdit _search = new() { AccessibleName = "Bildirim Ara", Width = 140 };
+    private readonly TextEdit _kind = new() { AccessibleName = "Bildirim Türü", Width = 135 };
+    private readonly DateTimePicker _from = new() { ShowCheckBox = true, Checked = false, Width = 118, Format = DateTimePickerFormat.Short, AccessibleName = "Başlangıç" };
+    private readonly DateTimePicker _to = new() { ShowCheckBox = true, Checked = false, Width = 118, Format = DateTimePickerFormat.Short, AccessibleName = "Bitiş" };
+    private readonly LabelControl _status = new() { AutoSizeMode = LabelAutoSizeMode.Vertical };
+    private readonly FlowLayoutPanel _top = new() { Dock = DockStyle.Fill, AutoSize = true };
+    private readonly FlowLayoutPanel _buttons = new() { Dock = DockStyle.Fill, AutoSize = true };
+    private int _page = 1;
+    private int _total;
+    private bool _busy;
+
+    public NoticeForm()
+    {
+        Text = "Bildirim Merkezi";
+        ClientSize = new Size(1000, 590);
+        MinimumSize = new Size(690, 430);
+        AutoScaleMode = AutoScaleMode.Font;
+        StartPosition = FormStartPosition.CenterParent;
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 1, RowCount = 4 };
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.Controls.Add(_top, 0, 0);
+        layout.Controls.Add(_grid, 0, 1);
+        layout.Controls.Add(_buttons, 0, 2);
+        layout.Controls.Add(_status, 0, 3);
+        Controls.Add(layout);
+    }
+
+    internal NoticeForm(StaffApiClient client, Action changed) : this()
+    {
+        _client = client;
+        _changed = changed;
+        StaffUi.Fill(_mode, ["Tüm Bildirimler", "Okunmamış Bildirimler", "Okunmuş Bildirimler"]);
+        _mode.SelectedIndex = 0;
+        _search.Properties.NullValuePrompt = "Başlık veya içerik";
+        _kind.Properties.NullValuePrompt = "Tür kodu";
+        _top.Controls.AddRange([_mode, _search, _kind, _from, _to]);
+        Button(_top, "Ara / Filtrele", async () => { _page = 1; await LoadPageAsync(); });
+        StockRequestsForm.ConfigureGrid(_grid, _view, ("Title", "Bildirim"), ("Kind", "Tür"), ("Level", "Önem"),
+            ("Created", "Oluşturuldu"), ("Read", "Okundu"));
+        Button(_buttons, "Bildirim Detayları", OpenAsync);
+        Button(_buttons, "Okundu Olarak İşaretle", async () =>
+        {
+            if (_view.GetFocusedRow() is DisplayRow row) await MarkAsync(row.Id);
+        });
+        Button(_buttons, "Tümünü Okundu Olarak İşaretle", async () =>
+        {
+            if (XtraMessageBox.Show(this, "Tüm bildirimler okundu olarak işaretlensin mi?", "Bildirimler", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                await MarkAsync(null);
+        });
+        Button(_buttons, "Önceki", async () => { if (_page > 1) { _page--; await LoadPageAsync(); } });
+        Button(_buttons, "Sonraki", async () => { if (_page * 25 < _total) { _page++; await LoadPageAsync(); } });
+        Button(_buttons, "Yenile", LoadPageAsync);
+        _mode.SelectedIndexChanged += async (_, _) => await RunAsync(async () => { _page = 1; await LoadPageAsync(); });
+        _view.DoubleClick += async (_, _) => await RunAsync(OpenAsync);
+        Shown += async (_, _) => await RunAsync(LoadPageAsync);
+    }
+
+    internal void RefreshFromSignal()
+    {
+        if (IsHandleCreated && !IsDisposed)
+            BeginInvoke((Action)(async () => await RunAsync(LoadPageAsync)));
+    }
+
+    private StaffApiClient Client => _client!;
+    private async Task LoadPageAsync()
+    {
+        var args = new List<string> { $"page={_page}" };
+        if (_mode.SelectedIndex > 0) args.Add(_mode.SelectedIndex == 1 ? "unread=true" : "unread=false");
+        if (_search.Text.Trim() is { Length: > 0 } search) args.Add("q=" + Uri.EscapeDataString(search));
+        if (_kind.Text.Trim() is { Length: > 0 } kind) args.Add("kind=" + Uri.EscapeDataString(kind));
+        if (_from.Checked) args.Add("from=" + Uri.EscapeDataString(new DateTimeOffset(_from.Value.Date).ToString("O")));
+        if (_to.Checked) args.Add("until=" + Uri.EscapeDataString(new DateTimeOffset(_to.Value.Date.AddDays(1)).ToString("O")));
+        var result = await Client.GetAsync<PageResult<NoticeRow>>("/notifications?" + string.Join('&', args));
+        _total = result.Total;
+        _grid.DataSource = result.Items.Select(n => new DisplayRow(n.Id, n.Title, KindLabel(n.Kind),
+            Level(n.Level), n.CreatedAt.ToLocalTime(), n.ReadAt?.ToLocalTime())).ToArray();
+        _status.Text = _total == 0 ? "Bildirim bulunamadı." : $"Sayfa {_page} · {_total} bildirim";
+    }
+
+    private async Task OpenAsync()
+    {
+        if (_view.GetFocusedRow() is not DisplayRow row) return;
+        var detail = await Client.GetAsync<NoticeDocument>($"/notifications/{row.Id}/target");
+        using var editor = new StaffEditor("Bildirim Detayları");
+        StaffUi.Heading(editor.Fields, detail.Title);
+        editor.Fields.Add(new LabelControl { Text = detail.Summary, AutoSizeMode = LabelAutoSizeMode.Vertical });
+        if (detail.Path is null)
+        {
+            editor.Confirm(this);
+            return;
+        }
+        editor.Fields.Add(new LabelControl { Text = "Tamam: ilgili kaydı aç.", AutoSizeMode = LabelAutoSizeMode.Vertical });
+        if (!editor.Confirm(this)) return;
+        // Existing endpoints enforce the current document policy independently from the notification permission.
+        var path = detail.Path;
+        if (path.StartsWith("/stock-requests/", StringComparison.Ordinal))
+        {
+            var doc = await Client.GetAsync<StockRequestDetail>(path);
+            StaffUi.Note(this, $"{doc.Request.Number}\n{doc.Request.Source} → {doc.Request.Destination}\n" +
+                string.Join('\n', doc.Items.Select(x => $"{x.Sku} · İstenen {x.Requested} · Teslim {x.Received}")));
+        }
+        else if (path.StartsWith("/purchase-orders/", StringComparison.Ordinal))
+        {
+            var doc = await Client.GetAsync<PurchaseOrderDetail>(path);
+            using var form = new PurchaseUi.PurchaseDetailForm(doc with { Actions = [] });
+            form.ShowDialog(this);
+        }
+        else if (path.StartsWith("/sales/requests/", StringComparison.Ordinal))
+        {
+            var doc = await Client.GetAsync<SaleRequestDetail>(path);
+            using var form = new SalesUi.SaleRequestForm(doc with { Actions = [] });
+            form.ShowDialog(this);
+        }
+        else if (path.StartsWith("/sales/returns/", StringComparison.Ordinal))
+        {
+            var doc = await Client.GetAsync<SaleReturnDetail>(path);
+            using var form = new SalesUi.SaleReturnReviewForm(doc with { Actions = [] });
+            form.ShowDialog(this);
+        }
+        else if (path.StartsWith("/inventory/", StringComparison.Ordinal))
+        {
+            var doc = await Client.GetAsync<StockRow>(path);
+            StaffUi.Note(this, $"{doc.Sku} · {doc.Product}\n{doc.Location} · Mevcut {doc.OnHand}, Rezerve {doc.Reserved}, Kullanılabilir {doc.Available}");
+        }
+        else if (path == "/staff/requests")
+        {
+            var allowed = await Client.GetAsync<StaffRequest[]>(path);
+            var prefix = detail.Reference.LastIndexOf('#');
+            var target = prefix >= 0 && int.TryParse(detail.Reference[(prefix + 1)..], out var user) ? user : 0;
+            var request = allowed.FirstOrDefault(x => x.ApplicantId == target);
+            StaffUi.Note(this, request is null ? "Başvuru artık gösterilemiyor." : $"{request.DisplayName} · {request.RequestedRole.Name}");
+        }
+    }
+
+    private async Task MarkAsync(int? id)
+    {
+        await Client.SendAsync(HttpMethod.Post, id is int row ? $"/notifications/{row}/read" : "/notifications/read-all", new { });
+        _changed?.Invoke();
+        await LoadPageAsync();
+    }
+
+    private SimpleButton Button(Control panel, string title, Func<Task> action)
+    {
+        var button = StaffUi.Button(title, primary: title == "Bildirim Detayları");
+        panel.Controls.Add(button);
+        button.Click += async (_, _) => await RunAsync(action);
+        return button;
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (_busy) return;
+        _busy = true;
+        _buttons.Enabled = _top.Enabled = false;
+        _status.Text = "Yükleniyor…";
+        try
+        {
+            await action();
+            if (!IsDisposed && _status.Text == "Yükleniyor…") _status.Text = $"{_total} bildirim";
+        }
+        catch (Exception e) { if (!IsDisposed) { _status.Text = "Bildirimler alınamadı."; StaffUi.Error(this, e); } }
+        finally { _busy = false; if (!IsDisposed) _buttons.Enabled = _top.Enabled = true; }
+    }
+
+    private static string KindLabel(string kind) => kind.Split('-')[0] switch
+    {
+        "inventory" => "Stok", "transfer" => "Transfer", "purchase" => "Satın Alma", "sales" => "Satış / İade", _ => "Personel"
+    };
+    private static string Level(NoticeLevel level) => level switch
+    {
+        NoticeLevel.Success => "Başarılı", NoticeLevel.Warning => "Uyarı", NoticeLevel.Critical => "Kritik",
+        NoticeLevel.ActionRequired => "İşlem Bekliyor", _ => "Bilgi"
+    };
+    private sealed record DisplayRow(int Id, string Title, string Kind, string Level, DateTimeOffset Created, DateTimeOffset? Read);
+}

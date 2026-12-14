@@ -189,7 +189,7 @@ internal sealed partial class SalesService(InventoryDbContext db, StaffIdentity 
         {
             ActorUserId = actor.User.Id, LocationId = order.LocationId,
             Action = action == SalesAction.Confirm && sale is null ? "sales-review-required" : "sales-" + action.ToString().ToLowerInvariant(),
-            Reference = refund?.Number ?? slip?.Number ?? order.Number, OccurredAt = Now
+            Reference = refund is null ? slip?.Number ?? order.Number : $"refund:{refund.Id}", OccurredAt = Now
         });
         await db.SaveChangesAsync(stop);
         var result = new SaleResult(order.Id, (SaleStatus)order.Status, entry.Id, refund?.Version ?? order.Version,

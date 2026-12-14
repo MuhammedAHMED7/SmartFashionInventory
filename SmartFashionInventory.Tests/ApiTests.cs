@@ -114,7 +114,7 @@ internal sealed class TestApi : IAsyncDisposable
     public IServiceProvider Services => _app.Services;
 
     public static async Task<TestApi> StartAsync(string environment, string? database = null,
-        TimeProvider? timeProvider = null, ILoggerProvider? logs = null)
+        TimeProvider? timeProvider = null, ILoggerProvider? logs = null, string[]? settings = null)
     {
         using var key = RSA.Create(2048);
         var request = new CertificateRequest("CN=127.0.0.1", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
@@ -133,7 +133,7 @@ internal sealed class TestApi : IAsyncDisposable
                 $"--environment={environment}", $"--Kestrel:Certificates:Default:Path={file}",
                 $"--Kestrel:Certificates:Default:Password={password}", $"--ConnectionStrings:InventoryV3={database}",
                 $"--Kestrel:Endpoints:Https:Url={address?.GetLeftPart(UriPartial.Authority) ?? "https://127.0.0.1:0"}",
-                "--Kestrel:Endpoints:Http:Url=http://127.0.0.1:0"
+                "--Kestrel:Endpoints:Http:Url=http://127.0.0.1:0", .. settings ?? []
             ], timeProvider, logs);
             app = Build(null);
             await app.StartAsync();
@@ -152,7 +152,9 @@ internal sealed class TestApi : IAsyncDisposable
         }
     }
 
-    public HttpClient CreateClient()
+    public HttpClient CreateClient() => new(CreateHandler()) { BaseAddress = HttpsAddress, Timeout = TimeSpan.FromSeconds(8) };
+
+    internal SocketsHttpHandler CreateHandler()
     {
         var policy = new X509ChainPolicy
         {
@@ -162,7 +164,7 @@ internal sealed class TestApi : IAsyncDisposable
         policy.CustomTrustStore.Add(_certificate);
         var handler = new SocketsHttpHandler { AllowAutoRedirect = false };
         handler.SslOptions.CertificateChainPolicy = policy;
-        return new HttpClient(handler) { BaseAddress = HttpsAddress, Timeout = TimeSpan.FromSeconds(8) };
+        return handler;
     }
 
     public Task StopAsync() => _app.StopAsync();

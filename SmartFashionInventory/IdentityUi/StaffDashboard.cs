@@ -34,6 +34,7 @@ internal sealed class StaffDashboard : XtraForm
             AutoSizeMode = LabelAutoSizeMode.Vertical
         });
         var actions = StaffUi.Actions(layout);
+        AttachOperations(client, actions);
         if (profile.Permissions.Any(p => p is InventoryPermissions.CatalogRead or InventoryPermissions.InventoryRead))
         {
             var inventory = StaffUi.Button("Katalog ve Stok", primary: true);
@@ -131,6 +132,57 @@ internal sealed class StaffDashboard : XtraForm
         var signOut = StaffUi.Button("Çıkış Yap");
         signOut.Click += (_, _) => Close();
         actions.Controls.Add(signOut);
+    }
+
+    private void AttachOperations(StaffApiClient client, FlowLayoutPanel actions)
+    {
+        var inbox = StaffUi.Button("Bildirimler", primary: true);
+        var reports = StaffUi.Button("Raporlar");
+        var metrics = StaffUi.Button("Gösterge Paneli");
+        actions.Controls.AddRange([inbox, reports, metrics]);
+        OperationsUi.NoticeForm? open = null;
+        var updating = false;
+        void Refresh()
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            try
+            {
+                BeginInvoke((Action)(async () =>
+                {
+                    if (updating) return;
+                    updating = true;
+                    try
+                    {
+                        var count = await client.GetAsync<NoticeCount>("/notifications/count");
+                        if (!IsDisposed) inbox.Text = count.Unread == 0 ? "Bildirimler" : $"Bildirimler ({count.Unread})";
+                        open?.RefreshFromSignal();
+                    }
+                    catch (Exception) { }
+                    finally { updating = false; }
+                }));
+            }
+            catch (InvalidOperationException) when (IsDisposed || !IsHandleCreated) { }
+        }
+        OperationsUi.RealtimeNotices? live = null;
+        Shown += (_, _) => { live = new OperationsUi.RealtimeNotices(client, Refresh); live.Start(); };
+        FormClosed += async (_, _) => { if (live is not null) await live.DisposeAsync(); };
+        inbox.Click += (_, _) =>
+        {
+            using var center = new OperationsUi.NoticeForm(client, Refresh);
+            open = center;
+            try { center.ShowDialog(this); }
+            finally { open = null; }
+        };
+        reports.Click += (_, _) =>
+        {
+            using var window = new OperationsUi.ReportForm(client);
+            window.ShowDialog(this);
+        };
+        metrics.Click += (_, _) =>
+        {
+            using var window = new OperationsUi.ReportForm(client, dashboard: true);
+            window.ShowDialog(this);
+        };
     }
 
     internal static void ShowCode(IWin32Window owner, string title, string value, DateTimeOffset expiry)

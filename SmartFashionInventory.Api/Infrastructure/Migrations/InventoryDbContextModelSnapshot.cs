@@ -427,6 +427,155 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.Notice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Audience")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DocumentId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OutboxId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("OwnerId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<int?>("PrimarySite")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<int?>("SecondarySite")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OutboxId")
+                        .IsUnique();
+
+                    b.HasIndex("CreatedAt", "Id");
+
+                    b.HasIndex("Audience", "PrimarySite", "Id");
+
+                    b.ToTable("Notifications", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_Notifications_Kind", "\"Level\" BETWEEN 1 AND 5 AND \"Audience\" BETWEEN 1 AND 9");
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.NoticeOutbox", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("AuditId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTimeOffset?>("MaterializedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<int?>("SiteId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuditId")
+                        .IsUnique();
+
+                    b.HasIndex("NextAttemptAt", "Id")
+                        .HasFilter(" \"CompletedAt\" IS NULL ");
+
+                    b.ToTable("NoticeOutbox", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_NoticeOutbox_Attempts", "\"Attempts\" >= 0 AND (\"CompletedAt\" IS NULL OR \"MaterializedAt\" IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.NoticeRecipient", b =>
+                {
+                    b.Property<int>("NoticeId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("NoticeId", "UserId");
+
+                    b.HasIndex("UserId", "NoticeId");
+
+                    b.HasIndex(new[] { "UserId", "NoticeId" }, "IX_NotificationRecipients_Unread")
+                        .HasFilter(" \"ReadAt\" IS NULL ");
+
+                    b.ToTable("NotificationRecipients", "sfi_v3");
+                });
+
             modelBuilder.Entity("SmartFashionInventory.Core.Domain.Permission", b =>
                 {
                     b.Property<int>("Id")
@@ -2430,6 +2579,40 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                     b.Navigation("Location");
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.Notice", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.NoticeOutbox", null)
+                        .WithOne()
+                        .HasForeignKey("SmartFashionInventory.Core.Domain.Notice", "OutboxId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.NoticeOutbox", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.AuditLog", null)
+                        .WithOne()
+                        .HasForeignKey("SmartFashionInventory.Core.Domain.NoticeOutbox", "AuditId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.NoticeRecipient", b =>
+                {
+                    b.HasOne("SmartFashionInventory.Core.Domain.Notice", "Notice")
+                        .WithMany()
+                        .HasForeignKey("NoticeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartFashionInventory.Core.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Notice");
                 });
 
             modelBuilder.Entity("SmartFashionInventory.Core.Domain.Product", b =>

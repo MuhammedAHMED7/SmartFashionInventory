@@ -70,6 +70,32 @@ internal sealed class StaffApiClient(HttpClient http)
 
     public void ForgetSession() => _session = null;
 
+    internal Uri NotificationAddress => new(http.BaseAddress ?? throw new InvalidOperationException("Sunucu adresi eksik."), "/hubs/notifications");
+
+    internal async Task<string?> NotificationTokenAsync()
+    {
+        await _sessionGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            await EnsureFreshAsync().ConfigureAwait(false);
+            return _session?.AccessToken;
+        }
+        finally { _sessionGate.Release(); }
+    }
+
+    internal async Task<byte[]> DownloadReportAsync(string path)
+    {
+        if (!path.StartsWith("/reports/", StringComparison.Ordinal))
+            throw new ArgumentException("Rapor adresi geçersiz.", nameof(path));
+        var token = await NotificationTokenAsync();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1" + path);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var response = await http.SendAsync(request);
+        if (!response.IsSuccessStatusCode)
+            throw new StaffApiException(response.StatusCode, ErrorText(response.StatusCode));
+        return await response.Content.ReadAsByteArrayAsync();
+    }
+
     private async Task<T?> AuthorizedAsync<T>(HttpMethod method, string path, object? input, Guid? key = null) where T : class
     {
         await _sessionGate.WaitAsync();

@@ -22,6 +22,7 @@ using SmartFashionInventory.Services;
 using SmartFashionInventory.TransferUi;
 using SmartFashionInventory.PurchaseUi;
 using SmartFashionInventory.SalesUi;
+using SmartFashionInventory.OperationsUi;
 using DevExpress.XtraPrinting;
 using Xunit;
 
@@ -52,6 +53,77 @@ public sealed class StaffWinFormsTests
             AssertButtonsFit(form);
             form.Close();
         });
+    }
+
+    [InteractiveWinFormsFact]
+    [Trait("Phase", "08")]
+    [Trait("Area", "Desktop")]
+    public async Task OperationsFormsRenderAndFilterNoticesAndReports()
+    {
+        var profile = new StaffProfile(1, "Örnek Personel", new StaffRole(5, "cashier", "Kasiyer"),
+            [new WorkLocation(2, "Örnek Reyon", 2)], [InventoryPermissions.InventoryRead]);
+        using var handler = new OperationsFormsHandler(profile);
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://localhost:7147") };
+        var client = new StaffApiClient(http);
+        await client.SignInAsync(false, new StaffLogin("fixture", "fixture"));
+        await RunOnDesktopAsync(async () =>
+        {
+            using (var inbox = new NoticeForm(client, () => { }))
+            {
+                inbox.Show();
+                var view = Assert.IsType<GridView>(Elements(inbox).OfType<GridControl>().Single().MainView);
+                await EventuallyAsync(() => view.RowCount == 1, "notice row");
+                Assert.Equal("Satış tamamlandı", view.GetRowCellValue(view.GetVisibleRowHandle(0), "Title"));
+                var mode = Field<ComboBoxEdit>(inbox, "Okuma durumu");
+                mode.SelectedIndex = mode.Properties.Items.IndexOf("Okunmamış Bildirimler");
+                await EventuallyAsync(() => handler.Unread && view.RowCount == 0, "notice filter");
+                inbox.Close();
+            }
+            using var report = new ReportForm(client);
+            report.Show();
+            var rows = Assert.IsType<GridView>(Elements(report).OfType<GridControl>().Single().MainView);
+            await EventuallyAsync(() => rows.RowCount == 1, "report rows");
+            Assert.Equal("Örnek Ürün", rows.GetRowCellValue(rows.GetVisibleRowHandle(0), "Name"));
+            Assert.Null(rows.Columns.ColumnByFieldName("Gross"));
+            Field<TextEdit>(report, "Ürün No").Text = "1";
+            Button(report, "Uygula").PerformClick();
+            await EventuallyAsync(() => handler.ProductFiltered, "product filter");
+            using var pdf = new System.IO.MemoryStream();
+            ReportForm.ExportPdf(OperationsFormsHandler.SampleReport, "Stok Durumu Raporu", pdf);
+            Assert.StartsWith("%PDF", System.Text.Encoding.ASCII.GetString(pdf.GetBuffer(), 0, 4));
+            report.Close();
+        });
+    }
+
+    private sealed class OperationsFormsHandler(StaffProfile profile) : HttpMessageHandler
+    {
+        internal bool Unread { get; private set; }
+        internal bool ProductFiltered { get; private set; }
+        internal static ReportPage SampleReport => new(
+            [new(1, null, null, "Örnek Ürün", "TEST", "Reyon", "Normal", 7, 2, 5, null, null, null)], 1, 1, 50, false);
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken stop)
+        {
+            var url = request.RequestUri!;
+            var now = DateTimeOffset.UtcNow;
+            object result;
+            if (url.AbsolutePath.EndsWith("/login", StringComparison.Ordinal))
+                result = new StaffSession("fixture", now.AddMinutes(10), "fixture", profile);
+            else if (url.AbsolutePath.EndsWith("/notifications", StringComparison.Ordinal))
+            {
+                Unread = url.Query.Contains("unread=true", StringComparison.Ordinal);
+                result = new PageResult<NoticeRow>(Unread ? [] :
+                    [new(1, "sales-confirm", "Satış tamamlandı", "Örnek belge", NoticeLevel.Success, now, now)], Unread ? 0 : 1, 1, 25);
+            }
+            else if (url.AbsolutePath.EndsWith("/options", StringComparison.Ordinal))
+                result = new ReportOptions([new("stock", "Stok Durumu Raporu", false)], profile.Locations, [], [], [], []);
+            else
+            {
+                ProductFiltered = url.Query.Contains("productId=1", StringComparison.Ordinal);
+                result = SampleReport;
+            }
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(result) });
+        }
     }
 
     [InteractiveWinFormsFact]

@@ -169,3 +169,19 @@ GRANT USAGE ON SEQUENCE sfi_v3."SaleOrders_Id_seq",sfi_v3."SaleOrderLines_Id_seq
     sfi_v3."RegisterSaleLines_Id_seq",sfi_v3."SaleRefunds_Id_seq",sfi_v3."SaleRefundLines_Id_seq",sfi_v3."SalesEvents_Id_seq" TO sfi_v3_runtime;
 COMMIT;
 ~~~
+
+## ترحيل وصلاحيات Phase 08
+
+استعد النسخة المشفّرة في قاعدة مستقلة قبل تشغيل `db migrate` بهوية الترحيل لتطبيق `20261214091959_NotificationsReportsV3`. يحتاج العامل إلى المنح التالية بالإضافة إلى المنح السابقة. ينشئ محفّزا التدقيق والرصيد الأحداث بصلاحية محددة لمالك المخطط، فيما يحدّث دور التشغيل حالة المعالجة والقراءة فقط.
+
+~~~sql
+BEGIN;
+GRANT SELECT ON sfi_v3."NoticeOutbox", sfi_v3."Notifications", sfi_v3."NotificationRecipients" TO sfi_v3_runtime;
+GRANT INSERT ON sfi_v3."Notifications", sfi_v3."NotificationRecipients" TO sfi_v3_runtime;
+GRANT UPDATE ("NextAttemptAt","Attempts","ErrorCode","MaterializedAt","CompletedAt") ON sfi_v3."NoticeOutbox" TO sfi_v3_runtime;
+GRANT UPDATE ("ReadAt") ON sfi_v3."NotificationRecipients" TO sfi_v3_runtime;
+GRANT USAGE ON SEQUENCE sfi_v3."Notifications_Id_seq" TO sfi_v3_runtime;
+COMMIT;
+~~~
+
+يمكن ضبط `Notifications:WorkerEnabled=false` لإيقاف المطالبة بالأحداث عند صيانة العامل. يظل إدراج Outbox جزءاً من معاملة الأعمال، وتُستعاد الأحداث عند تفعيله مجدداً. [تقرير المرحلة](PHASE_08_REPORT.md)

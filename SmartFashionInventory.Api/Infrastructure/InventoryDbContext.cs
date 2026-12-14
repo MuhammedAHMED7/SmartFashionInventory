@@ -21,6 +21,7 @@ public sealed partial class InventoryDbContext(DbContextOptions<InventoryDbConte
         ConfigureTransfers(model);
         ConfigurePurchasing(model);
         ConfigureSales(model);
+        ConfigureNotices(model);
     }
 
     private static void ConfigureIdentity(ModelBuilder model)

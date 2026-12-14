@@ -214,7 +214,7 @@ internal sealed partial class StaffIdentity
         return (session, actor);
     }
 
-    private async Task<StaffActor?> LoadActorAsync(int userId, CancellationToken stop)
+    internal async Task<StaffActor?> LoadActorAsync(int userId, CancellationToken stop)
     {
         var user = await _db.Set<User>().FindAsync([userId], stop);
         if (user?.Status != AccountStatus.Active || user.RoleId is not int roleId)
