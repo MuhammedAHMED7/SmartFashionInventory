@@ -3,7 +3,7 @@ using SmartFashionInventory.Core.Domain;
 
 namespace SmartFashionInventory.Api.Infrastructure;
 
-public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> options) : DbContext(options)
+public sealed partial class InventoryDbContext(DbContextOptions<InventoryDbContext> options) : DbContext(options)
 {
     public const string Schema = "sfi_v3";
     public DbSet<Product> Products => Set<Product>();
@@ -17,6 +17,7 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
         ConfigureIdentity(model);
         ConfigureStaffSessions(model);
         ConfigureInventory(model);
+        ConfigureCatalog(model);
     }
 
     private static void ConfigureIdentity(ModelBuilder model)
@@ -154,12 +155,16 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
         {
             (1, "requests.review", false, false), (2, "requests.recommend", false, false),
             (3, "employees.read", false, true), (4, "history.read", false, true),
-            (5, "employees.manage", true, false), (6, "permissions.manage", true, false)
+            (5, "employees.manage", true, false), (6, "permissions.manage", true, false),
+            (7, "catalog.read", false, true), (8, "inventory.read", false, true), (9, "inventory.propose", false, false),
+            (10, "catalog.manage", true, false), (11, "inventory.approve", true, false)
         };
         model.Entity<Permission>().HasData(permissions.Select(p => new { p.Id, p.Code, p.OwnerOnly, p.Delegable }));
         model.Entity<RolePermission>().HasData(
-            new[] { 1, 3, 4, 5, 6 }.Select(id => new RolePermission { RoleId = 1, PermissionId = id })
-                .Concat(new[] { 1, 2 }.Select(id => new RolePermission { RoleId = 2, PermissionId = id })));
+            new[] { 1, 3, 4, 5, 6, 7, 8, 9, 10, 11 }.Select(id => new RolePermission { RoleId = 1, PermissionId = id })
+                .Concat(new[] { 1, 2 }.Select(id => new RolePermission { RoleId = 2, PermissionId = id }))
+                .Concat(Enumerable.Range(3, 5).SelectMany(role => new[] { 7, 8 }.Select(id => new RolePermission { RoleId = role, PermissionId = id })))
+                .Concat(new[] { 3, 6 }.Select(role => new RolePermission { RoleId = role, PermissionId = 9 })));
     }
 
     private static void ConfigureInventory(ModelBuilder model)

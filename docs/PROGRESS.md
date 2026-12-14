@@ -8,7 +8,7 @@
 | Phase 01 — Project Setup & Security | Approved | [PHASE_01_REPORT.md](PHASE_01_REPORT.md). Build and isolated startup PASS. DX1000 remains. DB-backed tests and authentication deferred. |
 | Phase 02 — PostgreSQL & Central API Foundation | Approved (local scope) | Student approval on 2026-12-13. [Report](PHASE_02_REPORT.md) · [Schema](DB_SCHEMA.md) · [Migration and backup](DB_CONVERSION_REPORT.md). Local suite PASS (11/11) and student verification PASS. Two independent Windows devices NOT RUN, deferred to Phase 11. |
 | Phase 03 — Authentication & RBAC | Approved (local scope) | Student approval on 2026-12-13. [Phase 03 report](PHASE_03_REPORT.md). xUnit: 15 PASS, 0 FAIL, 0 SKIP. Isolated DevExpress acceptance, data integrity and Visual Studio HTTPS passed. |
-| Phase 04 — Catalog & Inventory | Not started | — |
+| Phase 04 — Catalog & Inventory | Closed (local verification) | Phase 04 local delivery. Clean Restore, Build, 16 xUnit PASS, trusted HTTPS F5 and PostgreSQL backup/restore passed. [Phase 04 report](PHASE_04_REPORT.md). |
 | Phase 05 — Internal Stock Requests | Not started | — |
 | Phase 06 — Purchasing & Suppliers | Not started | — |
 | Phase 07 — Sales & Cashier | Not started | — |
@@ -133,3 +133,12 @@ For each later phase record the date, branch/base commit, changed files, decisio
 - **Accepted evidence**. xUnit recorded 15 PASS, 0 FAIL and 0 SKIP. Clean release verification produced zero build errors and the existing `DX1000` warning. An initial WinForms timeout did not recur in two complete reruns, each with 15 PASS, 0 FAIL and 0 SKIP. The inventory fingerprints matched in every run. Development has no permanent manager account.
 - **NOT RUN outside xUnit**. Credential submission via desktop automation is restricted by the tool. The real staff API client covered those requests with synthetic credentials. Additional physical DPI conditions are deferred to Phase 09. The second Windows device is unavailable and moves to Phase 11. DevExpress redistribution remains open with `DX1000`.
 - **Gate**. Phase 04 awaits separate authorization. The self-testing operating rules, professional design and commercial readiness plans carry forward.
+
+## 2026-12-14 · Phase 04 local acceptance
+
+- **Scope**. Started with the student's authorization on clean `main` at `d2364060a51b21dd3f7771c27e0e04b39014a76d`. The five projects and Phase 00–03 approvals carry forward.
+- **Implemented**. Catalog variants and lookups, bounded PNG images, location-scoped inventories and low stock, audited adjustment and reversal workflows, and role-based Turkish DevExpress screens.
+- **Evidence**. Clean Restore and Build passed with 0 errors and DevExpress DX1000. Final xUnit: 16 PASS, 0 FAIL, 0 SKIP. V3-T13 and V3-T14 passed. Visual Studio F5 on trusted HTTPS port 7147, health checks, WinForms connectivity and the CatalogWorkspace Designer opening passed. The physical desktop and xUnit both tested actual DevExpress controls. [Evidence and limitations](PHASE_04_REPORT.md)
+- **Data**. Encrypted backup and isolated restore verified before applying `20261213171151_CatalogInventoryV3`. Original row fingerprints match: 36 SKU, 72 balances, 72 opening movements and 936 pieces in 4 locations, 7 roles and no users in development. No changes to old Neon or other Docker projects.
+- **Pending**. Extended physical DPI, standalone credential-entry automation, a second Windows device and DevExpress redistribution are NOT RUN. A second Windows device remains in Phase 11. DX1000 remains open.
+- **Closure**. The student authorized publication and Phase 05 after verifying the Phase 04 push. Source and dependency evidence carries forward from the final run above. The workflow changes are documentation and a repository skill. Codex CLI 0.177.4 `skills/list` discovered `smartfashion-selective-testing` under `.agents/skills` and returned it enabled. The skill was applied directly in the running session. Broad final acceptance remains in Phase 11.

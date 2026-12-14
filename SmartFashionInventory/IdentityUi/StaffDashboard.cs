@@ -34,6 +34,16 @@ internal sealed class StaffDashboard : XtraForm
             AutoSizeMode = LabelAutoSizeMode.Vertical
         });
         var actions = StaffUi.Actions(layout);
+        if (profile.Permissions.Any(p => p is InventoryPermissions.CatalogRead or InventoryPermissions.InventoryRead))
+        {
+            var inventory = StaffUi.Button("Katalog ve Stok", primary: true);
+            inventory.Click += (_, _) =>
+            {
+                using var window = new InventoryUi.CatalogWorkspace(client, profile);
+                window.ShowDialog(this);
+            };
+            actions.Controls.Add(inventory);
+        }
         if (profile.Permissions.Any(p => p is StaffPermissions.Review or StaffPermissions.Employees or StaffPermissions.History or StaffPermissions.Delegate))
         {
             var manage = StaffUi.Button("Çalışan Yönetimi", primary: true);

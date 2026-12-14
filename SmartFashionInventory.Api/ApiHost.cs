@@ -9,6 +9,7 @@ using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using SmartFashionInventory.Api.Infrastructure;
 using SmartFashionInventory.Api.Identity;
+using SmartFashionInventory.Api.Inventory;
 using SmartFashionInventory.Core.Domain;
 using SmartFashionInventory.Contracts;
 
@@ -39,6 +40,7 @@ public static class ApiHost
         builder.Services.AddSingleton<UnknownStaffPassword>();
         builder.Services.AddSingleton(timeProvider ?? TimeProvider.System);
         builder.Services.AddScoped<StaffIdentity>();
+        builder.Services.AddScoped<CatalogService>();
         builder.Services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -71,7 +73,8 @@ public static class ApiHost
                     context.Response.Headers.CacheControl = "no-store";
                     if (context.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>()
                         is { IsReadOnly: false } limit)
-                        limit.MaxRequestBodySize = 32_768;
+                        limit.MaxRequestBodySize = context.GetEndpoint()?.Metadata.GetMetadata<ProductImageUpload>() is null
+                            ? 32_768 : 1_400_000;
                 }
 
                 await next(context);
@@ -85,6 +88,7 @@ public static class ApiHost
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapStaffIdentity();
+        app.MapCatalogInventory();
 
         app.MapGet(ServiceHealth.LivePath, (HttpContext context) =>
         {

@@ -1,0 +1,284 @@
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using SmartFashionInventory.Api.Identity;
+using SmartFashionInventory.Api.Infrastructure;
+using SmartFashionInventory.Contracts;
+using SmartFashionInventory.Core.Domain;
+
+namespace SmartFashionInventory.Api.Inventory;
+
+internal sealed partial class CatalogService(InventoryDbContext db, StaffIdentity identity, TimeProvider clock)
+{
+    private DateTimeOffset Now => clock.GetUtcNow();
+
+    internal async Task<CatalogOptions> OptionsAsync(string hash, CancellationToken stop)
+    {
+        var actor = await identity.InventoryActorAsync(hash, stop);
+        var scope = actor.Profile.Permissions.Where(p => p is InventoryPermissions.CatalogRead or InventoryPermissions.InventoryRead)
+            .SelectMany(actor.Scope).Distinct().ToHashSet();
+        if (!actor.Profile.Permissions.Contains(InventoryPermissions.CatalogRead) && !actor.Profile.Permissions.Contains(InventoryPermissions.InventoryRead))
+            throw StaffFailure.Denied();
+
+        var categories = await db.Set<Category>().AsNoTracking().OrderBy(c => c.NameKey)
+            .Select(c => new CatalogChoice(c.Id, "category", c.Name, c.IsActive)).ToArrayAsync(stop);
+        var choices = await db.Set<CatalogValue>().AsNoTracking().OrderBy(c => c.NameKey).ToArrayAsync(stop);
+        CatalogChoice[] Of(CatalogKind kind) => choices.Where(c => c.Kind == kind)
+            .Select(c => new CatalogChoice(c.Id, KindText(kind), c.Name, c.IsActive)).ToArray();
+        return new CatalogOptions(categories, Of(CatalogKind.Brand), Of(CatalogKind.Size), Of(CatalogKind.Color),
+            actor.Profile.Locations.Where(l => scope.Contains(l.Id)).ToArray());
+    }
+
+    internal async Task<PageResult<CatalogProduct>> ProductsAsync(string hash, InventoryQuery input, CancellationToken stop)
+    {
+        var actor = await identity.InventoryActorAsync(hash, stop);
+        var products = FilterProducts(Products(actor, input.LocationId), input);
+        if (input.Low is bool low)
+        {
+            var sites = LocationScope(actor, InventoryPermissions.CatalogRead, input.LocationId);
+            products = products.Where(p => db.Stocks.Any(s => s.ProductId == p.Id && sites.Contains(s.LocationId) &&
+                (s.OnHand - s.Reserved <= s.LowStockThreshold) == low));
+        }
+
+        var ordered = input.Sort switch
+        {
+            "price" => Sort(products, p => p.SalePriceKurus, input.Desc == true),
+            "sku" => Sort(products, p => p.Sku, input.Desc == true),
+            "updated" => Sort(products, p => p.UpdatedAt ?? p.CreatedAt, input.Desc == true),
+            _ => Sort(products, p => p.NameKey, input.Desc == true)
+        };
+        return await PageAsync(Project(ordered.ThenBy(p => p.Id)), input, stop);
+    }
+
+    private static IQueryable<Product> FilterProducts(IQueryable<Product> products, InventoryQuery input)
+    {
+        var term = SearchTerm(input.Q);
+        var codeTerm = (input.Q?.Trim() ?? "").ToUpperInvariant();
+        if (term != "") products = products.Where(p => p.NameKey.Contains(term) || p.Sku.Contains(codeTerm) ||
+            p.StyleCode.Contains(codeTerm) || p.Barcode != null && p.Barcode.Contains(codeTerm) ||
+            p.BrandOption != null && p.BrandOption.NameKey.Contains(term));
+        if (input.ProductId is int id) products = products.Where(p => p.Id == id);
+        if (input.CategoryId is int category) products = products.Where(p => p.CategoryId == category);
+        if (input.BrandId is int brand) products = products.Where(p => p.BrandOptionId == brand);
+        if (input.SizeId is int size) products = products.Where(p => p.SizeOptionId == size);
+        if (input.ColorId is int color) products = products.Where(p => p.ColorOptionId == color);
+        if (input.Active is bool active) products = products.Where(p => p.IsActive == active);
+        return products;
+    }
+
+    internal async Task<CatalogProduct> ProductAsync(string hash, int id, int? locationId, CancellationToken stop)
+    {
+        var actor = await identity.InventoryActorAsync(hash, stop);
+        return await ProductReadAsync(actor, id, locationId, stop);
+    }
+
+    private async Task<CatalogProduct> ProductReadAsync(StaffActor actor, int id, int? location, CancellationToken stop) =>
+        await Project(Products(actor, location).Where(p => p.Id == id)).SingleOrDefaultAsync(stop) ?? throw StaffFailure.Missing();
+
+    private IQueryable<CatalogProduct> Project(IQueryable<Product> query) => query.Select(p =>
+        new CatalogProduct(p.Id, p.StyleCode, p.Sku, p.Name, p.Barcode, p.CategoryId, p.Category.Name,
+            p.BrandOptionId, p.BrandOption == null ? p.Brand : p.BrandOption.Name, p.ProductType,
+            p.SizeOptionId, p.SizeOption == null ? p.Size : p.SizeOption.Name,
+            p.ColorOptionId, p.ColorOption == null ? p.Color : p.ColorOption.Name, p.Description,
+            p.SalePriceKurus, p.IsActive, db.Set<ProductImage>().Any(i => i.ProductId == p.Id), p.CreatedAt, p.UpdatedAt, p.Version));
+
+    private IQueryable<Product> Products(StaffActor actor, int? location)
+    {
+        var sites = LocationScope(actor, InventoryPermissions.CatalogRead, location);
+        var products = db.Products.AsNoTracking();
+        return actor.IsOwner && location is null ? products
+            : products.Where(p => db.Stocks.Any(s => s.ProductId == p.Id && sites.Contains(s.LocationId)));
+    }
+
+    internal async Task<CatalogProduct> SaveProductAsync(string hash, int? id, SaveCatalogProduct input, CancellationToken stop) =>
+        await WriteAsync(hash, async actor =>
+        {
+            actor.DemandOwner();
+            actor.Scope(InventoryPermissions.ManageCatalog);
+            var sku = Code(input.Sku);
+            var style = Code(input.StyleCode);
+            var name = Required(input.Name, 160);
+            var type = Required(input.ProductType, 80);
+            var notes = Optional(input.Description, 1000);
+            var barcode = Optional(input.Barcode, 32)?.ToUpperInvariant();
+            if (barcode is not null && (!AsciiCode(barcode) || barcode.Length < 4))
+                throw StaffFailure.Invalid("Barkod biçimi geçersiz.");
+            if (input.SalePriceKurus is < 0 or > 100_000_000_000)
+                throw StaffFailure.Invalid("Satış fiyatı geçerli bir kuruş tutarı olmalıdır.");
+
+            var product = id is int key ? await FindProductAsync(key, stop) : null;
+            if (product is not null && product.Version != input.ExpectedVersion)
+                throw Stale();
+            if (product is null && input.ExpectedVersion.HasValue)
+                throw StaffFailure.Invalid("Yeni ürün için sürüm gönderilemez.");
+            if (product is not null && sku != product.Sku && (await db.Movements.AnyAsync(m => m.ProductId == product.Id, stop)
+                || await db.Set<InventoryAdjustment>().AnyAsync(a => a.ProductId == product.Id, stop)))
+                throw StaffFailure.Conflict("Geçmişi olan ürünün SKU değeri değiştirilemez.");
+
+            var category = await db.Set<Category>().FindAsync([input.CategoryId], stop);
+            if (category is null || (!category.IsActive && product?.CategoryId != input.CategoryId))
+                throw StaffFailure.Invalid("Geçerli kategori seçin.");
+            var brand = await ChoiceAsync(input.BrandId, CatalogKind.Brand, product?.BrandOptionId, stop);
+            var size = await ChoiceAsync(input.SizeId, CatalogKind.Size, product?.SizeOptionId, stop);
+            var color = await ChoiceAsync(input.ColorId, CatalogKind.Color, product?.ColorOptionId, stop);
+
+            if (product is null)
+            {
+                product = new Product { Sku = sku, Name = name, Size = size.Name, Color = color.Name, Brand = brand.Name, CreatedAt = Now };
+                db.Products.Add(product);
+            }
+            product.Sku = sku;
+            product.StyleCode = style;
+            product.Name = name;
+            product.NameKey = CatalogText.Key(name);
+            product.Barcode = barcode;
+            product.CategoryId = category.Id;
+            product.BrandOptionId = brand.Id;
+            product.SizeOptionId = size.Id;
+            product.ColorOptionId = color.Id;
+            (product.Brand, product.Size, product.Color) = (brand.Name, size.Name, color.Name);
+            product.ProductType = type;
+            product.Description = notes;
+            product.SalePriceKurus = input.SalePriceKurus;
+            product.UpdatedAt = Now;
+            await db.SaveChangesAsync(stop);
+            Audit(id.HasValue ? "catalog-product-edited" : "catalog-product-created", actor, $"catalog:product:{product.Id}");
+            return await ProductReadAsync(actor, product.Id, null, stop);
+        }, stop);
+
+    internal async Task<CatalogProduct> ProductStatusAsync(string hash, int id, SetCatalogStatus input, CancellationToken stop) =>
+        await WriteAsync(hash, async actor =>
+        {
+            actor.DemandOwner();
+            var product = await FindProductAsync(id, stop);
+            if (product.Version != input.ExpectedVersion) throw Stale();
+            product.SetActivity(input.Active, Now);
+            Audit(input.Active ? "catalog-product-activated" : "catalog-product-archived", actor, $"catalog:product:{id}");
+            await db.SaveChangesAsync(stop);
+            return await ProductReadAsync(actor, id, null, stop);
+        }, stop);
+
+    internal async Task<CatalogChoice> SaveChoiceAsync(string hash, string kind, int? id, SaveCatalogChoice input, CancellationToken stop) =>
+        await WriteAsync(hash, async actor =>
+        {
+            actor.DemandOwner();
+            var name = Required(input.Name, kind == "size" ? 32 : kind == "color" ? 50 : 80);
+            if (kind == "category")
+            {
+                var item = id is int categoryId ? await db.Set<Category>().FindAsync([categoryId], stop) ?? throw StaffFailure.Missing()
+                    : new Category { Name = name };
+                if (!id.HasValue) db.Add(item);
+                (item.Name, item.NameKey, item.IsActive) = (name, CatalogText.Key(name), input.Active);
+                await db.SaveChangesAsync(stop);
+                Audit("catalog-choice-saved", actor, $"catalog:category:{item.Id}");
+                return new CatalogChoice(item.Id, kind, item.Name, item.IsActive);
+            }
+
+            var type = kind switch
+            {
+                "brand" => CatalogKind.Brand, "size" => CatalogKind.Size, "color" => CatalogKind.Color,
+                _ => throw StaffFailure.Invalid("Geçersiz katalog türü.")
+            };
+            var value = id is int valueId ? await db.Set<CatalogValue>().FindAsync([valueId], stop) ?? throw StaffFailure.Missing()
+                : new CatalogValue(type, name);
+            if (value.Kind != type) throw StaffFailure.Missing();
+            if (!id.HasValue) db.Add(value);
+            value.Set(name, input.Active);
+            await db.SaveChangesAsync(stop);
+            Audit("catalog-choice-saved", actor, $"catalog:{kind}:{value.Id}");
+            return new CatalogChoice(value.Id, kind, value.Name, value.IsActive);
+        }, stop);
+
+    internal async Task<ProductImagePayload> ImageAsync(string hash, int id, int? location, CancellationToken stop)
+    {
+        var actor = await identity.InventoryActorAsync(hash, stop);
+        var query = from product in Products(actor, location)
+                    join image in db.Set<ProductImage>().AsNoTracking() on product.Id equals image.ProductId
+                    where product.Id == id
+                    select image.Png;
+        return new ProductImagePayload(await query.SingleOrDefaultAsync(stop) ?? throw StaffFailure.Missing());
+    }
+
+    internal async Task SaveImageAsync(string hash, int id, ProductImagePayload input, CancellationToken stop)
+    {
+        // CPU-bound inspection runs before acquiring the shared database write lock.
+        var actor = await identity.InventoryActorAsync(hash, stop);
+        actor.DemandOwner();
+        var clean = CatalogPng.Clean(input.Png);
+        await WriteAsync(hash, async current =>
+        {
+            current.DemandOwner();
+            var product = await FindProductAsync(id, stop);
+            var image = await db.Set<ProductImage>().FindAsync([id], stop);
+            if (image is null)
+            {
+                image = new ProductImage { ProductId = id };
+                db.Add(image);
+            }
+            image.Replace(clean);
+            product.UpdatedAt = Now;
+            Audit("catalog-image-saved", current, $"catalog:product:{id}");
+            return true;
+        }, stop);
+    }
+
+    private async Task<T> WriteAsync<T>(string hash, Func<StaffActor, Task<T>> action, CancellationToken stop)
+    {
+        try { return await identity.InventoryWriteAsync(hash, action, stop); }
+        catch (DbUpdateConcurrencyException) { throw Stale(); }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" })
+        {
+            throw StaffFailure.Conflict("SKU, barkod, varyant, katalog adı veya işlem anahtarı zaten kullanılıyor.");
+        }
+    }
+
+    private async Task<Product> FindProductAsync(int id, CancellationToken stop) =>
+        await db.Products.FindAsync([id], stop) ?? throw StaffFailure.Missing();
+
+    private async Task<CatalogValue> ChoiceAsync(int id, CatalogKind kind, int? previous, CancellationToken stop)
+    {
+        var item = await db.Set<CatalogValue>().FindAsync([id], stop);
+        return item is not null && item.Kind == kind && (item.IsActive || id == previous)
+            ? item : throw StaffFailure.Invalid("Geçerli marka, beden ve renk seçin.");
+    }
+
+    private static int[] LocationScope(StaffActor actor, string permission, int? site)
+    {
+        var scope = actor.Scope(permission);
+        return site is int id ? (scope.Contains(id) ? [id] : throw StaffFailure.Denied()) : scope;
+    }
+
+    private static async Task<PageResult<T>> PageAsync<T>(IQueryable<T> items, InventoryQuery input, CancellationToken stop)
+    {
+        var page = input.Page ?? 1;
+        var size = input.PageSize ?? 25;
+        if (page is < 1 or > 100_000 || size is < 1 or > 100)
+            throw StaffFailure.Invalid("Sayfa veya sayfa boyutu geçersiz.");
+        var count = await items.CountAsync(stop);
+        var rows = await items.Skip((page - 1) * size).Take(size).ToArrayAsync(stop);
+        return new PageResult<T>(rows, count, page, size);
+    }
+
+    private static IOrderedQueryable<T> Sort<T, TKey>(IQueryable<T> values, Expression<Func<T, TKey>> key, bool desc) =>
+        desc ? values.OrderByDescending(key) : values.OrderBy(key);
+    private static string SearchTerm(string? value) => CatalogText.Key(Optional(value, 80) ?? "");
+    private static string Code(string? value)
+    {
+        var code = Required(value, 48).ToUpperInvariant();
+        return AsciiCode(code) ? code : throw StaffFailure.Invalid("SKU veya model kodu geçersiz.");
+    }
+    private static bool AsciiCode(string value) => value.Length > 0 && value[0] != '-' &&
+        value.All(c => c is >= '0' and <= '9' or >= 'A' and <= 'Z' or '-');
+    private static string Required(string? value, int size) => Optional(value, size) ?? throw StaffFailure.Invalid("Zorunlu alan boş.");
+    private static string? Optional(string? value, int size)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var text = value.Trim();
+        if (text.Length > size || text.Any(char.IsControl)) throw StaffFailure.Invalid("Metin biçimi veya uzunluğu geçersiz.");
+        return text;
+    }
+    private static string KindText(CatalogKind kind) => kind.ToString().ToLowerInvariant();
+    private static StaffFailure Stale() => StaffFailure.Conflict("Kayıt değişti. Güncel veriyi yükleyin.");
+    private void Audit(string action, StaffActor actor, string reference, int? location = null) =>
+        db.AuditLogs.Add(new AuditLog { Action = action, ActorUserId = actor.User.Id, Reference = reference, LocationId = location, OccurredAt = Now });
+}

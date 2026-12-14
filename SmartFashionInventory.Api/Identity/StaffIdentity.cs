@@ -196,6 +196,17 @@ internal sealed partial class StaffIdentity
                       select session).SingleOrDefaultAsync(stop);
     }
 
+    internal async Task<StaffActor> InventoryActorAsync(string hash, CancellationToken stop) =>
+        (await RequireSessionAsync(hash, stop)).Actor;
+
+    internal Task<T> InventoryWriteAsync<T>(string hash, Func<StaffActor, Task<T>> action, CancellationToken stop) =>
+        WriteAsync(async () =>
+        {
+            // Re-read tracked identity after the lock so a concurrent role or session change takes effect.
+            _db.ChangeTracker.Clear();
+            return await action(await InventoryActorAsync(hash, stop));
+        }, stop);
+
     private async Task<(UserSession Session, StaffActor Actor)> RequireSessionAsync(string hash, CancellationToken stop)
     {
         var session = await ActiveSessionAsync(hash, stop) ?? throw StaffFailure.Unauthenticated();

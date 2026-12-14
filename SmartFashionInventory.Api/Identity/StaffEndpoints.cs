@@ -79,6 +79,6 @@ internal static class StaffEndpoints
             staff.AcceptTransferAsync(Hash(http), input, ct)).RequireRateLimiting("staff-sensitive");
     }
 
-    private static string Hash(HttpContext http) =>
+    internal static string Hash(HttpContext http) =>
         http.User.FindFirst(StaffAuthenticationHandler.AccessClaim)?.Value ?? throw StaffFailure.Unauthenticated();
 }

@@ -39,6 +39,9 @@ internal sealed class StaffApiClient(HttpClient http)
     public async Task<T> PostAsync<T>(string path, object input) where T : class =>
         await AuthorizedAsync<T>(HttpMethod.Post, path, input) ?? throw new InvalidOperationException("Sunucu yanıtı eksik.");
 
+    public async Task<T> CommandAsync<T>(HttpMethod method, string path, object input, Guid? key = null) where T : class =>
+        await AuthorizedAsync<T>(method, path, input, key) ?? throw new InvalidOperationException("Sunucu yanıtı eksik.");
+
     public async Task SendAsync(HttpMethod method, string path, object input) =>
         await AuthorizedAsync<object>(method, path, input);
 
@@ -67,7 +70,7 @@ internal sealed class StaffApiClient(HttpClient http)
 
     public void ForgetSession() => _session = null;
 
-    private async Task<T?> AuthorizedAsync<T>(HttpMethod method, string path, object? input) where T : class
+    private async Task<T?> AuthorizedAsync<T>(HttpMethod method, string path, object? input, Guid? key = null) where T : class
     {
         await _sessionGate.WaitAsync();
         try
@@ -75,13 +78,13 @@ internal sealed class StaffApiClient(HttpClient http)
             await EnsureFreshAsync();
             try
             {
-                return await RequestAsync<T>(method, path, input, _session!.AccessToken);
+                return await RequestAsync<T>(method, path, input, _session!.AccessToken, key);
             }
             catch (StaffApiException error) when (error.Status == HttpStatusCode.Unauthorized && error.Code != "invalid_credentials")
             {
                 // This response is generated before the protected operation reaches a commit.
                 await RenewAsync();
-                return await RequestAsync<T>(method, path, input, _session!.AccessToken);
+                return await RequestAsync<T>(method, path, input, _session!.AccessToken, key);
             }
         }
         finally
@@ -115,13 +118,15 @@ internal sealed class StaffApiClient(HttpClient http)
         }
     }
 
-    private async Task<T?> RequestAsync<T>(HttpMethod method, string path, object? input, string? token) where T : class
+    private async Task<T?> RequestAsync<T>(HttpMethod method, string path, object? input, string? token, Guid? key = null) where T : class
     {
         using var request = new HttpRequestMessage(method, "/api/v1" + path);
         if (input is not null)
             request.Content = JsonContent.Create(input);
         if (token is not null)
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        if (key is Guid requestKey)
+            request.Headers.Add("Idempotency-Key", requestKey.ToString("D"));
 
         using var deadline = new CancellationTokenSource(http.Timeout);
         try

@@ -151,7 +151,7 @@
 | Phase 01 — Project Setup & Security | **Approved**. ترخيص DevExpress واختبارات القاعدة والمصادقة الفعلية تظل للمتابعة. |
 | Phase 02 — PostgreSQL & Central API Foundation | **Approved (local scope)**. [التنفيذ والاختبارات](PHASE_02_REPORT.md). اختبار الجهازين `NOT RUN` ومؤجل إلى Phase 11. |
 | Phase 03 — Authentication & RBAC | **Approved (local scope)**. التسجيل، مسارا الدخول، الحساب الرئيسي، التوصيات والتفويض. [تقرير القبول](PHASE_03_REPORT.md) |
-| Phase 04 — Catalog & Inventory | الكتالوج والأرصدة متعددة المواقع والحركات. |
+| Phase 04 — Catalog & Inventory | الكتالوج والأرصدة متعددة المواقع والحركات. **Closed (local verification)**. [تقرير الاختبارات](PHASE_04_REPORT.md) |
 | Phase 05 — Internal Stock Requests | طلبات التزويد والحجز والشحن والاستلام الجزئي. |
 | Phase 06 — Purchasing & Suppliers | الموردون وأوامر الشراء والاستلام المعتمد. |
 | Phase 07 — Sales & Cashier | طلبات البائع والكاشير وتسجيل البيع مرة واحدة والمرتجع. |
@@ -161,7 +161,7 @@
 | Phase 11 — Testing & Optimization | تحقق من جهازَي Windows مستقلين عبر API وPostgreSQL، واختبارات التزامن والأمان والتعافي والأداء. |
 | Phase 12 — Final Delivery | توثيق وعرض وتسليم مطابقان لشروط المقرر. |
 
-[خطة المراحل التفصيلية](PHASES.md) تحدد بوابات القبول. لكل مرحلة طلب صريح مستقل. اعتمد الطالب اختبارات Phase 02 المحلية. اختبار جهازَي Windows مستقلين مؤجل إلى Phase 11. اعتمد الطالب Phase 03 ضمن نطاق الاختبارات المحلية الذاتية، ويحتاج بدء Phase 04 إلى إذن صريح.
+[خطة المراحل التفصيلية](PHASES.md) تحدد بوابات القبول. لكل مرحلة طلب صريح مستقل. اعتمد الطالب اختبارات Phase 02 المحلية. اختبار جهازَي Windows مستقلين مؤجل إلى Phase 11. اعتمد الطالب Phase 03 ضمن نطاق الاختبارات المحلية الذاتية، وأُغلقت Phase 04 ضمن التحقق المحلي. أذن الطالب ببدء Phase 05 بعد رفع Phase 04.
 
 ## 9. نقاط المراجعة النهائية
 

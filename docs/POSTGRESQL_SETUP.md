@@ -1,4 +1,4 @@
-# إعداد PostgreSQL وVisual Studio — Phase 02 وPhase 03
+# إعداد PostgreSQL وVisual Studio — Phase 02 إلى Phase 04
 
 تُستخدم PostgreSQL مستقلة بأسماء صغيرة تبدأ بـ `sfi_v3_`. في هذه المرحلة اختُبرت صورة `postgres:16` المحلية على loopback، ونسخت قاعدة التطوير واستعيدت إلى قاعدة منفصلة. اتصال Neon القديمة وترقية سجلاتها يحتاجان موافقة مستقلة. [نتائج المصالحة](DB_CONVERSION_REPORT.md)
 
@@ -90,3 +90,23 @@ GRANT USAGE ON SEQUENCE sfi_v3."Users_Id_seq", sfi_v3."UserPermissions_Id_seq",
 ~~~
 
 تظل صلاحيات تعديل المخزون وDDL وتغيير سجلات التدقيق خارج دور التشغيل. افحص الاتصال بالهوية التشغيلية الحالية من `/health/ready` و`/api/v1/auth/registration-options` بعد تشغيل API.
+
+## ترحيل وصلاحيات Phase 04
+
+يتطلب مخطط Phase 04 الترحيل `20261213171151_CatalogInventoryV3`. عند ترقية قاعدة موجودة، أنشئ نسخة قبل الترحيل، واستعدها في قاعدة منفصلة، وجرّب الترحيل هناك، وقارن الأعداد وبصمات الحقول الأصلية. اتبع إجراء `db migrate` أعلاه بهوية الترحيل الصريحة. يُفصل اعتماد الخدمة على User Secrets عن هوية المالك أو الترحيل. أضف منح Phase 04 التالية بعد منح Phase 03 للمخطط `sfi_v3` بصفة مالك المخطط.
+
+~~~sql
+BEGIN;
+GRANT SELECT ON sfi_v3."Categories", sfi_v3."CatalogValues", sfi_v3."ProductImages", sfi_v3."InventoryStocks", sfi_v3."StockMovements", sfi_v3."InventoryAdjustments" TO sfi_v3_runtime;
+GRANT INSERT ON sfi_v3."Products", sfi_v3."Categories", sfi_v3."CatalogValues", sfi_v3."ProductImages", sfi_v3."InventoryStocks", sfi_v3."InventoryAdjustments" TO sfi_v3_runtime;
+GRANT INSERT ("ProductId","LocationId","Reference","Kind","Before","After","Delta","ActorUserId","OccurredAt","Reason","Document","OriginalMovementId") ON sfi_v3."StockMovements" TO sfi_v3_runtime;
+GRANT UPDATE ("Name","NameKey","IsActive") ON sfi_v3."Categories", sfi_v3."CatalogValues" TO sfi_v3_runtime;
+GRANT UPDATE ("Sku","Name","NameKey","Barcode","StyleCode","CategoryId","Brand","Size","Color","BrandOptionId","SizeOptionId","ColorOptionId","ProductType","Description","SalePriceKurus","IsActive","UpdatedAt") ON sfi_v3."Products" TO sfi_v3_runtime;
+GRANT UPDATE ("Png") ON sfi_v3."ProductImages" TO sfi_v3_runtime;
+GRANT UPDATE ("OnHand","LowStockThreshold") ON sfi_v3."InventoryStocks" TO sfi_v3_runtime;
+GRANT UPDATE ("Status","DecidedBy","DecidedAt","DecisionKey","DecisionReason","MovementId","ResultOnHand") ON sfi_v3."InventoryAdjustments" TO sfi_v3_runtime;
+GRANT USAGE ON SEQUENCE sfi_v3."Products_Id_seq", sfi_v3."Categories_Id_seq", sfi_v3."CatalogValues_Id_seq", sfi_v3."StockMovements_Id_seq", sfi_v3."InventoryAdjustments_Id_seq" TO sfi_v3_runtime;
+COMMIT;
+~~~
+
+صلاحيات التشغيل تستبعد تعديل العمود `Reserved` وتعديل أو حذف `StockMovements` وإنشاء كائنات المخطط. افحص `/health/ready` عند تشغيل API، وتحقق من الكتالوج باستخدام حساب اصطناعي على قاعدة اختبار عند اختبار منحة الكتابة. قاعدة التطوير بقيت دون مدير دائم. [أدلة الترقية والاستعادة](PHASE_04_REPORT.md)

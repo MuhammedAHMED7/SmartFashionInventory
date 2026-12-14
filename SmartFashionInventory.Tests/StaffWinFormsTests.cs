@@ -17,11 +17,19 @@ using SmartFashionInventory.Api.Infrastructure;
 using SmartFashionInventory.Contracts;
 using SmartFashionInventory.Core.Domain;
 using SmartFashionInventory.IdentityUi;
+using SmartFashionInventory.InventoryUi;
 using SmartFashionInventory.Services;
 using Xunit;
 
 namespace SmartFashionInventory.Tests;
 
+[CollectionDefinition(DesktopTestCollection.Name, DisableParallelization = true)]
+public sealed class DesktopTestCollection
+{
+    public const string Name = "Interactive WinForms";
+}
+
+[Collection(DesktopTestCollection.Name)]
 public sealed class StaffWinFormsTests
 {
     private const string OwnerConnection = "SFI_V3_UI_TEST_ADMIN_CONNECTION";
@@ -200,6 +208,7 @@ public sealed class StaffWinFormsTests
                 Assert.Equal(100, Rows<IdentityAuditRow>(SelectPage(tabs, "İşlem Geçmişi")).Length);
             });
 
+            await CheckCatalogWorkspaceAsync(managerDashboard);
             Click(managerDashboard, "Çıkış Yap");
             Assert.True(managerDashboard.IsDisposed);
             foreach (var employee in applicants)
@@ -293,6 +302,9 @@ public sealed class StaffWinFormsTests
               sfi_v3."EmployeeRequestReviews", sfi_v3."StoreAuthority", sfi_v3."StaffSessions",
               sfi_v3."StaffSessionRefreshes", sfi_v3."AuthorityTransfers" TO {role};
             GRANT DELETE ON sfi_v3."UserLocationAssignments" TO {role};
+            GRANT SELECT ON sfi_v3."Categories", sfi_v3."CatalogValues", sfi_v3."ProductImages", sfi_v3."InventoryStocks" TO {role};
+            GRANT INSERT ON sfi_v3."Products" TO {role};
+            GRANT USAGE ON SEQUENCE sfi_v3."Products_Id_seq" TO {role};
             GRANT USAGE ON SEQUENCE sfi_v3."Users_Id_seq", sfi_v3."UserPermissions_Id_seq",
               sfi_v3."EmployeeRequests_Id_seq", sfi_v3."AuditLogs_Id_seq" TO {role};
             """, connection);
@@ -320,19 +332,28 @@ public sealed class StaffWinFormsTests
 
     private static void CheckIdentityFormElements(StaffApiClient client, RegistrationOptions choices)
     {
-        using var personnel = new StaffLoginForm(client, management: false);
-        using var management = new StaffLoginForm(client, management: true);
-        using var registration = new StaffRegistrationForm(client, choices);
-        personnel.Show();
-        management.Show();
-        registration.Show();
+        using (var personnel = new StaffLoginForm(client, management: false))
+        {
+            personnel.Show();
+            Assert.Equal("Personel Girişi", personnel.Text);
+            Assert.NotNull(Button(personnel, "Kaydol"));
+            Assert.True(Field<TextEdit>(personnel, "Şifre").Properties.UseSystemPasswordChar);
+            AssertButtonsFit(personnel);
+        }
+        Console.WriteLine("WinForms: personnel sign-in rendered");
 
-        Assert.Equal("Personel Girişi", personnel.Text);
-        Assert.Equal("Yönetim Girişi", management.Text);
-        Assert.NotNull(Button(personnel, "Kaydol"));
-        Assert.DoesNotContain(Elements(management), control => control.Text == "Kaydol");
-        Assert.True(Field<TextEdit>(personnel, "Şifre").Properties.UseSystemPasswordChar);
-        Assert.True(Field<TextEdit>(management, "Şifre").Properties.UseSystemPasswordChar);
+        using (var management = new StaffLoginForm(client, management: true))
+        {
+            management.Show();
+            Assert.Equal("Yönetim Girişi", management.Text);
+            Assert.DoesNotContain(Elements(management), control => control.Text == "Kaydol");
+            Assert.True(Field<TextEdit>(management, "Şifre").Properties.UseSystemPasswordChar);
+            AssertButtonsFit(management);
+        }
+        Console.WriteLine("WinForms: management sign-in rendered");
+
+        using var registration = new StaffRegistrationForm(client, choices);
+        registration.Show();
         Assert.True(Field<TextEdit>(registration, "Şifre").Properties.UseSystemPasswordChar);
         Assert.True(Field<TextEdit>(registration, "Şifre Tekrarı").Properties.UseSystemPasswordChar);
         Assert.NotNull(Field<TextEdit>(registration, "Ad Soyad"));
@@ -340,9 +361,46 @@ public sealed class StaffWinFormsTests
         Assert.NotNull(Field<TextEdit>(registration, "İş E-postası (isteğe bağlı)"));
         Assert.Equal(6, Field<ComboBoxEdit>(registration, "Görev Seçiniz").Properties.Items.Count);
         Assert.NotNull(Field<ComboBoxEdit>(registration, "Reyon / Çalışma Konumu"));
-        AssertButtonsFit(personnel);
-        AssertButtonsFit(management);
         AssertButtonsFit(registration);
+    }
+
+    private static async Task CheckCatalogWorkspaceAsync(StaffDashboard dashboard)
+    {
+        async Task ExerciseAsync()
+        {
+            CatalogWorkspace? workspace = null;
+            try
+            {
+                await EventuallyAsync(() => (workspace = Application.OpenForms.OfType<CatalogWorkspace>().SingleOrDefault()) is not null,
+                    "open DevExpress catalog workspace");
+                var tabs = Elements(workspace!).OfType<XtraTabControl>().Single();
+                var products = SelectPage(tabs, "Ürünler");
+                var grid = Grid(products);
+                await EventuallyAsync(() => tabs.Enabled && grid.DataSource is CatalogProduct[] rows && rows.Length > 0, "catalog rows");
+                Assert.Contains(Elements(workspace!), control => control.Text == "Kritik Stok");
+                Assert.Contains(Elements(workspace!), control => control.Text == "Stok Hareketleri");
+                await EditAsync(workspace!, "Ürün Ekle", "Ürün Ekle", dialog =>
+                {
+                    Field<TextEdit>(dialog, "Ürün Adı").Text = "Açık Deneme Ürünü";
+                    Field<TextEdit>(dialog, "SKU").Text = "UI-P4-001";
+                    Field<TextEdit>(dialog, "Model Kodu").Text = "UI-P4-MODEL";
+                    Field<TextEdit>(dialog, "Ürün Türü").Text = "Gömlek";
+                    Field<TextEdit>(dialog, "Satış Fiyatı (TL)").Text = "10,21";
+                    foreach (var label in new[] { "Kategori", "Marka", "Beden", "Renk" })
+                        Field<ComboBoxEdit>(dialog, label).SelectedIndex = 0;
+                });
+                await EventuallyAsync(() => tabs.Enabled && grid.DataSource is CatalogProduct[] values &&
+                    values.Any(product => product.Sku == "UI-P4-001" && product.SalePriceKurus == 1021), "saved catalog grid row");
+                var levels = SelectPage(tabs, "Stok Durumu");
+                await EventuallyAsync(() => tabs.Enabled && Grid(levels).DataSource is StockRow[] balances && balances.Length > 0, "stock tab navigation");
+            }
+            finally { workspace?.Close(); }
+        }
+
+        var exercise = ExerciseAsync();
+        Click(dashboard, "Katalog ve Stok");
+        await exercise;
+        Assert.Empty(Application.OpenForms.OfType<CatalogWorkspace>());
     }
 
     private static async Task WithManagementWindowAsync(StaffDashboard panel, Func<StaffManagementForm, XtraTabControl, Task> exercise)

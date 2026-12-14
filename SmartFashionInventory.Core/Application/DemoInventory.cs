@@ -19,6 +19,9 @@ public sealed record DemoInventory(
         var sizes = new[] { "XS", "S", "M", "L", "XL", "XXL" };
         var colors = new[] { "Siyah", "Bordo", "Bej", "Lacivert" };
         var models = new[] { "Tişört", "Gömlek", "Pantolon", "Kazak", "Ceket", "Mont" };
+        var brandValues = brands.ToDictionary(name => name, name => new CatalogValue(CatalogKind.Brand, name));
+        var sizeValues = sizes.ToDictionary(name => name, name => new CatalogValue(CatalogKind.Size, name));
+        var colorValues = colors.ToDictionary(name => name, name => new CatalogValue(CatalogKind.Color, name));
         var departments = new[] { ("E", "Erkek"), ("K", "Kadın"), ("C", "Çocuk") };
 
         foreach (var (code, name) in departments)
@@ -28,14 +31,20 @@ public sealed record DemoInventory(
             {
                 Code = code + "-REYON", Name = name + " Reyonu", Kind = LocationKind.Department, Department = department
             };
-            var category = new Category { Name = name };
+            var category = new Category { Name = name, NameKey = CatalogText.Key(name) };
             for (var i = 0; i < 12; i++)
             {
                 var sku = FormattableString.Invariant($"DEMO-{code}-{i + 1:00}");
                 var product = new Product
                 {
                     Sku = sku, Name = name + " " + models[i % models.Length],
-                    Brand = brands[i % brands.Length], Size = sizes[i % sizes.Length], Color = colors[(i + i / 4) % colors.Length],
+                    Brand = brands[(i % 6) % brands.Length], Size = sizes[i % sizes.Length], Color = colors[(i + i / 6) % colors.Length],
+                    StyleCode = FormattableString.Invariant($"DEMO-{code}-MODEL-{(i % models.Length) + 1:00}"),
+                    NameKey = CatalogText.Key(name + " " + models[i % models.Length]), ProductType = models[i % models.Length],
+                    Barcode = FormattableString.Invariant($"2{(Array.IndexOf(departments, (code, name)) * 12 + i + 1):000000000000}"),
+                    Description = "Örnek mağaza ürünü.",
+                    BrandOption = brandValues[brands[(i % 6) % brands.Length]], SizeOption = sizeValues[sizes[i % sizes.Length]],
+                    ColorOption = colorValues[colors[(i + i / 6) % colors.Length]],
                     Category = category, PurchasePriceKurus = 12_500 + i * 1100, SalePriceKurus = 19_900 + i * 1700
                 };
                 var warehouseStock = new InventoryStock(product, depot, 15 + i, 5);

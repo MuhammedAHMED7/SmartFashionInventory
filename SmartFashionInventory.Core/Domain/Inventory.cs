@@ -7,7 +7,9 @@ public abstract class Entity
 
 public sealed class Category : Entity
 {
-    public required string Name { get; init; }
+    public required string Name { get; set; }
+    public string NameKey { get; set; } = "";
+    public bool IsActive { get; set; } = true;
 }
 
 public sealed class Department : Entity
@@ -29,16 +31,32 @@ public sealed class InventoryLocation : Entity
 
 public sealed class Product : Entity
 {
-    public required string Sku { get; init; }
-    public required string Name { get; init; }
-    public required string Brand { get; init; }
-    public required string Size { get; init; }
-    public required string Color { get; init; }
-    public required Category Category { get; init; }
-    public int CategoryId { get; private set; }
+    public required string Sku { get; set; }
+    public required string Name { get; set; }
+    public required string Brand { get; set; }
+    public required string Size { get; set; }
+    public required string Color { get; set; }
+    public Category Category { get; set; } = null!;
+    public int CategoryId { get; set; }
     public long PurchasePriceKurus { get; init; }
-    public long SalePriceKurus { get; init; }
+    public long SalePriceKurus { get; set; }
     public bool IsActive { get; private set; } = true;
+    public string StyleCode { get; set; } = "";
+    public string NameKey { get; set; } = "";
+    public string? Barcode { get; set; }
+    public string ProductType { get; set; } = "";
+    public string? Description { get; set; }
+    public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? UpdatedAt { get; set; }
+    public uint Version { get; private set; }
+    public CatalogValue? BrandOption { get; set; }
+    public CatalogValue? SizeOption { get; set; }
+    public CatalogValue? ColorOption { get; set; }
+    public int? BrandOptionId { get; set; }
+    public int? SizeOptionId { get; set; }
+    public int? ColorOptionId { get; set; }
+
+    public void SetActivity(bool active, DateTimeOffset now) => (IsActive, UpdatedAt) = (active, now);
 }
 
 public sealed class InventoryStock
@@ -64,13 +82,40 @@ public sealed class InventoryStock
     public int Reserved { get; private set; }
     public int LowStockThreshold { get; private set; }
     public int Available => OnHand - Reserved;
+
+    public void SetThreshold(int limit)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(limit);
+        LowStockThreshold = limit;
+    }
+
+    internal void Apply(int onHand)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(onHand, Reserved);
+        OnHand = onHand;
+    }
 }
 
-public enum StockMovementKind { Opening = 1 }
+public enum StockMovementKind { Opening = 1, Adjustment = 2, Correction = 3 }
 
 public sealed class StockMovement : Entity
 {
     private StockMovement() { }
+
+    public static StockMovement Adjust(InventoryStock stock, int delta, string reference, int actor, DateTimeOffset now,
+        string reason, string? document, int? originalId)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(delta);
+        var before = stock.OnHand;
+        var after = checked(before + delta);
+        stock.Apply(after);
+        return new StockMovement
+        {
+            Stock = stock, Before = before, After = after, Delta = delta, Reference = reference,
+            Kind = originalId.HasValue ? StockMovementKind.Correction : StockMovementKind.Adjustment,
+            ActorUserId = actor, OccurredAt = now, Reason = reason, Document = document, OriginalMovementId = originalId
+        };
+    }
 
     public StockMovement(InventoryStock stock, string reference, DateTimeOffset occurredAt)
     {
@@ -91,6 +136,9 @@ public sealed class StockMovement : Entity
     public int After { get; private set; }
     public int? ActorUserId { get; private set; }
     public DateTimeOffset OccurredAt { get; private set; }
+    public string? Reason { get; private set; }
+    public string? Document { get; private set; }
+    public int? OriginalMovementId { get; private set; }
 }
 
 public sealed class AuditLog : Entity

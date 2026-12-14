@@ -101,6 +101,8 @@ internal static class StaffUi
         StaffPermissions.History => "İşlem geçmişini görüntüle",
         StaffPermissions.Manage => "Hesap ve görev yönetimi",
         StaffPermissions.Delegate => "Yetki devri",
+        InventoryPermissions.CatalogRead => "Ürünleri görüntüle",
+        InventoryPermissions.InventoryRead => "Konum stoklarını görüntüle",
         _ => permission
     };
 
