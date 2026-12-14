@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant P0 as WinForms
+    participant P1 as ASP.NET Core API
+    participant P2 as PostgreSQL
+    P0->>P1: Personel veya yönetim login
+    P1->>P2: Hesap ve parola özeti
+    P2->>P1: Durum ve rol
+    P1->>P2: Oturum ve denetim kaydı
+    P1->>P0: Süreli oturum ve profil

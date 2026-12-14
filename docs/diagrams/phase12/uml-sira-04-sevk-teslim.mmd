@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant P0 as Depo
+    participant P1 as API
+    participant P2 as PostgreSQL
+    participant P3 as Reyon
+    P0->>P1: Hazırla ve sevk et
+    P1->>P2: Çıkış hareketi ve sevk
+    P3->>P1: Gönderilen partiyi teslim al
+    P1->>P2: Giriş hareketi ve kabul
+    P1->>P3: Kalan miktar ve sürüm

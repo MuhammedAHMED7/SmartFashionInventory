@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph S[SmartFashionInventory]
+    U0(["Hesap onayı, yetki, satın alma ve iade kararı"])
+    U1(["Kayıt ve yetkili iş akışları için öneri"])
+    U2(["Stok talebi ve reyon teslimi"])
+    U3(["Ürün seçimi, beden önerisi ve kasaya gönderim"])
+    U4(["Satış, fiş ve iade isteği"])
+    U5(["Rezervasyon, sevkiyat ve mal kabul"])
+    U6(["Tedarikçi ve satın alma siparişi"])
+  end
+  R0["Mağaza Yöneticisi"] --- U0
+  R1["Yönetici Yardımcısı"] --- U1
+  R2["Reyon Sorumlusu"] --- U2
+  R3["Satıcı"] --- U3
+  R4["Kasiyer"] --- U4
+  R5["Depo Sorumlusu"] --- U5
+  R6["Satın Alma Görevlisi"] --- U6

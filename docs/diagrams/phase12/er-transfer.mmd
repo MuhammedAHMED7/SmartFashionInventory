@@ -1,0 +1,117 @@
+erDiagram
+    Products {
+        integer Id PK
+        character_varying Sku
+        character_varying Size
+        character_varying Color
+        integer CategoryId FK
+        integer BrandOptionId FK
+        integer ColorOptionId FK
+        integer SizeOptionId FK
+        character_varying StyleCode
+    }
+    InventoryLocations {
+        integer Id PK
+        integer DepartmentId FK
+    }
+    Users {
+        integer Id PK
+        integer RoleId FK
+    }
+    Suppliers {
+        integer Id PK
+    }
+    StockRequests {
+        integer Id PK
+        integer FromLocationId FK
+        integer ToLocationId FK
+        integer RequestedBy FK
+    }
+    StockRequestLines {
+        integer Id PK
+        integer RequestId FK
+        integer ProductId FK
+    }
+    PurchaseOrders {
+        integer Id PK
+        integer SupplierId FK
+        integer WarehouseId FK
+        integer CreatedBy FK
+        integer ApprovedBy FK
+    }
+    PurchaseOrderLines {
+        integer Id PK
+        integer OrderId FK
+        integer ProductId FK
+    }
+    StockTransfers {
+        integer Id PK
+        integer RequestId FK
+        integer ShipmentId FK
+        integer ActorId FK
+    }
+    StockTransferLines {
+        integer Id PK
+        integer StockTransferId FK
+        integer RequestLineId FK
+        integer ShipmentLineId FK
+    }
+    PurchaseReceipts {
+        integer Id PK
+        integer OrderId FK
+        integer ReceivedBy FK
+    }
+    PurchaseReceiptLines {
+        integer Id PK
+        integer ReceiptId FK
+        integer OrderId FK
+        integer OrderLineId FK
+        integer MovementId FK
+    }
+    StockRequestEvents {
+        integer Id PK
+        integer RequestId FK
+        integer ActorId FK
+    }
+    PurchaseEvents {
+        integer Id PK
+        integer OrderId FK
+        integer ActorId FK
+        integer ReceiptId FK
+    }
+    StockMovements {
+        integer Id PK
+        integer ProductId FK
+        integer LocationId FK
+        integer ActorUserId FK
+        integer OriginalMovementId FK
+    }
+    PurchaseOrders ||--o{ PurchaseEvents : "OrderId"
+    PurchaseReceipts |o--o{ PurchaseEvents : "OrderId, ReceiptId"
+    Users ||--o{ PurchaseEvents : "ActorId"
+    Products ||--o{ PurchaseOrderLines : "ProductId"
+    PurchaseOrders ||--o{ PurchaseOrderLines : "OrderId"
+    InventoryLocations ||--o{ PurchaseOrders : "WarehouseId"
+    Suppliers ||--o{ PurchaseOrders : "SupplierId"
+    Users |o--o{ PurchaseOrders : "ApprovedBy"
+    Users ||--o{ PurchaseOrders : "CreatedBy"
+    PurchaseOrderLines ||--o{ PurchaseReceiptLines : "OrderId, OrderLineId"
+    PurchaseReceipts ||--o{ PurchaseReceiptLines : "OrderId, ReceiptId"
+    StockMovements ||--o| PurchaseReceiptLines : "MovementId"
+    PurchaseOrders ||--o{ PurchaseReceipts : "OrderId"
+    Users ||--o{ PurchaseReceipts : "ReceivedBy"
+    StockMovements |o--o| StockMovements : "OriginalMovementId"
+    Users |o--o{ StockMovements : "ActorUserId"
+    StockRequests ||--o{ StockRequestEvents : "RequestId"
+    Users ||--o{ StockRequestEvents : "ActorId"
+    Products ||--o{ StockRequestLines : "ProductId"
+    StockRequests ||--o{ StockRequestLines : "RequestId"
+    InventoryLocations ||--o{ StockRequests : "FromLocationId"
+    InventoryLocations ||--o{ StockRequests : "ToLocationId"
+    Users ||--o{ StockRequests : "RequestedBy"
+    StockRequestLines ||--o{ StockTransferLines : "RequestLineId"
+    StockTransferLines |o--o{ StockTransferLines : "ShipmentLineId"
+    StockTransfers ||--o{ StockTransferLines : "StockTransferId"
+    StockRequests ||--o{ StockTransfers : "RequestId"
+    StockTransfers |o--o{ StockTransfers : "ShipmentId"
+    Users ||--o{ StockTransfers : "ActorId"

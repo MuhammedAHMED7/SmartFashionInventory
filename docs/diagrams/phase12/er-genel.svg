@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 590" width="1320" height="590" font-family="Segoe UI, Arial, sans-serif">
+<title>İlişkisel veri modeli</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E7889"/></marker></defs>
+<rect x="0" y="0" width="1320" height="590" rx="0" fill="#F7F8FB" stroke="none"/>
+<rect x="0" y="0" width="8" height="590" rx="0" fill="#B91C35" stroke="none"/>
+<text x="35" y="45" font-size="30" font-weight="700" fill="#141820" text-anchor="start">İlişkisel veri modeli</text>
+<text x="35" y="72" font-size="15" font-weight="400" fill="#4E5A6A" text-anchor="start">Modüller arası bağlar · ayrıntılar dört ER şemasında</text>
+<polyline points="290,205.0 411.0,205.0 411.0,205.0 532,205.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="165.0,270 165.0,320.0 165.0,320.0 165.0,370" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="290,430.0 411.0,430.0 411.0,205.0 532,205.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="659.5,370 659.5,320.0 659.5,320.0 659.5,270" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="1020,430.0 903.5,430.0 903.5,205.0 787,205.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="1147.5,370 1147.5,320.0 1147.5,320.0 1147.5,270" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="787,205.0 903.5,205.0 903.5,205.0 1020,205.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<rect x="40" y="140" width="250" height="130" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="40" y="140" width="250" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="40" y="171" width="250" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="52" y="165" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Kimlik</text>
+<text x="52" y="199" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Users · Roles · Permissions</text>
+<text x="52" y="218" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">EmployeeRequests · StaffSessions</text>
+<rect x="532" y="140" width="255" height="130" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="532" y="140" width="255" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="532" y="171" width="255" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="544" y="165" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Katalog ve stok</text>
+<text x="544" y="199" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Products · InventoryStocks</text>
+<text x="544" y="218" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">InventoryLocations · StockMovements</text>
+<rect x="1020" y="140" width="255" height="130" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="1020" y="140" width="255" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="1020" y="171" width="255" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="1032" y="165" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Bildirim ve denetim</text>
+<text x="1032" y="199" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">AuditLogs · NoticeOutbox</text>
+<text x="1032" y="218" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Notifications · NotificationRecipients</text>
+<rect x="40" y="370" width="250" height="120" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="40" y="370" width="250" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="40" y="401" width="250" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="52" y="395" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">İç tedarik</text>
+<text x="52" y="429" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">StockRequests · StockTransfers</text>
+<text x="52" y="448" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">StockTransferLines</text>
+<rect x="532" y="370" width="255" height="120" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="532" y="370" width="255" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="532" y="401" width="255" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="544" y="395" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Satın alma</text>
+<text x="544" y="429" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Suppliers · PurchaseOrders</text>
+<text x="544" y="448" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PurchaseReceipts</text>
+<rect x="1020" y="370" width="255" height="120" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="1020" y="370" width="255" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="1020" y="401" width="255" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="1032" y="395" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Satış ve iade</text>
+<text x="1032" y="429" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">SaleOrders · RegisterSales</text>
+<text x="1032" y="448" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">SaleSlips · SaleRefunds</text>
+</svg>

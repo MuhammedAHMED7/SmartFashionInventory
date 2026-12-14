@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 465" width="1320" height="465" font-family="Segoe UI, Arial, sans-serif">
+<title>Sevk ve teslim alma</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E7889"/></marker></defs>
+<rect x="0" y="0" width="1320" height="465" rx="0" fill="#F7F8FB" stroke="none"/>
+<rect x="0" y="0" width="8" height="465" rx="0" fill="#B91C35" stroke="none"/>
+<text x="35" y="45" font-size="30" font-weight="700" fill="#141820" text-anchor="start">Sevk ve teslim alma</text>
+<text x="35" y="72" font-size="15" font-weight="400" fill="#4E5A6A" text-anchor="start">UML Sıralama Diyagramı</text>
+<rect x="6.0" y="103" width="198" height="42" rx="7" fill="#242731" stroke="none"/>
+<text x="105.0" y="130" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">Depo</text>
+<polyline points="105.0,145 105.0,427" fill="none" stroke="#BAC1CC" stroke-width="1" stroke-dasharray="5 4"/>
+<rect x="376.0" y="103" width="198" height="42" rx="7" fill="#242731" stroke="none"/>
+<text x="475.0" y="130" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">API</text>
+<polyline points="475.0,145 475.0,427" fill="none" stroke="#BAC1CC" stroke-width="1" stroke-dasharray="5 4"/>
+<rect x="746.0" y="103" width="198" height="42" rx="7" fill="#242731" stroke="none"/>
+<text x="845.0" y="130" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">PostgreSQL</text>
+<polyline points="845.0,145 845.0,427" fill="none" stroke="#BAC1CC" stroke-width="1" stroke-dasharray="5 4"/>
+<rect x="1116.0" y="103" width="198" height="42" rx="7" fill="#242731" stroke="none"/>
+<text x="1215.0" y="130" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">Reyon</text>
+<polyline points="1215.0,145 1215.0,427" fill="none" stroke="#BAC1CC" stroke-width="1" stroke-dasharray="5 4"/>
+<polyline points="105.0,198 475.0,198" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<text x="290.0" y="186" font-size="14" font-weight="600" fill="#252A31" text-anchor="middle">Hazırla ve sevk et</text>
+<polyline points="475.0,253 845.0,253" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<text x="660.0" y="241" font-size="14" font-weight="600" fill="#252A31" text-anchor="middle">Çıkış hareketi ve sevk</text>
+<polyline points="1215.0,308 475.0,308" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<text x="845.0" y="296" font-size="14" font-weight="600" fill="#252A31" text-anchor="middle">Gönderilen partiyi teslim al</text>
+<polyline points="475.0,363 845.0,363" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<text x="660.0" y="351" font-size="14" font-weight="600" fill="#252A31" text-anchor="middle">Giriş hareketi ve kabul</text>
+<polyline points="475.0,418 1215.0,418" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<text x="845.0" y="406" font-size="14" font-weight="600" fill="#252A31" text-anchor="middle">Kalan miktar ve sürüm</text>
+</svg>

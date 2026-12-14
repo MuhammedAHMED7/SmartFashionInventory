@@ -1,0 +1,8 @@
+flowchart LR
+    I["Users · Roles · Permissions"] --> C["Products · InventoryStocks"]
+    I --> T["StockRequests · StockTransfers"]
+    T --> C
+    P["Suppliers · PurchaseOrders · PurchaseReceipts"] --> C
+    S["SaleOrders · RegisterSales · SaleRefunds"] --> C
+    S --> N["AuditLogs · NoticeOutbox · Notifications"]
+    C --> N

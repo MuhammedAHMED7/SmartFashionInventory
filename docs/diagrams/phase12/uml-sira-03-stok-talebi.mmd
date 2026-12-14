@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant P0 as Reyon
+    participant P1 as API
+    participant P2 as PostgreSQL
+    participant P3 as Depo
+    P0->>P1: Taslak oluştur ve gönder
+    P1->>P2: StockRequests ve olay
+    P3->>P1: Miktarları onayla
+    P1->>P2: Belgeyi kilitle ve rezervasyon yap
+    P1->>P3: Onay ve yeni sürüm

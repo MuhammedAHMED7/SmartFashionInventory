@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant P0 as Satın Alma
+    participant P1 as Yönetici
+    participant P2 as API
+    participant P3 as PostgreSQL
+    participant P4 as Depo
+    P0->>P2: Taslak oluştur ve sun
+    P2->>P3: PurchaseOrders ve olay
+    P1->>P2: Miktarlar için onay ver
+    P0->>P2: Sipariş verildi olarak işaretle
+    P4->>P2: Belge ve miktarla mal kabulü
+    P2->>P3: Satın alma hareketi ve kabul

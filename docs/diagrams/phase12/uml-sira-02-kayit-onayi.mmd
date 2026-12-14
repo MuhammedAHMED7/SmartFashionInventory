@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant P0 as Çalışan
+    participant P1 as API
+    participant P2 as PostgreSQL
+    participant P3 as Yönetici
+    P0->>P1: POST /auth/registrations
+    P1->>P2: Users ve EmployeeRequests
+    P3->>P1: Başvuru listesini oku
+    P3->>P1: Hesabı, rolü ve konumu onayla
+    P1->>P2: Karar, atama ve denetim
+    P1->>P3: Karar tamamlandı

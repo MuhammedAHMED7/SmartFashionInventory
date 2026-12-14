@@ -1,17 +1,21 @@
-# تسليم مشروع المقرر — MVP V3 / Phase 12
+# Teslim ve sunum kılavuzu · MVP V3 / Phase 12
 
-احفظ شروط الدكتور ومرجعها المحلي. تظل أوزان التقييم الموضحة في [MVP V2 التاريخية](archive/MVP_V2.md) و[تقرير التدقيق](AUDIT.md) مرجعاً للمقرر. حافظ على C# و.NET 10 وWindows Forms وDevExpress وOOP، والعلاقات الفعلية لقاعدة البيانات. راجع حد الطلاب لموضوع المشروع والموعد مع الدكتور. يركز اعتماد Phase 12 على أدلة المقرر ونسخة العرض. تخص بوابة التثبيت والتحديث والترخيص والدعم للمتاجر [خطة الجاهزية التجارية](COMMERCIAL_READINESS.md).
+Phase 12, **Nesne Tabanlı Programlama** dersi için C# / Visual Studio 2026 / DevExpress WinForms, OOP, ilişkisel veri, CRUD, doğrulama ve AI kullanımını gerçek proje üzerinden belgeler. [Ders uygunluk matrisi](ACADEMIC_REQUIREMENTS_TR.md)
 
-## مخرجات التسليم
+## Akademik teslim paketi
 
-- مستودع GitHub قابل للمراجعة يتضمن كوداً كاملاً، وcommits فعلية ذات معنى بعد الموافقة، وREADME تركياً مع غرض التطبيق ومتطلباته وإعداد DevExpress الآمن ونشر خدمة API على شبكة العرض واتصال العميل وPostgreSQL والترحيلات والنسخ والاختبارات والقيود. راجع الترخيص و`DX1000` قبل العرض والتوزيع.
-- تقرير تركي يضم الغلاف باسم الطالب ورقمه، والملخص والأهداف، والتقنيات، وER الفعلي، وتصميم الأصناف والمخطط الطبقي وUML ومفاهيم OOP، ولقطات من التطبيق، والصعوبات الفعلية والحلول، والنتيجة ومراجع GitHub. وثّق Gemini والاستعانة بـ Codex/UI/UX Pro Max بصدق.
-- سجل اختبار بالمصفوفة [TESTING](TESTING.md) والنتائج الفعلية وبيانات عرض اصطناعية قابلة للاستعادة. ملف الدكتور المحلي والإعدادات والمفاتيح والاعتمادات والنسخ خارج مستودع النشر.
+- Türkçe DOCX ve PDF rapor, Türkçe PowerPoint, gerçek Phase 09–11 ekranları ve kaynak proje.
+- [ER ve UML çizimleri](diagrams/phase12/README.md), SVG ve düzenlenebilir Mermaid, PostgreSQL anahtar listesi.
+- [Kurulum](SETUP_GUIDE_TR.md), [kullanım](USER_GUIDE_TR.md), [Gemini TR/AR](GEMINI_SETUP_TR_AR.md), [20 adımlı sunum](DEMO_SCRIPT_TR.md) ve [savunma soruları](DEFENSE_QA_TR.md).
+- Phase 11 ve V3-T28 kanıtları. Yerel teslime lisanslı ürün DLL'leri, özel veritabanı yedekleri, ders föyü veya sırlar girmez.
 
-## مسار العرض
+## Sunumun hazırlanması
 
-1. أظهر `Kaydol` و`Personel Girişi` و`Yönetim Girişi`، وتهيئة المسؤول الأولى ومسار الاسترداد المدقّق وفق الاختبار المصرح به. استعرض توصية مساعد على طلب الحساب ثم قرار المدير. أظهر حسابات متعددة للدور نفسه ورفض التصعيد.
-2. استعرض الكتالوج وأرصدة مواقع متعددة. اطلب تزويداً من القسم، ثم حجزاً وشحناً واستلاماً جزئياً من المستودع إلى القسم، وبيّن حركة الرصيد.
-3. جهز أمر شراء لمورد واعتمده وسجل استلامه. أرسل كبائع طلب بيع إلى طابور الكاشير، ثم ثبّته مرة واحدة، واعرض الإيصال والمرتجع والإشعار وسجل التدقيق. راجع تقارير المواقع والتصدير حسب الصلاحية.
-4. اعرض واجهات Crimson Noir الفعلية بأدوار مختلفة. بيّن تشغيل جهازَي Windows متزامنَيْن عبر HTTPS وSignalR، وعودة الإشعارات بعد الاتصال. عند اختيار قاعدة محلية، بيّن أثر غياب الإنترنت الخارجي مع بقاء LAN والخادم، ثم اختبر Gemini بإذن وإعداد آمن ومدخلات اصطناعية. إن تعذر الربط الفعلي، سجّل التعذر كما هو. اختبارات المحاكاة أدلة منفصلة.
-5. اشرح ER وUML، وسلامة المخزون عند بيع آخر قطعة من جهازين والتفويض المحلي في الخادم، واختبار الاستعادة على قاعدة تجريبية، ومراحل العمل والقيود المتبقية. [بوابة Phase 12](PHASES.md) تتطلب مراجعة الطالب الصريحة.
+1. Şema ve gerçek panel kanıtını [çalıştırma kılavuzundaki](SETUP_GUIDE_TR.md) ayrı gösterim ortamında açın. Sağlığı kontrol edin ve sentetik rollerle senaryoyu izleyin.
+2. Kimlik, katalog, stok talepleri, kısmi teslim, satın alma, kasa, iade, bildirim, rapor ve marka temasını kendi iş sırasıyla gösterin.
+3. ER üzerinden SKU–konum ve rol–yetki ilişkisini, UML üzerinden kasa ve bildirim işlemlerini açıklayın. Tam gerçekleşen testleri ve açık maddeleri [Phase 12 raporuna](PHASE_12_REPORT.md) göre gösterin. Canlı anahtar yoksa beden rehberi için kontrollü HTTP örneğini açıkça tanımlayın.
+4. Rapor kapağındaki kişisel ve kurumsal alanları kurumunuzun bilgileriyle doldurun. Öğretim elemanının GitHub erişimini ve teslim yöntemini doğrulayın.
+
+## Kabul kapsamı
+
+Akademik sunum öğrenci incelemesindedir. Bağımsız iki fiziksel Windows cihazı, donanım, Windows Service, Gemini Live ve DevExpress dağıtım hakkı raporda ayrı izlenir. Ticari pilot ve satış ayrı onay kapılarıdır. [Ticari hazırlığın kapsamı](COMMERCIAL_READINESS.md)

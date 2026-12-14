@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant P0 as Kasiyer
+    participant P1 as Yönetici
+    participant P2 as API
+    participant P3 as PostgreSQL
+    P0->>P2: Satış kalemi için iade isteği
+    P2->>P3: SaleRefunds ve satırlar
+    P1->>P2: İade kararını onayla
+    P2->>P3: Kalan iade ve tarihsel fiyat kontrolü
+    P2->>P3: Satılabilir veya hasarlı hareketi
+    P2->>P1: İade durumu ve fiş bilgisi

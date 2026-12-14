@@ -1,0 +1,5 @@
+flowchart LR
+  W1["Windows · DevExpress"] -->|"HTTPS + SignalR"| A["Windows · ASP.NET Core API"]
+  W2["İkinci Windows · ayrı oturum"] -->|"HTTPS + SignalR"| A
+  A -->|"EF Core + Npgsql"| P[("PostgreSQL 16 · sfi_v3")]
+  A -->|"HTTPS / x-goog-api-key"| G["Google Gemini"]

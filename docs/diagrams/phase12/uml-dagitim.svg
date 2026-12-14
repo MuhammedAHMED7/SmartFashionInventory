@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 535" width="1320" height="535" font-family="Segoe UI, Arial, sans-serif">
+<title>UML Dağıtım Diyagramı</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E7889"/></marker></defs>
+<rect x="0" y="0" width="1320" height="535" rx="0" fill="#F7F8FB" stroke="none"/>
+<rect x="0" y="0" width="8" height="535" rx="0" fill="#B91C35" stroke="none"/>
+<text x="35" y="45" font-size="30" font-weight="700" fill="#141820" text-anchor="start">UML Dağıtım Diyagramı</text>
+<text x="35" y="72" font-size="15" font-weight="400" fill="#4E5A6A" text-anchor="start">Yerel çalıştırma ve onaylanan merkezi kurulum topolojisi</text>
+<polyline points="335,182.0 422.0,182.0 422.0,287.5 509,287.5" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="335,384.0 422.0,384.0 422.0,287.5 509,287.5" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="814,287.5 912.0,287.5 912.0,180.5 1010,180.5" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="814,287.5 912.0,287.5 912.0,401.5 1010,401.5" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<rect x="40" y="133" width="295" height="98" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="40" y="133" width="295" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="40" y="164" width="295" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="52" y="158" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Windows istemci</text>
+<text x="52" y="192" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Satıcı · Kasiyer · diğer roller</text>
+<text x="52" y="211" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">DevExpress WinForms</text>
+<rect x="40" y="335" width="295" height="98" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="40" y="335" width="295" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="40" y="366" width="295" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="52" y="360" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">İkinci Windows istemci</text>
+<text x="52" y="394" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Tasarımda desteklenir</text>
+<text x="52" y="413" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Fiziksel doğrulama bekliyor</text>
+<rect x="509" y="225" width="305" height="125" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="509" y="225" width="305" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="509" y="256" width="305" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="521" y="250" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Merkezi Windows sunucu</text>
+<text x="521" y="284" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">ASP.NET Core Web API (Kestrel)</text>
+<text x="521" y="303" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">HTTPS · SignalR · RBAC</text>
+<text x="521" y="322" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">DB ve Gemini sırları sunucuda</text>
+<rect x="1010" y="124" width="270" height="113" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="1010" y="124" width="270" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="1010" y="155" width="270" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="1022" y="149" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">PostgreSQL 16</text>
+<text x="1022" y="183" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">sfi_v3 · EF Core göçleri</text>
+<text x="1022" y="202" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Kısıtlar · stok işlemleri</text>
+<rect x="1010" y="345" width="270" height="113" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="1010" y="345" width="270" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="1010" y="376" width="270" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="1022" y="370" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Google Gemini API</text>
+<text x="1022" y="404" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">TLS ile dış bağlantı</text>
+<text x="1022" y="423" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">İsteğe bağlı kullanım</text>
+</svg>

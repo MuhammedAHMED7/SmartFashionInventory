@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 590" width="1320" height="590" font-family="Segoe UI, Arial, sans-serif">
+<title>UML Bileşen Diyagramı</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E7889"/></marker></defs>
+<rect x="0" y="0" width="1320" height="590" rx="0" fill="#F7F8FB" stroke="none"/>
+<rect x="0" y="0" width="8" height="590" rx="0" fill="#B91C35" stroke="none"/>
+<text x="35" y="45" font-size="30" font-weight="700" fill="#141820" text-anchor="start">UML Bileşen Diyagramı</text>
+<text x="35" y="72" font-size="15" font-weight="400" fill="#4E5A6A" text-anchor="start">Beş projenin derleme bağımlılıkları ve çalışma zamanı bağlantıları</text>
+<polyline points="320,187.0 425.0,187.0 425.0,187.0 530,187.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="320,187.0 425.0,187.0 425.0,445.0 530,445.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="670.0,242 670.0,316.0 670.0,316.0 670.0,390" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="810,187.0 905.0,187.0 905.0,187.0 1000,187.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="180.0,390 180.0,316.0 180.0,316.0 180.0,242" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="320,445.0 425.0,445.0 425.0,187.0 530,187.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="810,187.0 905.0,187.0 905.0,445.0 1000,445.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<rect x="40" y="132" width="280" height="110" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="40" y="132" width="280" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="40" y="163" width="280" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="52" y="157" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">SmartFashionInventory</text>
+<text x="52" y="191" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">DevExpress WinForms</text>
+<text x="52" y="210" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">HTTPS ve SignalR istemcisi</text>
+<rect x="530" y="132" width="280" height="110" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="530" y="132" width="280" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="530" y="163" width="280" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="542" y="157" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">SmartFashionInventory.Api</text>
+<text x="542" y="191" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">ASP.NET Core · EF Core · Npgsql</text>
+<text x="542" y="210" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Kimlik ve operasyon servisleri</text>
+<rect x="1000" y="132" width="280" height="110" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="1000" y="132" width="280" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="1000" y="163" width="280" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="1012" y="157" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">SmartFashionInventory.Core</text>
+<text x="1012" y="191" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Domain kuralları ve varlıklar</text>
+<rect x="530" y="390" width="280" height="110" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="530" y="390" width="280" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="530" y="421" width="280" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="542" y="415" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">SmartFashionInventory.Contracts</text>
+<text x="542" y="449" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">DTO, enum ve API sözleşmeleri</text>
+<rect x="40" y="390" width="280" height="110" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="40" y="390" width="280" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="40" y="421" width="280" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="52" y="415" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">SmartFashionInventory.Tests</text>
+<text x="52" y="449" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">xUnit · Kestrel · Windows UI</text>
+<rect x="1000" y="390" width="280" height="110" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="1000" y="390" width="280" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="1000" y="421" width="280" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="1012" y="415" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">PostgreSQL ve Gemini</text>
+<text x="1012" y="449" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Merkezi API çalışma zamanı</text>
+<text x="1012" y="468" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Gemini HTTPS çıkışı</text>
+</svg>

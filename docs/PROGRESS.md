@@ -15,8 +15,8 @@
 | Phase 08 — Notifications & Reports | Closed (selective local verification) | V3-T21–T22, DevExpress and seven directly affected regressions passed. [Phase 08 report](PHASE_08_REPORT.md). |
 | Phase 09 — Crimson Noir UI/UX | Closed (selective local verification) | V3-T23–T24 and directly affected Windows UI checks passed. [Report](PHASE_09_REPORT.md) · [Screenshots](screenshots/phase09/README.md). |
 | Phase 10 — Gemini AI | Implemented (selective local verification) | **5 PASS / 0 FAIL / 0 SKIP** across targeted xUnit runs. Real Google Gemini **NOT RUN**, server key unavailable. [Report](PHASE_10_REPORT.md) · [Mock-based WinForms screenshots](screenshots/phase10/README.md). |
-| Phase 11 — Testing & Optimization | Locally verified, awaiting student approval | Final xUnit regression **30 PASS / 0 FAIL / 0 SKIP**, PostgreSQL outage recovery, six encrypted restore exercises and Windows UI evidence. Live Gemini, physical second device and isolated Visual Studio F5 are NOT RUN. DX1000 blocks redistribution. [Report](PHASE_11_REPORT.md). |
-| Phase 12 — Final Delivery | Not started | — |
+| Phase 11 — Testing & Optimization | Approved (local scope) | Final xUnit regression **30 PASS / 0 FAIL / 0 SKIP**, PostgreSQL outage recovery, six encrypted restore exercises and Windows UI evidence. Live Gemini, physical second device and isolated Visual Studio F5 are NOT RUN. DX1000 blocks redistribution. [Report](PHASE_11_REPORT.md). |
+| Phase 12 — Final Delivery | Academic package verified locally, awaiting student review | V3-T28 selective xUnit **1 PASS / 0 FAIL / 0 SKIP**. Independent synthetic PostgreSQL fixture, standalone HTTPS and actual seven Windows role panels verified. Live Gemini, two physical devices, Windows Service and physical peripherals remain NOT RUN. DevExpress DX1000 remains open for redistribution. [Report](PHASE_12_REPORT.md). |
 
 ## 2026-12-12 · Phase 00
 
@@ -186,4 +186,10 @@ For each later phase record the date, branch/base commit, changed files, decisio
 
 - The comprehensive baseline at `d3e04d6` found 28 xUnit cases, with 15 PASS and 13 FAIL. Corrected fixture role setup, independent databases, UI startup and availability checks, and safe PostgreSQL outage responses. Matched the development fingerprints throughout.
 - The final unfiltered xUnit run discovered and executed 30 cases with 30 PASS, 0 FAIL and 0 SKIP. Reconciled reports with PostgreSQL, measured API and desktop operations, and restored six DPAPI backups into fresh isolated databases. Improved the manager chart and cashier, and removed per-card balance requests. The local verification and deferred acceptance checks are recorded in the [report](PHASE_11_REPORT.md).
-- Actual Designer access was verified for the catalog. Live Gemini, a second physical Windows device, additional physical DPI modes and isolated F5 remain unverified. DevExpress redistribution remains blocked by `DX1000`. Phase 12 requires separate authorization.
+- Actual Designer access was verified for the catalog. Live Gemini, a second physical Windows device, additional physical DPI modes and isolated F5 remain unverified. DevExpress redistribution remains blocked by `DX1000`. The student approved the local Phase 11 results and explicitly authorized Phase 12.
+
+## 2026-12-14 · Phase 12
+
+- Prepared Turkish DOCX/PDF and a 12-slide PPTX with actual Windows captures, 19 ER/UML diagrams in SVG and Mermaid, academic compliance, role guides, Gemini setup in Turkish and Arabic, demo and defense material.
+- Passed fresh synthetic PostgreSQL setup, role workflows and all seven actual WinForms panels under HTTPS, standalone startup and shutdown, and a separate encrypted backup restore. Development inventory remained 36 SKU, 72 balances, 72 opening moves, 936 pieces, 4 sites and 7 roles, with the same Phase 11 fingerprint.
+- Phase 11 remains at 30/0/0. Phase 12 selective V3-T28 is 1/0/0. The academic delivery is ready for student review within the stated scope. Live Gemini, physical peripherals, two-device LAN and local service verification are pending. The separate commercial gate remains open. [Phase 12 report](PHASE_12_REPORT.md).

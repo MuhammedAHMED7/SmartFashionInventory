@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 620" width="1320" height="620" font-family="Segoe UI, Arial, sans-serif">
+<title>UML Kullanım Senaryoları</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E7889"/></marker></defs>
+<rect x="0" y="0" width="1320" height="620" rx="0" fill="#F7F8FB" stroke="none"/>
+<rect x="0" y="0" width="8" height="620" rx="0" fill="#B91C35" stroke="none"/>
+<text x="35" y="45" font-size="30" font-weight="700" fill="#141820" text-anchor="start">UML Kullanım Senaryoları</text>
+<text x="35" y="72" font-size="15" font-weight="400" fill="#4E5A6A" text-anchor="start">Her rol kendi çalışma konumu ve API yetkileriyle işlem yapar</text>
+<rect x="475" y="105" width="800" height="477" rx="8" fill="#FFFFFF" stroke="#D6DCE6"/>
+<text x="500" y="139" font-size="19" font-weight="700" fill="#20242C" text-anchor="start">SmartFashionInventory</text>
+<rect x="43" y="159" width="362" height="43" rx="7" fill="#242731" stroke="none"/>
+<text x="58" y="187" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Mağaza Yöneticisi</text>
+<polyline points="405,181 516,181" fill="none" stroke="#6E7889" stroke-width="1.75"/>
+<rect x="516" y="159" width="721" height="43" rx="22" fill="#F0F2F6" stroke="#D6DCE6"/>
+<text x="542" y="187" font-size="16" font-weight="400" fill="#20242C" text-anchor="start">Hesap onayı, yetki, satın alma ve iade kararı</text>
+<rect x="43" y="215" width="362" height="43" rx="7" fill="#242731" stroke="none"/>
+<text x="58" y="243" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Yönetici Yardımcısı</text>
+<polyline points="405,237 516,237" fill="none" stroke="#6E7889" stroke-width="1.75"/>
+<rect x="516" y="215" width="721" height="43" rx="22" fill="#F0F2F6" stroke="#D6DCE6"/>
+<text x="542" y="243" font-size="16" font-weight="400" fill="#20242C" text-anchor="start">Kayıt ve yetkili iş akışları için öneri</text>
+<rect x="43" y="271" width="362" height="43" rx="7" fill="#242731" stroke="none"/>
+<text x="58" y="299" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Reyon Sorumlusu</text>
+<polyline points="405,293 516,293" fill="none" stroke="#6E7889" stroke-width="1.75"/>
+<rect x="516" y="271" width="721" height="43" rx="22" fill="#F0F2F6" stroke="#D6DCE6"/>
+<text x="542" y="299" font-size="16" font-weight="400" fill="#20242C" text-anchor="start">Stok talebi ve reyon teslimi</text>
+<rect x="43" y="327" width="362" height="43" rx="7" fill="#242731" stroke="none"/>
+<text x="58" y="355" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Satıcı</text>
+<polyline points="405,349 516,349" fill="none" stroke="#6E7889" stroke-width="1.75"/>
+<rect x="516" y="327" width="721" height="43" rx="22" fill="#F0F2F6" stroke="#D6DCE6"/>
+<text x="542" y="355" font-size="16" font-weight="400" fill="#20242C" text-anchor="start">Ürün seçimi, beden önerisi ve kasaya gönderim</text>
+<rect x="43" y="383" width="362" height="43" rx="7" fill="#242731" stroke="none"/>
+<text x="58" y="411" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Kasiyer</text>
+<polyline points="405,405 516,405" fill="none" stroke="#6E7889" stroke-width="1.75"/>
+<rect x="516" y="383" width="721" height="43" rx="22" fill="#F0F2F6" stroke="#D6DCE6"/>
+<text x="542" y="411" font-size="16" font-weight="400" fill="#20242C" text-anchor="start">Satış, fiş ve iade isteği</text>
+<rect x="43" y="439" width="362" height="43" rx="7" fill="#242731" stroke="none"/>
+<text x="58" y="467" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Depo Sorumlusu</text>
+<polyline points="405,461 516,461" fill="none" stroke="#6E7889" stroke-width="1.75"/>
+<rect x="516" y="439" width="721" height="43" rx="22" fill="#F0F2F6" stroke="#D6DCE6"/>
+<text x="542" y="467" font-size="16" font-weight="400" fill="#20242C" text-anchor="start">Rezervasyon, sevkiyat ve mal kabul</text>
+<rect x="43" y="495" width="362" height="43" rx="7" fill="#242731" stroke="none"/>
+<text x="58" y="523" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Satın Alma Görevlisi</text>
+<polyline points="405,517 516,517" fill="none" stroke="#6E7889" stroke-width="1.75"/>
+<rect x="516" y="495" width="721" height="43" rx="22" fill="#F0F2F6" stroke="#D6DCE6"/>
+<text x="542" y="523" font-size="16" font-weight="400" fill="#20242C" text-anchor="start">Tedarikçi ve satın alma siparişi</text>
+</svg>

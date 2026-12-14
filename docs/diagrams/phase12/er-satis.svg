@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 870" width="1320" height="870" font-family="Segoe UI, Arial, sans-serif">
+<title>Satış iade ve bildirim ilişkileri</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E7889"/></marker></defs>
+<rect x="0" y="0" width="1320" height="870" rx="0" fill="#F7F8FB" stroke="none"/>
+<rect x="0" y="0" width="8" height="870" rx="0" fill="#B91C35" stroke="none"/>
+<text x="35" y="45" font-size="30" font-weight="700" fill="#141820" text-anchor="start">Satış iade ve bildirim ilişkileri</text>
+<text x="35" y="72" font-size="15" font-weight="400" fill="#4E5A6A" text-anchor="start">sfi_v3 · PostgreSQL tarafından doğrulanan PK ve FK ilişkileri</text>
+<polyline points="779.2,656 779.2,639 27,639 27,253 839.2,253 839.2,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="794.2,656 794.2,639 35,639 35,253 227.4,253 227.4,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="1107.6,236 1107.6,253 43,253 43,639 809.2,639 809.2,656" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="1122.6,472 1122.6,453.5 1092.6,453.5 1092.6,420" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="1137.6,472 1137.6,455 35,455 35,253 182.4,253 182.4,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="1077.6,288 1077.6,247.0 1137.6,247.0 1137.6,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="197.4,472 197.4,455 27,455 27,253 525.8,253 525.8,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="212.4,472 212.4,446.0 809.2,446.0 809.2,420" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="227.4,604 227.4,637.5 1092.6,637.5 1092.6,656" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="683.2,364.0 338.4,364.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="779.2,288 779.2,247.0 242.4,247.0 242.4,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="495.8,288 495.8,254.5 525.8,254.5 525.8,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="384.8,354.0 338.4,354.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="227.4,288 227.4,269.5 794.2,269.5 794.2,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="242.4,288 242.4,277.0 182.4,277.0 182.4,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="182.4,656 182.4,615.0 242.4,615.0 242.4,604" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="197.4,656 197.4,622.5 824.2,622.5 824.2,604" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="338.4,722.0 981.6,722.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="824.2,472 824.2,453.5 794.2,453.5 794.2,420" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="839.2,472 839.2,455 35,455 35,253 182.4,253 182.4,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="779.2,472 779.2,455 43,455 43,253 242.4,253 242.4,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="495.8,656 495.8,639 27,639 27,437 227.4,437 227.4,420" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="510.8,656 510.8,630.0 809.2,630.0 809.2,604" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="525.8,656 525.8,639 43,639 43,253 197.4,253 197.4,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="540.8,472 540.8,461.0 779.2,461.0 779.2,420" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="1092.6,656 1092.6,639 43,639 43,253 227.4,253 227.4,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<rect x="86.4" y="104" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="86.4" y="104" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="86.4" y="135" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="98.4" y="129" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Users</text>
+<text x="98.4" y="163" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="98.4" y="182" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  RoleId</text>
+<rect x="384.8" y="104" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="384.8" y="104" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="384.8" y="135" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="396.8" y="129" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Products</text>
+<text x="396.8" y="163" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="396.8" y="182" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  BrandOptionId, CategoryId</text>
+<text x="396.8" y="201" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  ColorOptionId, SizeOptionId</text>
+<text x="396.8" y="220" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">StyleCode aynı modelin varyantlarını gruplar</text>
+<rect x="683.2" y="104" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="683.2" y="104" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="683.2" y="135" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="695.2" y="129" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">InventoryLocations</text>
+<text x="695.2" y="163" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="695.2" y="182" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  DepartmentId</text>
+<rect x="981.6" y="104" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="981.6" y="104" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="981.6" y="135" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="993.6" y="129" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">NoticeOutbox</text>
+<text x="993.6" y="163" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="993.6" y="182" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  AuditId</text>
+<rect x="86.4" y="288" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="86.4" y="288" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="86.4" y="319" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="98.4" y="313" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">SaleOrders</text>
+<text x="98.4" y="347" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="98.4" y="366" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  LocationId, SellerId</text>
+<rect x="384.8" y="288" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="384.8" y="288" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="384.8" y="319" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="396.8" y="313" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">SaleOrderLines</text>
+<text x="396.8" y="347" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="396.8" y="366" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  OrderId, ProductId</text>
+<rect x="683.2" y="288" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="683.2" y="288" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="683.2" y="319" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="695.2" y="313" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">RegisterSales</text>
+<text x="695.2" y="347" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="695.2" y="366" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  CashierId, OrderId</text>
+<rect x="981.6" y="288" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="981.6" y="288" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="981.6" y="319" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="993.6" y="313" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Notifications</text>
+<text x="993.6" y="347" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="993.6" y="366" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  OutboxId</text>
+<rect x="86.4" y="472" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="86.4" y="472" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="86.4" y="503" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="98.4" y="497" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">RegisterSaleLines</text>
+<text x="98.4" y="531" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="98.4" y="550" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  MovementId, ProductId</text>
+<text x="98.4" y="569" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  SaleId</text>
+<rect x="384.8" y="472" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="384.8" y="472" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="384.8" y="503" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="396.8" y="497" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">SaleSlips</text>
+<text x="396.8" y="531" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  SaleId</text>
+<text x="396.8" y="550" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  SaleId</text>
+<rect x="683.2" y="472" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="683.2" y="472" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="683.2" y="503" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="695.2" y="497" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">SaleRefunds</text>
+<text x="695.2" y="531" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="695.2" y="550" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  CreatedBy, DecidedBy</text>
+<text x="695.2" y="569" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  SaleId</text>
+<rect x="981.6" y="472" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="981.6" y="472" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="981.6" y="503" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="993.6" y="497" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">NotificationRecipients</text>
+<text x="993.6" y="531" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  NoticeId, UserId</text>
+<text x="993.6" y="550" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  NoticeId, UserId</text>
+<rect x="86.4" y="656" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="86.4" y="656" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="86.4" y="687" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="98.4" y="681" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">SaleRefundLines</text>
+<text x="98.4" y="715" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="98.4" y="734" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  MovementId, RefundId</text>
+<text x="98.4" y="753" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  SaleId, SaleLineId</text>
+<rect x="384.8" y="656" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="384.8" y="656" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="384.8" y="687" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="396.8" y="681" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">SalesEvents</text>
+<text x="396.8" y="715" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="396.8" y="734" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  ActorId, OrderId</text>
+<text x="396.8" y="753" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  RefundId</text>
+<rect x="683.2" y="656" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="683.2" y="656" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="683.2" y="687" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="695.2" y="681" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">AuditLogs</text>
+<text x="695.2" y="715" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="695.2" y="734" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  ActorUserId, LocationId</text>
+<rect x="981.6" y="656" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="981.6" y="656" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="981.6" y="687" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="993.6" y="681" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">StockMovements</text>
+<text x="993.6" y="715" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="993.6" y="734" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  ActorUserId, LocationId</text>
+<text x="993.6" y="753" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  OriginalMovementId, ProductId</text>
+<text x="35" y="852" font-size="14" font-weight="400" fill="#20242C" text-anchor="start">Ok, FK alanından referans verilen tabloya uzanır. İlişki çoklukları ve diğer anahtarlar Mermaid kaynağında yer alır.</text>
+</svg>

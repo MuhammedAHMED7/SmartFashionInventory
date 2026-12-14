@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant P0 as İşlem servisi
+    participant P1 as PostgreSQL
+    participant P2 as NoticeWorker
+    participant P3 as WinForms
+    P0->>P1: İşlemi ve outbox olayını kaydet
+    P2->>P1: Olayı al ve bildirim alıcısını yaz
+    P2->>P3: SignalR NoticeChanged kimliği
+    P3->>P0: Bildirim listesini yeniden oku

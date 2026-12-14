@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant P0 as Satıcı
+    participant P1 as Kasiyer
+    participant P2 as API
+    participant P3 as PostgreSQL
+    P0->>P2: Sepeti oluştur ve kasaya gönder
+    P2->>P3: Taleple fiyat ve stok anlık görüntüsü
+    P1->>P2: Onay, sürüm ve Idempotency-Key
+    P2->>P3: Kilit, satış, fiş ve stok hareketi
+    P2->>P1: Fiş numarası ve onay sonucu

@@ -1,0 +1,9 @@
+flowchart LR
+  T["Tests"] --> W["WinForms"]
+  T --> A["API"]
+  W --> C["Contracts"]
+  W -. HTTPS / SignalR .-> A
+  A --> C
+  A --> D["Core"]
+  A -. Npgsql .-> P[("PostgreSQL")]
+  A -. HTTPS .-> G["Gemini"]

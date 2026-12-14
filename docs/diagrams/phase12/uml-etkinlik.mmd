@@ -1,0 +1,9 @@
+flowchart TD
+  I((Başla)) --> S[Satıcı sepeti kasaya gönderir]
+  S --> K[Kasiyer onaylar]
+  K --> D{Yetki, sürüm, fiyat ve stok geçerli mi?}
+  D -->|Hayır| N[Reddet veya NeedsReview]
+  D -->|Evet| T[Satış, stok hareketi, fiş, denetim ve outbox aynı işlemde]
+  T --> G[SignalR sinyali ve listeyi yeniden okuma]
+  N --> E((Bitiş))
+  G --> E

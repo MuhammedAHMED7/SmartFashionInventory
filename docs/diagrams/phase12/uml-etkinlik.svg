@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 530" width="1320" height="530" font-family="Segoe UI, Arial, sans-serif">
+<title>UML Etkinlik Diyagramı</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E7889"/></marker></defs>
+<rect x="0" y="0" width="1320" height="530" rx="0" fill="#F7F8FB" stroke="none"/>
+<rect x="0" y="0" width="8" height="530" rx="0" fill="#B91C35" stroke="none"/>
+<text x="35" y="45" font-size="30" font-weight="700" fill="#141820" text-anchor="start">UML Etkinlik Diyagramı</text>
+<text x="35" y="72" font-size="15" font-weight="400" fill="#4E5A6A" text-anchor="start">Kasa onayı ve stok karar akışı</text>
+<polyline points="355,170.5 439.0,170.5 439.0,170.5 523,170.5" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="808,170.5 891.0,170.5 891.0,170.5 974,170.5" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="1116.5,223 1116.5,283.0 1116.5,283.0 1116.5,343" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="974,170.5 891.0,170.5 891.0,398.0 808,398.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="523,398.0 439.0,398.0 439.0,398.0 355,398.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<rect x="70" y="118" width="285" height="105" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="70" y="118" width="285" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="70" y="149" width="285" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="82" y="143" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Satıcı sepeti hazırlar</text>
+<text x="82" y="177" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Kasaya gönderim</text>
+<rect x="523" y="118" width="285" height="105" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="523" y="118" width="285" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="523" y="149" width="285" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="535" y="143" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Kasiyer talebi açar</text>
+<text x="535" y="177" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Sürüm ve tekrar anahtarı</text>
+<rect x="974" y="118" width="285" height="105" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="974" y="118" width="285" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="974" y="149" width="285" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="986" y="143" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">API kapsamı denetler</text>
+<text x="986" y="177" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Yetki, konum, fiyat ve stok</text>
+<rect x="974" y="343" width="285" height="110" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="974" y="343" width="285" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="974" y="374" width="285" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="986" y="368" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">İşlem bekletilir</text>
+<text x="986" y="402" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Yetki reddi veya yeniden inceleme</text>
+<rect x="523" y="343" width="285" height="110" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="523" y="343" width="285" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="523" y="374" width="285" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="535" y="368" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Satış tek işlemde yazılır</text>
+<text x="535" y="402" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Hareket, fiş ve denetim kaydı</text>
+<rect x="70" y="343" width="285" height="110" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="70" y="343" width="285" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="70" y="374" width="285" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="82" y="368" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Bildirim kaydı işlenir</text>
+<text x="82" y="402" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">Outbox · SignalR</text>
+</svg>

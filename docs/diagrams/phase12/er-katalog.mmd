@@ -1,0 +1,76 @@
+erDiagram
+    Categories {
+        integer Id PK
+    }
+    CatalogValues {
+        integer Id PK
+    }
+    Departments {
+        integer Id PK
+    }
+    InventoryLocations {
+        integer Id PK
+        integer DepartmentId FK
+    }
+    Products {
+        integer Id PK
+        character_varying Sku
+        character_varying Size
+        character_varying Color
+        integer CategoryId FK
+        integer BrandOptionId FK
+        integer ColorOptionId FK
+        integer SizeOptionId FK
+        character_varying StyleCode
+    }
+    ProductImages {
+        integer ProductId PK, FK
+    }
+    InventoryStocks {
+        integer ProductId PK, FK
+        integer LocationId PK, FK
+    }
+    InventoryAdjustments {
+        integer Id PK
+        integer ProductId FK
+        integer LocationId FK
+        integer OriginalMovementId FK
+        integer RequestedBy FK
+        integer DecidedBy FK
+        integer MovementId FK
+    }
+    StockMovements {
+        integer Id PK
+        integer ProductId FK
+        integer LocationId FK
+        integer ActorUserId FK
+        integer OriginalMovementId FK
+    }
+    Users {
+        integer Id PK
+        integer RoleId FK
+    }
+    AuditLogs {
+        integer Id PK
+        integer ActorUserId FK
+        integer LocationId FK
+    }
+    InventoryLocations |o--o{ AuditLogs : "LocationId"
+    Users |o--o{ AuditLogs : "ActorUserId"
+    InventoryLocations ||--o{ InventoryAdjustments : "LocationId"
+    Products ||--o{ InventoryAdjustments : "ProductId"
+    StockMovements |o--o| InventoryAdjustments : "MovementId"
+    StockMovements |o--o{ InventoryAdjustments : "OriginalMovementId"
+    Users |o--o{ InventoryAdjustments : "DecidedBy"
+    Users ||--o{ InventoryAdjustments : "RequestedBy"
+    Departments |o--o{ InventoryLocations : "DepartmentId"
+    InventoryLocations ||--o{ InventoryStocks : "LocationId"
+    Products ||--o{ InventoryStocks : "ProductId"
+    Products ||--o| ProductImages : "ProductId"
+    CatalogValues |o--o{ Products : "BrandOptionId"
+    CatalogValues |o--o{ Products : "ColorOptionId"
+    CatalogValues |o--o{ Products : "SizeOptionId"
+    Categories ||--o{ Products : "CategoryId"
+    InventoryStocks ||--o{ StockMovements : "ProductId, LocationId"
+    StockMovements |o--o| StockMovements : "OriginalMovementId"
+    Users |o--o{ StockMovements : "ActorUserId"

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 686" width="1320" height="686" font-family="Segoe UI, Arial, sans-serif">
+<title>Kimlik ve rol ilişkileri</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6E7889"/></marker></defs>
+<rect x="0" y="0" width="1320" height="686" rx="0" fill="#F7F8FB" stroke="none"/>
+<rect x="0" y="0" width="8" height="686" rx="0" fill="#B91C35" stroke="none"/>
+<text x="35" y="45" font-size="30" font-weight="700" fill="#141820" text-anchor="start">Kimlik ve rol ilişkileri</text>
+<text x="35" y="72" font-size="15" font-weight="400" fill="#4E5A6A" text-anchor="start">sfi_v3 · PostgreSQL tarafından doğrulanan PK ve FK ilişkileri</text>
+<polyline points="1077.6,472 1077.6,455 27,455 27,253 1137.6,253 1137.6,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="1092.6,472 1092.6,455 35,455 35,253 525.8,253 525.8,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="510.8,472 510.8,446.0 1107.6,446.0 1107.6,420" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="525.8,472 525.8,455 27,455 27,253 495.8,253 495.8,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="1137.6,288 1137.6,277.0 1077.6,277.0 1077.6,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="1077.6,288 1077.6,247.0 242.4,247.0 242.4,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="1092.6,288 1092.6,254.5 525.8,254.5 525.8,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="1107.6,288 1107.6,262.0 510.8,262.0 510.8,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="227.4,288 227.4,269.5 794.2,269.5 794.2,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="242.4,288 242.4,277.0 182.4,277.0 182.4,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="182.4,472 182.4,455 35,455 35,253 540.8,253 540.8,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="794.2,472 794.2,455 43,455 43,253 525.8,253 525.8,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="809.2,288 809.2,262.0 1107.6,262.0 1107.6,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="824.2,288 824.2,269.5 495.8,269.5 495.8,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="540.8,288 540.8,277.0 1077.6,277.0 1077.6,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="480.8,288 480.8,247.0 839.2,247.0 839.2,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="495.8,288 495.8,254.5 525.8,254.5 525.8,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="510.8,288 510.8,262.0 510.8,262.0 510.8,236" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<polyline points="384.8,175.0 338.4,175.0" fill="none" stroke="#6E7889" stroke-width="1.75" marker-end="url(#arrow)"/>
+<rect x="86.4" y="104" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="86.4" y="104" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="86.4" y="135" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="98.4" y="129" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Roles</text>
+<text x="98.4" y="163" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<rect x="384.8" y="104" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="384.8" y="104" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="384.8" y="135" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="396.8" y="129" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Users</text>
+<text x="396.8" y="163" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="396.8" y="182" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  RoleId</text>
+<rect x="683.2" y="104" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="683.2" y="104" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="683.2" y="135" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="695.2" y="129" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">Permissions</text>
+<text x="695.2" y="163" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<rect x="981.6" y="104" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="981.6" y="104" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="981.6" y="135" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="993.6" y="129" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">InventoryLocations</text>
+<text x="993.6" y="163" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="993.6" y="182" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  DepartmentId</text>
+<rect x="86.4" y="288" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="86.4" y="288" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="86.4" y="319" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="98.4" y="313" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">RolePermissions</text>
+<text x="98.4" y="347" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  RoleId, PermissionId</text>
+<text x="98.4" y="366" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  PermissionId, RoleId</text>
+<rect x="384.8" y="288" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="384.8" y="288" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="384.8" y="319" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="396.8" y="313" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">UserPermissions</text>
+<text x="396.8" y="347" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="396.8" y="366" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  GrantedByUserId, LocationId</text>
+<text x="396.8" y="385" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  PermissionId, UserId</text>
+<rect x="683.2" y="288" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="683.2" y="288" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="683.2" y="319" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="695.2" y="313" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">UserLocationAssignments</text>
+<text x="695.2" y="347" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  UserId, LocationId</text>
+<text x="695.2" y="366" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  LocationId, UserId</text>
+<rect x="981.6" y="288" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="981.6" y="288" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="981.6" y="319" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="993.6" y="313" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">EmployeeRequests</text>
+<text x="993.6" y="347" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="993.6" y="366" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  ApplicantUserId, DecidedByUserId</text>
+<text x="993.6" y="385" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  RequestedLocationId, RequestedRoleId</text>
+<rect x="86.4" y="472" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="86.4" y="472" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="86.4" y="503" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="98.4" y="497" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">StaffSessions</text>
+<text x="98.4" y="531" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="98.4" y="550" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  UserId</text>
+<rect x="384.8" y="472" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="384.8" y="472" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="384.8" y="503" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="396.8" y="497" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">EmployeeRequestReviews</text>
+<text x="396.8" y="531" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  RequestId, ReviewerId</text>
+<text x="396.8" y="550" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  RequestId, ReviewerId</text>
+<rect x="683.2" y="472" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="683.2" y="472" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="683.2" y="503" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="695.2" y="497" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">StoreAuthority</text>
+<text x="695.2" y="531" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="695.2" y="550" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  ManagerUserId</text>
+<rect x="981.6" y="472" width="252" height="132" rx="7" fill="#FFFFFF" stroke="#D6DCE6"/>
+<rect x="981.6" y="472" width="252" height="37" rx="6" fill="#242731" stroke="none"/>
+<rect x="981.6" y="503" width="252" height="6" rx="0" fill="#242731" stroke="none"/>
+<text x="993.6" y="497" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start">AuditLogs</text>
+<text x="993.6" y="531" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">PK  Id</text>
+<text x="993.6" y="550" font-size="13" font-weight="400" fill="#262C36" text-anchor="start">FK  ActorUserId, LocationId</text>
+<text x="35" y="668" font-size="14" font-weight="400" fill="#20242C" text-anchor="start">Ok, FK alanından referans verilen tabloya uzanır. İlişki çoklukları ve diğer anahtarlar Mermaid kaynağında yer alır.</text>
+</svg>

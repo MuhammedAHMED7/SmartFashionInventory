@@ -1,0 +1,73 @@
+erDiagram
+    Roles {
+        integer Id PK
+    }
+    Users {
+        integer Id PK
+        integer RoleId FK
+    }
+    Permissions {
+        integer Id PK
+    }
+    InventoryLocations {
+        integer Id PK
+        integer DepartmentId FK
+    }
+    RolePermissions {
+        integer RoleId PK, FK
+        integer PermissionId PK, FK
+    }
+    UserPermissions {
+        integer Id PK
+        integer UserId FK
+        integer PermissionId FK
+        integer LocationId FK
+        integer GrantedByUserId FK
+    }
+    UserLocationAssignments {
+        integer UserId PK, FK
+        integer LocationId PK, FK
+    }
+    EmployeeRequests {
+        integer Id PK
+        integer ApplicantUserId FK
+        integer RequestedRoleId FK
+        integer DecidedByUserId FK
+        integer RequestedLocationId FK
+    }
+    StaffSessions {
+        uuid Id PK
+        integer UserId FK
+    }
+    EmployeeRequestReviews {
+        integer RequestId PK, FK
+        integer ReviewerId PK, FK
+    }
+    StoreAuthority {
+        integer Id PK
+        integer ManagerUserId FK
+    }
+    AuditLogs {
+        integer Id PK
+        integer ActorUserId FK
+        integer LocationId FK
+    }
+    InventoryLocations |o--o{ AuditLogs : "LocationId"
+    Users |o--o{ AuditLogs : "ActorUserId"
+    EmployeeRequests ||--o{ EmployeeRequestReviews : "RequestId"
+    Users ||--o{ EmployeeRequestReviews : "ReviewerId"
+    InventoryLocations |o--o{ EmployeeRequests : "RequestedLocationId"
+    Roles ||--o{ EmployeeRequests : "RequestedRoleId"
+    Users ||--o{ EmployeeRequests : "ApplicantUserId"
+    Users |o--o{ EmployeeRequests : "DecidedByUserId"
+    Permissions ||--o{ RolePermissions : "PermissionId"
+    Roles ||--o{ RolePermissions : "RoleId"
+    Users ||--o{ StaffSessions : "UserId"
+    Users ||--o{ StoreAuthority : "ManagerUserId"
+    InventoryLocations ||--o{ UserLocationAssignments : "LocationId"
+    Users ||--o{ UserLocationAssignments : "UserId"
+    InventoryLocations |o--o{ UserPermissions : "LocationId"
+    Permissions ||--o{ UserPermissions : "PermissionId"
+    Users ||--o{ UserPermissions : "GrantedByUserId"
+    Users ||--o{ UserPermissions : "UserId"
+    Roles |o--o{ Users : "RoleId"

@@ -1,0 +1,37 @@
+classDiagram
+  class Entity {
+    <<abstract>>
+    +int Id
+  }
+  class Product {
+    +string Sku
+    +string StyleCode
+    +long SalePriceKurus
+    +SetActivity(bool active, DateTimeOffset now)
+  }
+  class InventoryStock{
+    +int OnHand
+    +int Reserved
+    +int Available
+    +ChangeReservation(int difference)
+  }
+  class StockMovement{
+    +int Delta
+    +int Before
+    +int After
+    +Retail(stock, kind, quantity)
+  }
+  class IGeminiClient {
+    <<interface>>
+    +RankAsync(fit, options, cancellationToken)
+  }
+  class GeminiClient
+  class SizeGuideService{
+    +RecommendAsync(hash, input, cancellationToken)
+  }
+  Entity <|-- Product
+  Entity <|-- StockMovement
+  Product "1" --> "0..*" InventoryStock
+  InventoryStock "1" --> "0..*" StockMovement
+  IGeminiClient <|.. GeminiClient
+  SizeGuideService ..> IGeminiClient

@@ -1,0 +1,114 @@
+erDiagram
+    Users {
+        integer Id PK
+        integer RoleId FK
+    }
+    Products {
+        integer Id PK
+        character_varying Sku
+        character_varying Size
+        character_varying Color
+        integer CategoryId FK
+        integer BrandOptionId FK
+        integer ColorOptionId FK
+        integer SizeOptionId FK
+        character_varying StyleCode
+    }
+    InventoryLocations {
+        integer Id PK
+        integer DepartmentId FK
+    }
+    NoticeOutbox {
+        integer Id PK
+        integer AuditId FK
+    }
+    SaleOrders {
+        integer Id PK
+        integer LocationId FK
+        integer SellerId FK
+    }
+    SaleOrderLines {
+        integer Id PK
+        integer OrderId FK
+        integer ProductId FK
+    }
+    RegisterSales {
+        integer Id PK
+        integer OrderId FK
+        integer CashierId FK
+    }
+    Notifications {
+        integer Id PK
+        integer OutboxId FK
+    }
+    RegisterSaleLines {
+        integer Id PK
+        integer SaleId FK
+        integer ProductId FK
+        integer MovementId FK
+    }
+    SaleSlips {
+        integer SaleId PK, FK
+    }
+    SaleRefunds {
+        integer Id PK
+        integer SaleId FK
+        integer CreatedBy FK
+        integer DecidedBy FK
+    }
+    NotificationRecipients {
+        integer NoticeId PK, FK
+        integer UserId PK, FK
+    }
+    SaleRefundLines {
+        integer Id PK
+        integer RefundId FK
+        integer SaleId FK
+        integer SaleLineId FK
+        integer MovementId FK
+    }
+    SalesEvents {
+        integer Id PK
+        integer OrderId FK
+        integer RefundId FK
+        integer ActorId FK
+    }
+    AuditLogs {
+        integer Id PK
+        integer ActorUserId FK
+        integer LocationId FK
+    }
+    StockMovements {
+        integer Id PK
+        integer ProductId FK
+        integer LocationId FK
+        integer ActorUserId FK
+        integer OriginalMovementId FK
+    }
+    InventoryLocations |o--o{ AuditLogs : "LocationId"
+    Users |o--o{ AuditLogs : "ActorUserId"
+    AuditLogs |o--o| NoticeOutbox : "AuditId"
+    Notifications ||--o{ NotificationRecipients : "NoticeId"
+    Users ||--o{ NotificationRecipients : "UserId"
+    NoticeOutbox ||--o| Notifications : "OutboxId"
+    Products ||--o{ RegisterSaleLines : "ProductId"
+    RegisterSales ||--o{ RegisterSaleLines : "SaleId"
+    StockMovements ||--o| RegisterSaleLines : "MovementId"
+    SaleOrders ||--o| RegisterSales : "OrderId"
+    Users ||--o{ RegisterSales : "CashierId"
+    Products ||--o{ SaleOrderLines : "ProductId"
+    SaleOrders ||--o{ SaleOrderLines : "OrderId"
+    InventoryLocations ||--o{ SaleOrders : "LocationId"
+    Users ||--o{ SaleOrders : "SellerId"
+    RegisterSaleLines ||--o{ SaleRefundLines : "SaleId, SaleLineId"
+    SaleRefunds ||--o{ SaleRefundLines : "SaleId, RefundId"
+    StockMovements |o--o| SaleRefundLines : "MovementId"
+    RegisterSales ||--o{ SaleRefunds : "SaleId"
+    Users ||--o{ SaleRefunds : "CreatedBy"
+    Users |o--o{ SaleRefunds : "DecidedBy"
+    SaleOrders ||--o{ SalesEvents : "OrderId"
+    SaleRefunds |o--o{ SalesEvents : "RefundId"
+    Users ||--o{ SalesEvents : "ActorId"
+    RegisterSales ||--o| SaleSlips : "SaleId"
+    StockMovements |o--o| StockMovements : "OriginalMovementId"
+    Users |o--o{ StockMovements : "ActorUserId"
