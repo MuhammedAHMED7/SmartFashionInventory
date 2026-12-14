@@ -44,7 +44,7 @@ public sealed class PostgresTests
         Assert.Empty(await database.Database.GetAppliedMigrationsAsync());
         await database.Database.MigrateAsync();
         await database.Database.MigrateAsync();
-        Assert.Equal(5, (await database.Database.GetAppliedMigrationsAsync()).Count());
+        Assert.Equal(6, (await database.Database.GetAppliedMigrationsAsync()).Count());
         Assert.Equal(ServerConnectionStatus.Ready, await client.CheckAsync());
 
         await using var otherDatabase = new InventoryDbContext(options.Options);

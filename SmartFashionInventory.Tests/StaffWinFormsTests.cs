@@ -21,6 +21,8 @@ using SmartFashionInventory.InventoryUi;
 using SmartFashionInventory.Services;
 using SmartFashionInventory.TransferUi;
 using SmartFashionInventory.PurchaseUi;
+using SmartFashionInventory.SalesUi;
+using DevExpress.XtraPrinting;
 using Xunit;
 
 namespace SmartFashionInventory.Tests;
@@ -50,6 +52,78 @@ public sealed class StaffWinFormsTests
             AssertButtonsFit(form);
             form.Close();
         });
+    }
+
+    [InteractiveWinFormsFact]
+    [Trait("Phase", "07")]
+    [Trait("Area", "Desktop")]
+    public async Task KeyboardBarcodeAndReceiptDocumentWorkOnRealWinForms()
+    {
+        var profile = new StaffProfile(1, "Örnek Satıcı", new StaffRole(4, "salesperson", "Satıcı"),
+            [new WorkLocation(2, "Örnek Reyon", 2)], [SalesPermissions.Sell]);
+        using var handler = new SalesKeyboardHandler(profile);
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://localhost:7147") };
+        var client = new StaffApiClient(http);
+        await client.SignInAsync(false, new StaffLogin("fixture", "fixture"));
+        await RunOnDesktopAsync(async () =>
+        {
+            await Task.Yield();
+            using (var cart = new SaleCartForm(client, profile.Locations, null))
+            {
+                Console.WriteLine("Sale cart constructed");
+                cart.Show();
+                Console.WriteLine("Sale cart shown");
+                cart.Activate();
+                await Task.Yield();
+                var barcode = Field<TextEdit>(cart, "Barkod, SKU veya Ürün Adı");
+                barcode.Focus();
+                Assert.True(barcode.ContainsFocus);
+                SendKeys.Send("8691234567890{ENTER}");
+                Console.WriteLine("Barcode keystrokes queued");
+                await EventuallyAsync(() => handler.BarcodeRead && Button(cart, "Sepete Ekle / Güncelle").Enabled, "keyboard barcode search");
+                Click(cart, "Sepete Ekle / Güncelle");
+                var grid = Elements(cart).OfType<GridControl>().Single();
+                Assert.Equal(1, Assert.IsType<GridView>(grid.MainView).RowCount);
+                Click(cart, "Taslağı Kaydet");
+                Assert.Equal(new SaleQuantity(12, 1), Assert.Single(cart.Result!.Lines));
+            }
+
+            var receipt = new SaleReceipt(1, 1, "SF-0000000001", "Örnek Mağaza", DateTimeOffset.UtcNow, "Satıcı", "Kasiyer", "Örnek Reyon",
+                1225, 0, 1225, [new SoldItem(1, 12, "TEST-12", "Triko", "M", "Bordo", 1, 1225, 1225, 0)], [], false);
+            using var form = new SaleReceiptForm(receipt);
+            form.Show();
+            await Task.Yield();
+            Console.WriteLine("Sale receipt shown");
+            using var printing = new PrintingSystem();
+            using var link = form.CreatePrintLink(printing);
+            link.CreateDocument();
+            Assert.NotEmpty(printing.Pages);
+            Console.WriteLine("Receipt print document generated");
+            using var pdf = new System.IO.MemoryStream();
+            link.ExportToPdf(pdf);
+            Assert.StartsWith("%PDF", System.Text.Encoding.ASCII.GetString(pdf.GetBuffer(), 0, 4));
+            form.Close();
+        });
+    }
+
+    private sealed class SalesKeyboardHandler(StaffProfile profile) : HttpMessageHandler
+    {
+        internal bool BarcodeRead { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken stop)
+        {
+            var uri = request.RequestUri!;
+            var response = new HttpResponseMessage(HttpStatusCode.OK);
+            if (uri.AbsolutePath.EndsWith("/login", StringComparison.Ordinal))
+                response.Content = JsonContent.Create(new StaffSession("fixture", DateTimeOffset.UtcNow.AddMinutes(10), "fixture", profile));
+            else
+            {
+                BarcodeRead = uri.Query.Contains("q=8691234567890", StringComparison.Ordinal);
+                response.Content = JsonContent.Create<SaleProduct[]>(BarcodeRead ?
+                    [new SaleProduct(12, "TEST-12", "Triko", "8691234567890", "M", "Bordo", 1225, 10, false)] : []);
+            }
+            return Task.FromResult(response);
+        }
     }
 
     [InteractiveWinFormsFact]

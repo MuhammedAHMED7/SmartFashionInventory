@@ -104,7 +104,7 @@ public sealed class InventoryStock
     }
 }
 
-public enum StockMovementKind { Opening = 1, Adjustment = 2, Correction = 3, TransferOut = 4, TransferIn = 5, TransferReturn = 6, PurchaseReceipt = 7 }
+public enum StockMovementKind { Opening = 1, Adjustment = 2, Correction = 3, TransferOut = 4, TransferIn = 5, TransferReturn = 6, PurchaseReceipt = 7, RetailSale = 8, RetailReturn = 9, DamagedReturn = 10 }
 
 public sealed class StockMovement : Entity
 {
@@ -147,6 +147,28 @@ public sealed class StockMovement : Entity
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
         var movement = Adjust(stock, quantity, reference, actor, now, "Satın alma mal kabulü", document, null);
         movement.Kind = StockMovementKind.PurchaseReceipt;
+        return movement;
+    }
+
+    public static StockMovement Retail(InventoryStock stock, StockMovementKind kind, int quantity, string reference,
+        int actor, DateTimeOffset now, string document)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+        if (kind == StockMovementKind.DamagedReturn)
+            return new StockMovement
+            {
+                Stock = stock, Kind = kind, Reference = reference, ActorUserId = actor, OccurredAt = now,
+                Before = stock.OnHand, After = stock.OnHand, Reason = "Hasarlı ürün ayrıldı", Document = document
+            };
+        var delta = kind switch
+        {
+            StockMovementKind.RetailSale => -quantity,
+            StockMovementKind.RetailReturn => quantity,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+        var movement = Adjust(stock, delta, reference, actor, now,
+            kind == StockMovementKind.RetailSale ? "Kasa satışı" : "Onaylı satış iadesi", document, null);
+        movement.Kind = kind;
         return movement;
     }
 

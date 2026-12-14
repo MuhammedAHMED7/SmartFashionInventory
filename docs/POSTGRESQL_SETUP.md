@@ -150,3 +150,22 @@ GRANT USAGE ON SEQUENCE sfi_v3."Suppliers_Id_seq", sfi_v3."PurchaseOrders_Id_seq
     sfi_v3."PurchaseReceipts_Id_seq", sfi_v3."PurchaseReceiptLines_Id_seq", sfi_v3."PurchaseEvents_Id_seq" TO sfi_v3_runtime;
 COMMIT;
 ~~~
+
+## ترحيل وصلاحيات Phase 07
+
+يُطبّق `20261214033434_SalesCashierReturnsV3` بهوية الترحيل بعد اختبار النسخة المشفّرة واستعادتها إلى قاعدة مستقلة. أضف المنح التالية إلى منح التشغيل السابقة. لا تُمنح صلاحيات تحديث أو حذف البيع والإيصال وبنودهما أو حذف المرتجعات. حُصر حذف بنود الطلب في مسار تعديل المسودة أو طلب المراجعة قبل تأكيده في API. [نتائج Phase 07](PHASE_07_REPORT.md)
+
+~~~sql
+BEGIN;
+GRANT SELECT, INSERT ON sfi_v3."SaleOrders",sfi_v3."SaleOrderLines",sfi_v3."RegisterSales",sfi_v3."RegisterSaleLines",
+    sfi_v3."SaleSlips",sfi_v3."SaleRefunds",sfi_v3."SaleRefundLines",sfi_v3."SalesEvents" TO sfi_v3_runtime;
+GRANT UPDATE ("Status","UpdatedAt") ON sfi_v3."SaleOrders" TO sfi_v3_runtime;
+GRANT UPDATE ("Quantity","QuotedKurus","QuotedOnHand","QuotedReserved") ON sfi_v3."SaleOrderLines" TO sfi_v3_runtime;
+GRANT UPDATE ("Status","UpdatedAt","Number","DecidedBy") ON sfi_v3."SaleRefunds" TO sfi_v3_runtime;
+GRANT UPDATE ("MovementId") ON sfi_v3."SaleRefundLines" TO sfi_v3_runtime;
+GRANT UPDATE ("Result") ON sfi_v3."SalesEvents" TO sfi_v3_runtime;
+GRANT DELETE ON sfi_v3."SaleOrderLines" TO sfi_v3_runtime;
+GRANT USAGE ON SEQUENCE sfi_v3."SaleOrders_Id_seq",sfi_v3."SaleOrderLines_Id_seq",sfi_v3."RegisterSales_Id_seq",
+    sfi_v3."RegisterSaleLines_Id_seq",sfi_v3."SaleRefunds_Id_seq",sfi_v3."SaleRefundLines_Id_seq",sfi_v3."SalesEvents_Id_seq" TO sfi_v3_runtime;
+COMMIT;
+~~~

@@ -154,7 +154,7 @@
 | Phase 04 — Catalog & Inventory | الكتالوج والأرصدة متعددة المواقع والحركات. **Closed (local verification)**. [تقرير الاختبارات](PHASE_04_REPORT.md) |
 | Phase 05 — Internal Stock Requests | **Closed (selective local verification)**. طلبات التزويد والحجز والشحن والاستلام الجزئي. [تقرير Phase 05](PHASE_05_REPORT.md) |
 | Phase 06 — Purchasing & Suppliers | **Closed (selective local verification)**. الموردون وأوامر الشراء والاستلام المعتمد. [تقرير Phase 06](PHASE_06_REPORT.md) |
-| Phase 07 — Sales & Cashier | طلبات البائع والكاشير وتسجيل البيع مرة واحدة والمرتجع. |
+| Phase 07 — Sales & Cashier | **Closed (selective local verification)**. طلبات البائع والكاشير وتسجيل البيع مرة واحدة والمرتجع. [تقرير Phase 07](PHASE_07_REPORT.md) |
 | Phase 08 — Notifications & Reports | SignalR وإشعارات قابلة للاسترجاع من PostgreSQL، وتقارير وتصدير بالنطاق الصحيح. |
 | Phase 09 — Crimson Noir UI/UX | واجهة مؤسسية على DevExpress، لوحات الأدوار والسمتان، ومكونات موحدة قابلة للتخصيص باستخدام UI/UX Pro Max. |
 | Phase 10 — Gemini AI | دليل المقاسات الإلزامي وأساس المساعد وفق الدور. |

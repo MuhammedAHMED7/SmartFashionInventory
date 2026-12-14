@@ -11,6 +11,7 @@ using SmartFashionInventory.Api.Infrastructure;
 using SmartFashionInventory.Api.Identity;
 using SmartFashionInventory.Api.Inventory;
 using SmartFashionInventory.Api.Purchasing;
+using SmartFashionInventory.Api.Sales;
 using SmartFashionInventory.Api.Transfers;
 using SmartFashionInventory.Core.Domain;
 using SmartFashionInventory.Contracts;
@@ -45,6 +46,7 @@ public static class ApiHost
         builder.Services.AddScoped<CatalogService>();
         builder.Services.AddScoped<StockRequestService>();
         builder.Services.AddScoped<PurchasingService>();
+        builder.Services.AddScoped<SalesService>();
         builder.Services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -95,6 +97,7 @@ public static class ApiHost
         app.MapCatalogInventory();
         app.MapStockRequests();
         app.MapPurchasing();
+        app.MapSales();
 
         app.MapGet(ServiceHealth.LivePath, (HttpContext context) =>
         {

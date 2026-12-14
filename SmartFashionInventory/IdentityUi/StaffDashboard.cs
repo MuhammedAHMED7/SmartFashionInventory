@@ -64,6 +64,16 @@ internal sealed class StaffDashboard : XtraForm
             };
             actions.Controls.Add(purchasing);
         }
+        if (profile.Permissions.Any(p => p is SalesPermissions.Sell or SalesPermissions.Checkout or SalesPermissions.Review or SalesPermissions.DecideReturn))
+        {
+            var sales = StaffUi.Button("Satış ve Kasa", primary: true);
+            sales.Click += (_, _) =>
+            {
+                using var window = new SalesUi.SalesWorkspace(client, profile);
+                window.ShowDialog(this);
+            };
+            actions.Controls.Add(sales);
+        }
         if (profile.Permissions.Any(p => p is StaffPermissions.Review or StaffPermissions.Employees or StaffPermissions.History or StaffPermissions.Delegate))
         {
             var manage = StaffUi.Button("Çalışan Yönetimi", primary: true);

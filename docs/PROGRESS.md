@@ -11,7 +11,7 @@
 | Phase 04 — Catalog & Inventory | Closed (local verification) | Phase 04 local delivery. Clean Restore, Build, 16 xUnit PASS, trusted HTTPS F5 and PostgreSQL backup/restore passed. [Phase 04 report](PHASE_04_REPORT.md). |
 | Phase 05 — Internal Stock Requests | Closed (selective local verification) | V3-T15–T16, targeted DevExpress and impacted regressions passed. [Phase 05 report](PHASE_05_REPORT.md). |
 | Phase 06 — Purchasing & Suppliers | Closed (selective local verification) | V3-T17, targeted DevExpress and affected regressions passed. [Phase 06 report](PHASE_06_REPORT.md). |
-| Phase 07 — Sales & Cashier | Not started | — |
+| Phase 07 — Sales & Cashier | Closed (selective local verification) | V3-T18–T20, targeted barcode/receipt and directly affected regressions passed. [Phase 07 report](PHASE_07_REPORT.md). |
 | Phase 08 — Notifications & Reports | Not started | — |
 | Phase 09 — Crimson Noir UI/UX | Not started | — |
 | Phase 10 — Gemini AI | Not started | — |
@@ -155,3 +155,10 @@ For each later phase record the date, branch/base commit, changed files, decisio
 - Started at verified `236ebbd8ee817db61193db6bd88e54bf34e5d7c8`. Phase 06 adds suppliers, purchase orders, scoped recommendations and approval, warehouse receipts and traceable corrections.
 - The selective filter ran six tests with six passes, zero failures and zero skips. Build completed with zero errors and DX1000. The encrypted backup was restored and upgraded on a clone before migration `20261214014023_PurchasingSuppliersV3` was applied to development. Previous inventory, transfer and audit fingerprints matched. Development still has zero users or synthetic purchase records.
 - Broad tests and multi-device checks remain in Phase 11. Phase 07 requires separate authorization. [Details](PHASE_06_REPORT.md)
+
+## 2026-12-14 · Phase 07 selective verification
+
+- Started at verified `39ca2b02ed2ca0b2e4e7bcd9d34d7547f009d078`. Phase 07 adds seller carts, scoped checkout, historical receipts and manager-approved returns, including quarantined damaged units.
+- Two Phase 07 tests passed on the final targeted rerun. All five directly affected regression tests passed in the combined run. The final Build had zero errors. Trusted HTTPS health and anonymous access checks passed on the migrated development instance. [Phase 07 report](PHASE_07_REPORT.md)
+- Encrypted backup and restore rehearsal passed before applying `20261214033434_SalesCashierReturnsV3`. Inventory, transfer, purchase and previous audit fingerprints matched. Development has zero users, sale requests, sales and refunds.
+- Broad testing and two independent devices remain in Phase 11. Physical scanner and paper printing were not exercised. Phase 08 requires separate authorization.

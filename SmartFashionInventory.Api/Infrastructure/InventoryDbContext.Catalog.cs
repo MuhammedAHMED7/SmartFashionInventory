@@ -55,9 +55,10 @@ public sealed partial class InventoryDbContext
             movement.HasIndex(m => new { m.LocationId, m.OccurredAt, m.Id });
             movement.ToTable("StockMovements", table => table.HasCheckConstraint("CK_StockMovements_Adjustment", """
                 "Kind" = 1 OR
-                ("Kind" IN (2, 3, 4, 5, 6, 7) AND "Delta" <> 0 AND "ActorUserId" IS NOT NULL AND
-                 length(btrim("Reason")) > 0 AND "Reason" IS NOT NULL AND (("Kind" = 3) = ("OriginalMovementId" IS NOT NULL))
-                 AND ("Kind" <> 4 OR "Delta" < 0) AND ("Kind" NOT IN (5, 6, 7) OR "Delta" > 0))
+                ("Kind" BETWEEN 2 AND 10 AND "ActorUserId" IS NOT NULL AND "Reason" IS NOT NULL AND length(btrim("Reason")) > 0
+                 AND (("Kind" = 3) = ("OriginalMovementId" IS NOT NULL))
+                 AND ((("Kind" = 10) AND "Delta" = 0) OR ("Kind" <> 10 AND "Delta" <> 0))
+                 AND ("Kind" NOT IN (4, 8) OR "Delta" < 0) AND ("Kind" NOT IN (5, 6, 7, 9) OR "Delta" > 0))
                 """));
         });
         model.Entity<InventoryAdjustment>(adjustment =>
