@@ -5,9 +5,11 @@ using DevExpress.XtraTab;
 using SmartFashionInventory.Contracts;
 using SmartFashionInventory.IdentityUi;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.TransferUi;
 
-internal sealed class StockRequestDetailForm : XtraForm
+internal sealed class StockRequestDetailForm : CrimsonForm
 {
     private readonly StockRequestDetail _detail;
     internal TransferAction? SelectedAction { get; private set; }
@@ -27,14 +29,10 @@ internal sealed class StockRequestDetailForm : XtraForm
         Controls.Add(layout);
 
         var row = detail.Request;
-        var summary = new LabelControl
-        {
-            AutoSizeMode = LabelAutoSizeMode.Vertical, Dock = DockStyle.Fill,
-            Text = $"{row.Number} · {StockRequestsForm.State(row.Status)}\n{row.Source} → {row.Destination} · {row.RequestedBy}\n" +
-                $"Oluşturuldu: {detail.CreatedAt.ToLocalTime():g} · Güncellendi: {row.UpdatedAt.ToLocalTime():g}"
-                + (string.IsNullOrWhiteSpace(detail.Note) ? "" : $"\nNot: {detail.Note}")
-        };
-        layout.Controls.Add(summary, 0, 0);
+        layout.Controls.Add(DesktopLayout.DocumentSummary(row.Number, StockRequestsForm.State(row.Status),
+            $"{row.Source} → {row.Destination} · {row.RequestedBy}\n" +
+            $"Oluşturuldu: {detail.CreatedAt.ToLocalTime():g} · Güncellendi: {row.UpdatedAt.ToLocalTime():g}" +
+            (string.IsNullOrWhiteSpace(detail.Note) ? "" : $"\nNot: {detail.Note}")), 0, 0);
         var tabs = new XtraTabControl { Dock = DockStyle.Fill };
         layout.Controls.Add(tabs, 0, 1);
         AddGrid(tabs, "Talep Kalemleri", detail.Items, ("Sku", "SKU"), ("Name", "Ürün"), ("Requested", "İstenen"),

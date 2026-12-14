@@ -6,9 +6,11 @@ using SmartFashionInventory.Contracts;
 using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.TransferUi;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.SalesUi;
 
-internal sealed class SaleReceiptForm : XtraForm
+internal sealed class SaleReceiptForm : CrimsonForm
 {
     private readonly SaleReceipt _receipt;
     private readonly GridControl _grid;

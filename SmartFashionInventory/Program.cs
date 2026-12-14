@@ -1,7 +1,8 @@
+using System.Globalization;
 using System.Net.Http;
-using DevExpress.LookAndFeel;
 using DevExpress.XtraEditors;
 using SmartFashionInventory.Configuration;
+using SmartFashionInventory.Presentation;
 using SmartFashionInventory.Services;
 
 namespace SmartFashionInventory;
@@ -11,17 +12,12 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
+        CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.DefaultThreadCurrentCulture;
         ApplicationConfiguration.Initialize();
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
 
-        try
-        {
-            UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
-        }
-        catch
-        {
-            UserLookAndFeel.Default.SetSkinStyle(SkinStyle.Office2019Colorful);
-        }
+        DesktopAppearance.Current.Load();
 
         try
         {

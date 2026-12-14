@@ -1,0 +1,170 @@
+using System.Globalization;
+using System.IO;
+using DevExpress.XtraEditors;
+using SmartFashionInventory.Contracts;
+using SmartFashionInventory.IdentityUi;
+using SmartFashionInventory.Presentation;
+using SmartFashionInventory.Services;
+
+namespace SmartFashionInventory.InventoryUi;
+
+internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct> open) : FlowLayoutPanel
+{
+    private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
+    private const int Batch = 6;
+    private CatalogProduct[] _pageItems = [];
+    private readonly Dictionary<Panel, ProductTile> _tiles = [];
+    private SimpleButton? _more;
+    private int? _site;
+    private int _shown;
+    private int _generation;
+    private bool _loading;
+
+    internal void Bind(CatalogProduct[] rows, int? site)
+    {
+        _generation++;
+        _pageItems = rows;
+        _site = site;
+        _shown = 0;
+        SuspendLayout();
+        foreach (Control child in Controls.Cast<Control>().ToArray()) child.Dispose();
+        _tiles.Clear();
+        _more = null;
+        if (rows.Length == 0)
+            Controls.Add(CrimsonTheme.Label("Aramanıza uyan ürün bulunamadı.", muted: true));
+        else
+            AddTiles();
+        ResumeLayout();
+    }
+
+    private void AddTiles()
+    {
+        _more?.Dispose();
+        _more = null;
+        foreach (var row in _pageItems.Skip(_shown).Take(Batch))
+        {
+            var tile = CreateTile(row);
+            _tiles.Add(tile.Frame, tile);
+            Controls.Add(tile.Frame);
+            _shown++;
+        }
+        if (_shown < _pageItems.Length)
+        {
+            _more = StaffUi.Button("Bu Sayfada Devam Et");
+            _more.Click += (_, _) => AddTiles();
+            Controls.Add(_more);
+        }
+        _ = LoadVisibleAsync();
+    }
+
+    internal void LoadVisible() => _ = LoadVisibleAsync();
+
+    protected override void OnScroll(ScrollEventArgs se)
+    {
+        base.OnScroll(se);
+        BeginInvoke((Action)LoadVisible);
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        if (IsHandleCreated) BeginInvoke((Action)LoadVisible);
+    }
+
+    private ProductTile CreateTile(CatalogProduct row)
+    {
+        var frame = new Panel { Size = new Size(CrimsonTheme.Pixels(this, 224), CrimsonTheme.Pixels(this, 286)),
+            Padding = new Padding(12), Margin = new Padding(0, 4, 12, 10), AccessibleName = row.Name };
+        CrimsonTheme.WithSurface(frame, Surface.Card);
+        var fields = StaffUi.Layout(frame);
+        fields.AutoScroll = false;
+        fields.Padding = Padding.Empty;
+        var cover = new Panel { Height = CrimsonTheme.Pixels(this, 88), AccessibleName = "Ürün fotoğrafı" };
+        CrimsonTheme.WithSurface(cover, Surface.Raised);
+        var image = new PictureEdit { Dock = DockStyle.Fill, AccessibleName = row.Name + " görseli", TabStop = false };
+        image.Properties.SizeMode = DevExpress.XtraEditors.Controls.PictureSizeMode.Zoom;
+        image.Properties.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+        image.Properties.ReadOnly = true;
+        image.Properties.ShowMenu = false;
+        var placeholder = new SimpleButton { Dock = DockStyle.Fill, Text = "Görsel yok", TabStop = false, Enabled = false };
+        CrimsonTheme.WithButton(placeholder, icon: "brand");
+        cover.Controls.Add(image);
+        cover.Controls.Add(placeholder);
+        image.Hide();
+        fields.Add(cover);
+        var title = CrimsonTheme.Label(row.Name, CrimsonTheme.Strong);
+        title.AutoSizeMode = LabelAutoSizeMode.None;
+        title.Height = CrimsonTheme.Pixels(this, 24);
+        title.Appearance.TextOptions.Trimming = DevExpress.Utils.Trimming.EllipsisCharacter;
+        fields.Add(title);
+        fields.Add(CrimsonTheme.Label($"{row.Sku} · {row.Brand}", CrimsonTheme.Caption, muted: true));
+        fields.Add(CrimsonTheme.Label($"{row.Size} / {row.Color}   ·   {(row.SalePriceKurus / 100m).ToString("N2", Turkish)} ₺", CrimsonTheme.Caption));
+        var availability = CrimsonTheme.Label(row.Active ? "Aktif · Stok için konum seçin" : "Pasif", CrimsonTheme.Caption, muted: true);
+        fields.Add(availability);
+        var show = StaffUi.Button("Ürün Detayları");
+        show.AccessibleName = row.Name + " · Ürün Detayları";
+        show.Click += (_, _) => open(row);
+        fields.Add(show);
+        frame.Disposed += (_, _) => { image.Image?.Dispose(); };
+        return new ProductTile(row, frame, image, placeholder, availability);
+    }
+
+    private async Task LoadVisibleAsync()
+    {
+        if (_loading || !Visible || IsDisposed || !IsHandleCreated) return;
+        _loading = true;
+        var version = _generation;
+        try
+        {
+            while (version == _generation && Visible && !IsDisposed)
+            {
+                var tile = _tiles.Values.FirstOrDefault(item => !item.Read && ClientRectangle.IntersectsWith(item.Frame.Bounds));
+                if (tile is null) break;
+                tile.Read = true;
+                var row = tile.Row;
+                if (row.HasImage)
+                {
+                    try
+                    {
+                        var scope = _site is { } site ? $"?locationId={site}" : "";
+                        var image = await client.GetAsync<ProductImagePayload>($"/catalog/variants/{row.Id}/image{scope}");
+                        if (version != _generation || IsDisposed || tile.Image.IsDisposed) break;
+                        using var stream = new MemoryStream(image.Png);
+                        using var source = Image.FromStream(stream);
+                        var scale = Math.Min(1d, 200d / Math.Max(source.Width, source.Height));
+                        var thumb = new Bitmap(source, new Size(Math.Max(1, (int)(source.Width * scale)), Math.Max(1, (int)(source.Height * scale))));
+                        tile.Image.Image = thumb;
+                        tile.Image.Show();
+                        tile.Placeholder.Hide();
+                    }
+                    catch (Exception error) when (error is StaffApiException or ArgumentException) { }
+                }
+                if (_site is int at && row.Active)
+                {
+                    try
+                    {
+                        var balance = await client.GetAsync<StockRow>($"/inventory/{at}/balances/{row.Id}");
+                        if (version == _generation && !IsDisposed && !tile.Availability.IsDisposed)
+                            DesktopLayout.Status(tile.Availability, balance.Available > 0 ? $"Aktif · Kullanılabilir {balance.Available}" : "Aktif · Stok yok",
+                                balance.Available > 0 ? Tone.Success : Tone.Warning);
+                    }
+                    catch (StaffApiException)
+                    {
+                        if (version == _generation && !IsDisposed && !tile.Availability.IsDisposed)
+                            DesktopLayout.Status(tile.Availability, "Aktif · Stok bilgisi alınamadı", Tone.Neutral);
+                    }
+                }
+            }
+        }
+        finally
+        {
+            _loading = false;
+            if (version != _generation && !IsDisposed && IsHandleCreated) BeginInvoke((Action)LoadVisible);
+        }
+    }
+
+    private sealed record ProductTile(CatalogProduct Row, Panel Frame, PictureEdit Image, SimpleButton Placeholder, LabelControl Availability)
+    {
+        internal bool Read { get; set; }
+    }
+}

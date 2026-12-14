@@ -5,9 +5,11 @@ using SmartFashionInventory.Contracts;
 using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.Services;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.TransferUi;
 
-internal sealed class NewStockRequestForm : XtraForm
+internal sealed class NewStockRequestForm : CrimsonForm
 {
     private readonly List<RequestedProduct> _items = [];
     internal OpenStockRequest? Value { get; private set; }

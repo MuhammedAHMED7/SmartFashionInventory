@@ -6,6 +6,7 @@ using DevExpress.XtraEditors;
 using SmartFashionInventory.Contracts;
 using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.Services;
+using SmartFashionInventory.Presentation;
 
 namespace SmartFashionInventory.InventoryUi;
 
@@ -51,6 +52,14 @@ internal sealed partial class CatalogWorkspace
         (nameof(CatalogProduct.ProductType), "Ürün Türü", null), (nameof(CatalogProduct.Size), "Beden", null),
         (nameof(CatalogProduct.Color), "Renk", null), (nameof(CatalogProduct.SalePriceKurus), "Satış Fiyatı", "price"),
         (nameof(CatalogProduct.Active), "Aktif", null));
+        _products = listing;
+        var cards = new ProductCards(Client, async item =>
+        {
+            listing.Rows.FocusedRowHandle = listing.Rows.LocateByValue(nameof(CatalogProduct.Id), item.Id);
+            await RunAsync(() => ProductDetailsAsync(item));
+        }) { Dock = DockStyle.Fill, AutoScroll = true, Visible = false, AccessibleName = "Ürün Kartları" };
+        _productCards = cards;
+        listing.Grid.Parent!.Controls.Add(cards);
         listing.Rows.CustomColumnDisplayText += (_, e) =>
         {
             if (e.Column.FieldName == nameof(CatalogProduct.SalePriceKurus) && e.Value is long amount)
@@ -147,7 +156,7 @@ internal sealed partial class CatalogWorkspace
         var color = Choice(editor, "Renk", _options.Colors, item?.ColorId);
         var price = TextField(editor, "Satış Fiyatı (TL)", original is null ? "0,00" : (original.SalePriceKurus / 100m).ToString("0.00", Turkish), 22);
         var description = TextField(editor, "Açıklama", original?.Description, 1000);
-        if (!editor.Confirm(this)) return;
+        if (!editor.Confirm(DialogOwner)) return;
         if (!decimal.TryParse(price.Text, NumberStyles.Number, Turkish, out var lira) || lira is < 0 or > 1_000_000_000
             || decimal.Truncate(lira * 100) != lira * 100 || category() is not int c || brand() is not int b ||
             size() is not int s || color() is not int colorId)
@@ -184,7 +193,7 @@ internal sealed partial class CatalogWorkspace
         picture.Image = stored ?? placeholder;
         if (stored is null) editor.Fields.Add(new LabelControl { Text = "Görsel bulunamadı." });
         editor.Fields.Add(picture);
-        editor.Confirm(this);
+        editor.Confirm(DialogOwner);
         picture.Image = null;
     }
 
@@ -192,8 +201,8 @@ internal sealed partial class CatalogWorkspace
     {
         var bitmap = new Bitmap(120, 88);
         using var graphics = Graphics.FromImage(bitmap);
-        using var outline = new Pen(StaffUi.Accent, 3);
-        graphics.Clear(Color.WhiteSmoke);
+        using var outline = new Pen(CrimsonTheme.Crimson, 3);
+        graphics.Clear(CrimsonTheme.Palette.Raised);
         graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         graphics.DrawPolygon(outline,
         [
@@ -220,7 +229,7 @@ internal sealed partial class CatalogWorkspace
     private async Task UploadAsync(int id)
     {
         using var dialog = new OpenFileDialog { Filter = "PNG Görselleri (*.png)|*.png", CheckFileExists = true, Multiselect = false };
-        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        if (dialog.ShowDialog(DialogOwner) != DialogResult.OK) return;
         await using var file = File.OpenRead(dialog.FileName);
         if (file.Length is < 45 or > 1_048_576) { StaffUi.Note(this, "PNG boyutu en fazla 1 MB olmalıdır."); return; }
         var bytes = new byte[file.Length];
@@ -246,7 +255,7 @@ internal sealed partial class CatalogWorkspace
         var name = TextField(editor, "Ad", item?.Name, kind == "size" ? 32 : kind == "color" ? 50 : 80);
         var active = new CheckEdit { Text = "Aktif", Checked = item?.Active ?? true };
         editor.Fields.Add(active);
-        if (!editor.Confirm(this)) return;
+        if (!editor.Confirm(DialogOwner)) return;
         var route = "/catalog/lookups/" + kind + (item is null ? "" : $"/{item.Id}");
         await Client.CommandAsync<CatalogChoice>(item is null ? HttpMethod.Post : HttpMethod.Put, route, new SaveCatalogChoice(name.Text, active.Checked));
         await ReloadAsync();
@@ -271,7 +280,7 @@ internal sealed partial class CatalogWorkspace
             location.Enabled = false;
             delta.Properties.ReadOnly = true;
         }
-        if (!editor.Confirm(this)) return;
+        if (!editor.Confirm(DialogOwner)) return;
         if (location.SelectedIndex < 0 || !int.TryParse(product.Text, out var id) || id <= 0 || !int.TryParse(delta.Text, out var amount))
         {
             StaffUi.Note(this, "Ürün, konum ve tamsayı miktar belirtin.");
@@ -293,7 +302,7 @@ internal sealed partial class CatalogWorkspace
         editor.Fields.Add(new LabelControl { Text = $"{row.Sku} · {row.Location} · {row.Delta} · {row.Reason}",
             AutoSizeMode = LabelAutoSizeMode.Vertical });
         var reason = TextField(editor, "Karar Gerekçesi", null, 500);
-        if (!editor.Confirm(this)) return;
+        if (!editor.Confirm(DialogOwner)) return;
         var dto = new DecideStockAdjustment(approve, reason.Text);
         var key = Guid.NewGuid();
         await IdempotentAsync(async () => _ = await Client.CommandAsync<StockAdjustmentRow>(HttpMethod.Post,
@@ -304,7 +313,7 @@ internal sealed partial class CatalogWorkspace
     {
         using var editor = new StaffEditor("Kritik Stok Limiti");
         var limit = TextField(editor, "Kritik Limit", row.LowStockThreshold.ToString(), 10);
-        if (!editor.Confirm(this)) return;
+        if (!editor.Confirm(DialogOwner)) return;
         if (!int.TryParse(limit.Text, out var value) || value < 0)
         {
             StaffUi.Note(this, "Pozitif veya sıfır bir tamsayı girin.");

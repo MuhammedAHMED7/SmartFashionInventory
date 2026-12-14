@@ -13,7 +13,7 @@
 | Phase 06 — Purchasing & Suppliers | Closed (selective local verification) | V3-T17, targeted DevExpress and affected regressions passed. [Phase 06 report](PHASE_06_REPORT.md). |
 | Phase 07 — Sales & Cashier | Closed (selective local verification) | V3-T18–T20, targeted barcode/receipt and directly affected regressions passed. [Phase 07 report](PHASE_07_REPORT.md). |
 | Phase 08 — Notifications & Reports | Closed (selective local verification) | V3-T21–T22, DevExpress and seven directly affected regressions passed. [Phase 08 report](PHASE_08_REPORT.md). |
-| Phase 09 — Crimson Noir UI/UX | Not started | — |
+| Phase 09 — Crimson Noir UI/UX | Closed (selective local verification) | V3-T23–T24 and directly affected Windows UI checks passed. [Report](PHASE_09_REPORT.md) · [Screenshots](screenshots/phase09/README.md). |
 | Phase 10 — Gemini AI | Not started | — |
 | Phase 11 — Testing & Optimization | Not started | Includes the deferred two-device Windows LAN check (`V3-T27`). DevExpress redistribution license verification remains an open follow-up. |
 | Phase 12 — Final Delivery | Not started | — |
@@ -169,3 +169,9 @@ For each later phase record the date, branch/base commit, changed files, decisio
 - Final selective xUnit evidence is **9 PASS / 0 FAIL / 0 SKIP** across test runs. Trusted HTTPS Live and Ready on 7147 passed, and anonymous notification, report and SignalR endpoints returned 401. Restore and Build passed. DevExpress DX1000 remains open. [Phase 08 report](PHASE_08_REPORT.md)
 - Verified encrypted backup and restoration before applying `20261214091959_NotificationsReportsV3`. Development data fingerprints match. 36 SKU, 72 balance rows, 72 opening movements, 936 units, 4 sites, 7 roles and zero users.
 - Two independent Windows devices and the broad validation suite are NOT RUN and remain in Phase 11. Phase 09 requires separate authorization.
+
+## 2026-12-14 · Phase 09 selective verification
+
+- Started at verified `7915494e8098a07e0921cdf58c36e911ca536427`. Implemented the Crimson Noir desktop shell, seven role dashboards, light/dark appearance, local branding, product cards, DevExpress charts, and operational forms.
+- Seven targeted Windows cases passed across the relevant runs. Build had zero errors, and `DX1000` remains open. Development fingerprints matched. No database migration or business-service change was needed.
+- Physical display verification covered 1536×864 at 100% DPI. Additional DPI, the full Visual Studio Designer and F5 matrix, and two-device network checks are NOT RUN. Phase 10 requires separate authorization. [Results](PHASE_09_REPORT.md)

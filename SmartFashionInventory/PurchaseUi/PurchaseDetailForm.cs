@@ -6,9 +6,11 @@ using SmartFashionInventory.Contracts;
 using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.TransferUi;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.PurchaseUi;
 
-internal sealed class PurchaseDetailForm : XtraForm
+internal sealed class PurchaseDetailForm : CrimsonForm
 {
     private readonly PurchaseOrderDetail _detail;
     internal PurchaseAction? Selected { get; private set; }
@@ -27,15 +29,10 @@ internal sealed class PurchaseDetailForm : XtraForm
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         Controls.Add(layout);
         var order = detail.Order;
-        layout.Controls.Add(new LabelControl
-        {
-            Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.Vertical,
-            Text = $"{order.Number} · {PurchaseWorkspace.State(order.Status)} · {order.Supplier} → {order.Warehouse}\n" +
-                $"Sipariş: {order.OrderDate:d} · Tahmini teslim: {order.ExpectedDate?.ToString("d") ?? "Belirtilmedi"}\n" +
-                $"Oluşturan: {detail.CreatedBy} · Onaylayan: {detail.ApprovedBy ?? "—"}\n" +
-                $"Toplam: {order.OrderedTotalKurus / 100m:N2} TL · Onaylanan: {order.ApprovedTotalKurus / 100m:N2} TL"
-                + (detail.Note is null ? "" : $"\nAçıklama: {detail.Note}")
-        }, 0, 0);
+        layout.Controls.Add(DesktopLayout.DocumentSummary(order.Number, PurchaseWorkspace.State(order.Status),
+            $"{order.Supplier} → {order.Warehouse}\nSipariş: {order.OrderDate:d} · Teslim: {order.ExpectedDate?.ToString("d") ?? "Belirtilmedi"}\n" +
+            $"Oluşturan: {detail.CreatedBy} · Onaylayan: {detail.ApprovedBy ?? "—"} · Onaylanan: {order.ApprovedTotalKurus / 100m:N2} ₺" +
+            (detail.Note is null ? "" : $"\nAçıklama: {detail.Note}"), $"{order.OrderedTotalKurus / 100m:N2} ₺"), 0, 0);
 
         var tabs = new XtraTabControl { Dock = DockStyle.Fill };
         layout.Controls.Add(tabs, 0, 1);

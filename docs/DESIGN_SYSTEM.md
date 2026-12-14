@@ -1,6 +1,6 @@
 # Crimson Noir — SmartFashionInventory design system
 
-> **V3 uygulama notu.** لوحة Crimson Noir المعتمدة كأساس تبقى أدناه. التنفيذ البصري الشامل له مرحلة **Phase 09** بعد الموافقة، وفق [مسودة V3](MVP_V3_DRAFT.md) و[خطة المراحل](PHASES.md).
+> **V3 uygulama notu.** لوحة Crimson Noir المعتمدة كأساس تبقى أدناه. نُفذ التصميم البصري في **Phase 09** ضمن نطاق التحقق المحلي، وفق [مسودة V3](MVP_V3_DRAFT.md) و[خطة المراحل](PHASES.md).
 
 ## 1. Brand idea
 An elegant, confident fashion-retail stock manager: **Crimson Noir**. Red + black are the unmistakable brand; bright neutral working surfaces keep forms readable; muted metal/champagne warms the fashion context; emerald and amber communicate operational status. Avoid a solid red/black page. Professional DevExpress Windows desktop application with efficient, dense data surfaces. Turkish UI.
@@ -72,6 +72,12 @@ Do not apply white text over `#D7B08A`. Check actual foreground/background pairs
 - Before Phase 09 acceptance, open each changed form in Designer, run keyboard-only scenarios in both themes, switch DPI across monitors, change shared typography and branding using sample data, and record screenshots and outcomes in V3-T23–T24.
 
 ## 8. Skill usage — Phase 09
-Use UI/UX Pro Max during Phase 09 to review enterprise retail workflows, token choices, information hierarchy and accessibility. Verify local availability before crediting its use and document which recommendations were adapted to native DevExpress WinForms controls. [Official UI/UX Pro Max repository](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
+استُخدمت UI/UX Pro Max محلياً لمراجعة تدفقات المتجر وكثافة البيانات والتباين والتركيز المرئي، وتطبيق العناصر المناسبة على DevExpress WinForms. [Official UI/UX Pro Max repository](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
 
-راجع [دليل UI/UX Pro Max](SKILL_SETUP.md) و[V3-T23–T24](TESTING.md) قبل تطبيق Phase 09.
+راجع [دليل UI/UX Pro Max](SKILL_SETUP.md) و[V3-T23–T24](TESTING.md).
+
+## 9. تطبيق Windows
+
+- تتولى `Presentation/CrimsonTheme.cs` لوحة الألوان والخط والمسافات ومحاذاة الحقول والأيقونات. يوفر `CrimsonForm` طبقة سمات موحّدة مع DevExpress WXI للفاتح وOffice 2019 Black للداكن. تحتفظ `StaffUi` بمصانع المدخلات والأزرار، وتستقبل نوافذ التقارير والإيصالات بيانات العرض عبر العقود القائمة.
+- يستخدم الغلاف `XtraForm` و`SimpleButton` و`SvgImageBox` وتخطيط WinForms قابل للتوسّع مع DPI. تبقى الصفحات في مساحة العمل عند التبديل أو الطي. يسترجع مركز الإشعارات محتواه عبر API قبل عرض تنبيه `AlertControl`.
+- يحفظ `DesktopAppearance` الاسم المحلي والسمة ونسخة الشعار بعد التحقق من نوعها وحجمها. تبقى ملفات العرض خارج المستودع. مصدر الأيقونات `CrimsonIcons.cs` أصلي، ولا توزع حزمة خط أو صوراً خارجية. [دليل الصور](screenshots/phase09/README.md)

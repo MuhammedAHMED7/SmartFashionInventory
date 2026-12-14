@@ -7,19 +7,23 @@ using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.Services;
 using SmartFashionInventory.TransferUi;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.OperationsUi;
 
-internal sealed class NoticeForm : XtraForm
+internal sealed class NoticeForm : CrimsonForm
 {
     private readonly StaffApiClient? _client;
     private readonly Action? _changed;
     private readonly GridControl _grid = new() { Dock = DockStyle.Fill, AccessibleName = "Bildirim Listesi" };
     private readonly GridView _view = new();
+    private readonly LabelControl _detailTitle = CrimsonTheme.Label("Bildirim seçin", CrimsonTheme.Section);
+    private readonly LabelControl _detailBody = CrimsonTheme.Label("", muted: true);
     private readonly ComboBoxEdit _mode = StockRequestsForm.Choice("Okuma durumu");
     private readonly TextEdit _search = new() { AccessibleName = "Bildirim Ara", Width = 140 };
     private readonly TextEdit _kind = new() { AccessibleName = "Bildirim Türü", Width = 135 };
-    private readonly DateTimePicker _from = new() { ShowCheckBox = true, Checked = false, Width = 118, Format = DateTimePickerFormat.Short, AccessibleName = "Başlangıç" };
-    private readonly DateTimePicker _to = new() { ShowCheckBox = true, Checked = false, Width = 118, Format = DateTimePickerFormat.Short, AccessibleName = "Bitiş" };
+    private readonly DateEdit _from = DesktopLayout.DateInput("Başlangıç", optional: true);
+    private readonly DateEdit _to = DesktopLayout.DateInput("Bitiş", optional: true);
     private readonly LabelControl _status = new() { AutoSizeMode = LabelAutoSizeMode.Vertical };
     private readonly FlowLayoutPanel _top = new() { Dock = DockStyle.Fill, AutoSize = true };
     private readonly FlowLayoutPanel _buttons = new() { Dock = DockStyle.Fill, AutoSize = true };
@@ -34,13 +38,24 @@ internal sealed class NoticeForm : XtraForm
         MinimumSize = new Size(690, 430);
         AutoScaleMode = AutoScaleMode.Font;
         StartPosition = FormStartPosition.CenterParent;
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 1, RowCount = 4 };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(CrimsonTheme.Gutter), ColumnCount = 1, RowCount = 4 };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.Controls.Add(_top, 0, 0);
-        layout.Controls.Add(_grid, 0, 1);
+        var split = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 70));
+        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
+        split.Controls.Add(_grid, 0, 0);
+        var preview = new Panel { Dock = DockStyle.Fill, MinimumSize = new Size(0, 0), Margin = new Padding(10, 0, 0, 0) };
+        CrimsonTheme.WithSurface(preview, Surface.Card);
+        var details = StaffUi.Layout(preview);
+        details.Add(_detailTitle);
+        details.Add(_detailBody);
+        split.Controls.Add(preview, 1, 0);
+        layout.Controls.Add(split, 0, 1);
         layout.Controls.Add(_buttons, 0, 2);
         layout.Controls.Add(_status, 0, 3);
         Controls.Add(layout);
@@ -57,7 +72,14 @@ internal sealed class NoticeForm : XtraForm
         _top.Controls.AddRange([_mode, _search, _kind, _from, _to]);
         Button(_top, "Ara / Filtrele", async () => { _page = 1; await LoadPageAsync(); });
         StockRequestsForm.ConfigureGrid(_grid, _view, ("Title", "Bildirim"), ("Kind", "Tür"), ("Level", "Önem"),
-            ("Created", "Oluşturuldu"), ("Read", "Okundu"));
+            ("Created", "Tarih"), ("Read", "Okundu"));
+        _view.OptionsView.ColumnAutoWidth = true;
+        _view.Columns["Title"].Width = 187;
+        _view.Columns["Kind"].Width = 74;
+        _view.Columns["Level"].Width = 122;
+        _view.Columns["Created"].Width = 118;
+        _view.Columns["Read"].Width = 96;
+        _view.FocusedRowChanged += (_, _) => Preview();
         Button(_buttons, "Bildirim Detayları", OpenAsync);
         Button(_buttons, "Okundu Olarak İşaretle", async () =>
         {
@@ -89,13 +111,22 @@ internal sealed class NoticeForm : XtraForm
         if (_mode.SelectedIndex > 0) args.Add(_mode.SelectedIndex == 1 ? "unread=true" : "unread=false");
         if (_search.Text.Trim() is { Length: > 0 } search) args.Add("q=" + Uri.EscapeDataString(search));
         if (_kind.Text.Trim() is { Length: > 0 } kind) args.Add("kind=" + Uri.EscapeDataString(kind));
-        if (_from.Checked) args.Add("from=" + Uri.EscapeDataString(new DateTimeOffset(_from.Value.Date).ToString("O")));
-        if (_to.Checked) args.Add("until=" + Uri.EscapeDataString(new DateTimeOffset(_to.Value.Date.AddDays(1)).ToString("O")));
+        if (_from.EditValue is DateTime from) args.Add("from=" + Uri.EscapeDataString(new DateTimeOffset(from.Date).ToString("O")));
+        if (_to.EditValue is DateTime to) args.Add("until=" + Uri.EscapeDataString(new DateTimeOffset(to.Date.AddDays(1)).ToString("O")));
         var result = await Client.GetAsync<PageResult<NoticeRow>>("/notifications?" + string.Join('&', args));
         _total = result.Total;
         _grid.DataSource = result.Items.Select(n => new DisplayRow(n.Id, n.Title, KindLabel(n.Kind),
-            Level(n.Level), n.CreatedAt.ToLocalTime(), n.ReadAt?.ToLocalTime())).ToArray();
+            Level(n.Level), n.CreatedAt.ToLocalTime(), n.ReadAt is null ? "Okunmadı" : "Okundu", n.Body)).ToArray();
+        Preview();
         _status.Text = _total == 0 ? "Bildirim bulunamadı." : $"Sayfa {_page} · {_total} bildirim";
+    }
+
+    private void Preview()
+    {
+        var selected = _view.GetFocusedRow() as DisplayRow;
+        _detailTitle.Text = selected?.Title ?? "Bildirim seçin";
+        _detailBody.Text = selected is null ? "" : $"{selected.Level}  ·  {selected.Read}\n{selected.Created:dd.MM.yyyy HH:mm}\n\n{selected.Body}";
+        CrimsonTheme.SetTone(_detailTitle, selected is null ? Tone.Neutral : CrimsonTheme.StatusTone(selected.Level));
     }
 
     private async Task OpenAsync()
@@ -107,11 +138,11 @@ internal sealed class NoticeForm : XtraForm
         editor.Fields.Add(new LabelControl { Text = detail.Summary, AutoSizeMode = LabelAutoSizeMode.Vertical });
         if (detail.Path is null)
         {
-            editor.Confirm(this);
+            editor.Confirm(DialogOwner);
             return;
         }
         editor.Fields.Add(new LabelControl { Text = "Tamam: ilgili kaydı aç.", AutoSizeMode = LabelAutoSizeMode.Vertical });
-        if (!editor.Confirm(this)) return;
+        if (!editor.Confirm(DialogOwner)) return;
         // Existing endpoints enforce the current document policy independently from the notification permission.
         var path = detail.Path;
         if (path.StartsWith("/stock-requests/", StringComparison.Ordinal))
@@ -124,19 +155,19 @@ internal sealed class NoticeForm : XtraForm
         {
             var doc = await Client.GetAsync<PurchaseOrderDetail>(path);
             using var form = new PurchaseUi.PurchaseDetailForm(doc with { Actions = [] });
-            form.ShowDialog(this);
+            form.ShowDialog(DialogOwner);
         }
         else if (path.StartsWith("/sales/requests/", StringComparison.Ordinal))
         {
             var doc = await Client.GetAsync<SaleRequestDetail>(path);
             using var form = new SalesUi.SaleRequestForm(doc with { Actions = [] });
-            form.ShowDialog(this);
+            form.ShowDialog(DialogOwner);
         }
         else if (path.StartsWith("/sales/returns/", StringComparison.Ordinal))
         {
             var doc = await Client.GetAsync<SaleReturnDetail>(path);
             using var form = new SalesUi.SaleReturnReviewForm(doc with { Actions = [] });
-            form.ShowDialog(this);
+            form.ShowDialog(DialogOwner);
         }
         else if (path.StartsWith("/inventory/", StringComparison.Ordinal))
         {
@@ -192,5 +223,5 @@ internal sealed class NoticeForm : XtraForm
         NoticeLevel.Success => "Başarılı", NoticeLevel.Warning => "Uyarı", NoticeLevel.Critical => "Kritik",
         NoticeLevel.ActionRequired => "İşlem Bekliyor", _ => "Bilgi"
     };
-    private sealed record DisplayRow(int Id, string Title, string Kind, string Level, DateTimeOffset Created, DateTimeOffset? Read);
+    private sealed record DisplayRow(int Id, string Title, string Kind, string Level, DateTimeOffset Created, string Read, string Body);
 }

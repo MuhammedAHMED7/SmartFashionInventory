@@ -9,9 +9,11 @@ using SmartFashionInventory.Contracts;
 using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.Services;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.InventoryUi;
 
-internal sealed partial class CatalogWorkspace : XtraForm
+internal sealed partial class CatalogWorkspace : CrimsonForm
 {
     private const int PageSize = 25;
     private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
@@ -31,16 +33,19 @@ internal sealed partial class CatalogWorkspace : XtraForm
     private bool _busy;
     private bool _ready;
     private Func<Task>? _retry;
+    private ProductCards? _productCards;
+    private View? _products;
 
     public CatalogWorkspace()
     {
         InitializeComponent();
     }
 
-    internal CatalogWorkspace(StaffApiClient client, StaffProfile profile) : this()
+    internal CatalogWorkspace(StaffApiClient client, StaffProfile profile, bool stockFirst = false) : this()
     {
         _client = client;
         _profile = profile;
+        _search.Properties.NullValuePrompt = "Ürün adı veya SKU";
         foreach (var control in new Control[] { _search, _site, _category, _brand, _size, _color, _state })
             filters.Controls.Add(control);
         SetFilter(_state, ["Tüm durumlar", "Aktif", "Pasif"]);
@@ -68,6 +73,9 @@ internal sealed partial class CatalogWorkspace : XtraForm
         }
         if (Has(InventoryPermissions.Propose))
             AddAdjustments();
+
+        if (stockFirst && tabs.TabPages.Cast<XtraTabPage>().FirstOrDefault(x => x.Text == "Stok Durumu") is { } stock)
+            tabs.SelectedTabPage = stock;
 
         Shown += async (_, _) => await RunAsync(async () =>
         {
@@ -143,6 +151,28 @@ internal sealed partial class CatalogWorkspace : XtraForm
             AddButton(actions, "Önceki", async () => { if (_page > 1) { _page--; await ReloadAsync(); } });
             AddButton(actions, "Sonraki", async () => { if (_page * PageSize < _total) { _page++; await ReloadAsync(); } });
         }
+        if (view == _products && _productCards is { } cards)
+        {
+            var toggle = AddButton(actions, cards.Visible ? "Tablo Görünümü" : "Kart Görünümü", () =>
+            {
+                var tiles = !cards.Visible;
+                cards.Visible = tiles;
+                view.Grid.Visible = !tiles;
+                if (tiles)
+                {
+                    cards.BringToFront();
+                    if (view.Grid.DataSource is CatalogProduct[] products)
+                        cards.Bind(products, Has(InventoryPermissions.InventoryRead) ? SelectedSite : null);
+                    cards.Focus();
+                }
+                else view.Grid.Focus();
+                var button = actions.Controls.OfType<SimpleButton>().Single(b => b.AccessibleName == "Ürün görünümünü değiştir");
+                button.Text = tiles ? "Tablo Görünümü" : "Kart Görünümü";
+                return Task.CompletedTask;
+            });
+            toggle.AccessibleName = "Ürün görünümünü değiştir";
+            CrimsonTheme.WithButton(toggle, icon: "catalog");
+        }
         AddButton(actions, "Yenile", ReloadAsync);
         var retry = AddButton(actions, "Bekleyen işlemi yinele", RetryAsync);
         retry.Enabled = _retry is not null;
@@ -154,6 +184,8 @@ internal sealed partial class CatalogWorkspace : XtraForm
         if (!_ready || tabs.SelectedTabPage is not { } tab || !_views.TryGetValue(tab, out var view)) return;
         var (rows, total) = await view.Read(Query(view));
         view.Grid.DataSource = rows;
+        if (view == _products && _productCards is { Visible: true } cards && rows is CatalogProduct[] products)
+            cards.Bind(products, Has(InventoryPermissions.InventoryRead) ? SelectedSite : null);
         _total = total;
         status.Text = total == 0 ? "Kayıt bulunamadı." : view.Paginated
             ? $"Sayfa {_page} · {rows.Length} gösterilen · {total} sonuç" : $"{total} sonuç";

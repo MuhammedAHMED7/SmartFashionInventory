@@ -30,6 +30,8 @@ public sealed class DesktopApiClient
         _httpClient = httpClient;
     }
 
+    internal Uri Address => _httpClient.BaseAddress!;
+
     public static bool TryParseBaseAddress(string? value, [NotNullWhen(true)] out Uri? address)
     {
         if (Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var candidate) &&

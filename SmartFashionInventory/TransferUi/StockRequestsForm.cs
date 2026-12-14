@@ -7,9 +7,11 @@ using SmartFashionInventory.Contracts;
 using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.Services;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.TransferUi;
 
-internal sealed partial class StockRequestsForm : XtraForm
+internal sealed partial class StockRequestsForm : CrimsonForm
 {
     private const string Resource = "/stock-requests";
     private readonly StaffApiClient? _client;
@@ -94,7 +96,7 @@ internal sealed partial class StockRequestsForm : XtraForm
     {
         var options = await Client.GetAsync<TransferOptions>(Resource + "/options");
         using var dialog = new NewStockRequestForm(Client, options);
-        if (dialog.ShowDialog(this) == DialogResult.OK && dialog.Value is { } input)
+        if (dialog.ShowDialog(DialogOwner) == DialogResult.OK && dialog.Value is { } input)
             await SendAsync(Resource, input, Guid.NewGuid());
     }
 
@@ -104,7 +106,7 @@ internal sealed partial class StockRequestsForm : XtraForm
         var path = $"{Resource}/{selection.Id}";
         var current = await Client.GetAsync<StockRequestDetail>(path);
         using var dialog = new StockRequestDetailForm(current);
-        if (dialog.ShowDialog(this) != DialogResult.OK || dialog.SelectedAction is not { } action) return;
+        if (dialog.ShowDialog(DialogOwner) != DialogResult.OK || dialog.SelectedAction is not { } action) return;
         var command = dialog.GetCommand(this);
         if (command is not null) await SendAsync(path + "/" + Route(action), command, Guid.NewGuid());
     }

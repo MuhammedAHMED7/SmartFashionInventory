@@ -7,9 +7,11 @@ using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.Services;
 using SmartFashionInventory.TransferUi;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.SalesUi;
 
-internal sealed partial class SalesWorkspace : XtraForm
+internal sealed partial class SalesWorkspace : CrimsonForm
 {
     internal const string Orders = "/sales/requests";
     internal const string Sales = "/sales";
@@ -23,18 +25,20 @@ internal sealed partial class SalesWorkspace : XtraForm
     private int _total;
     private bool _busy;
     private SimpleButton? _retry;
+    private Panel? _preview;
+    private int _previewVersion;
     private (HttpMethod Method, string Path, object Input, Guid Key)? _pending;
 
     public SalesWorkspace() => InitializeComponent();
 
-    internal SalesWorkspace(StaffApiClient client, StaffProfile profile) : this()
+    internal SalesWorkspace(StaffApiClient client, StaffProfile profile, bool returnsFirst = false) : this()
     {
         _client = client;
         var seller = profile.Permissions.Contains(SalesPermissions.Sell);
         Text = seller ? "Satıcı Paneli" : profile.Permissions.Contains(SalesPermissions.Checkout) ? "Kasa Paneli" : "Satış ve İade Denetimi";
         StaffUi.Fill(_mode, seller ? ["Satış Taleplerim"] :
             ["Bekleyen Satış Talepleri", "Tüm Satış Talepleri", "Satış Geçmişi", "Bekleyen İade Talepleri", "İade İşlemleri"]);
-        _mode.SelectedIndex = 0;
+        _mode.SelectedIndex = returnsFirst && !seller ? 3 : 0;
         _term.Properties.NullValuePrompt = "Fiş, talep, SKU veya ürün";
         filters.Controls.AddRange([_mode, _site, _term]);
         Button(filters, "Ara / Filtrele", async () => { _page = 1; await LoadAsync(); });
@@ -52,7 +56,7 @@ internal sealed partial class SalesWorkspace : XtraForm
         grid.ViewCollection.Add(_rows);
         _rows.OptionsBehavior.Editable = false;
         _rows.OptionsView.ShowGroupPanel = false;
-        _rows.OptionsView.ColumnAutoWidth = false;
+        _rows.OptionsView.ColumnAutoWidth = profile.Permissions.Contains(SalesPermissions.Checkout);
         _term.KeyDown += async (_, args) =>
         {
             if (args.KeyCode != Keys.Enter) return;
@@ -60,6 +64,7 @@ internal sealed partial class SalesWorkspace : XtraForm
             await RunAsync(async () => { _page = 1; await LoadAsync(); });
         };
         _mode.SelectedIndexChanged += async (_, _) => await RunAsync(async () => { _page = 1; await LoadAsync(); });
+        if (profile.Permissions.Contains(SalesPermissions.Checkout)) AddCashierPreview();
         _rows.DoubleClick += async (_, _) => await RunAsync(OpenAsync);
         Shown += async (_, _) => await RunAsync(async () =>
         {
@@ -101,6 +106,68 @@ internal sealed partial class SalesWorkspace : XtraForm
                 StateLabel(x.Status), x.EstimatedKurus / 100m, x.UpdatedAt.ToLocalTime())).ToArray();
         }
         status.Text = _total == 0 ? "Kayıt bulunamadı." : $"Sayfa {_page} · {_total} sonuç";
+        if (_preview is not null) _ = LoadPreviewAsync();
+    }
+
+    private void AddCashierPreview()
+    {
+        var split = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 69));
+        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 31));
+        _preview = new Panel { Dock = DockStyle.Fill, Margin = new Padding(10, 0, 0, 0), AccessibleName = "Seçili satış özeti" };
+        CrimsonTheme.WithSurface(_preview, Surface.Card);
+        layout.Controls.Remove(grid);
+        split.Controls.Add(grid, 0, 0);
+        split.Controls.Add(_preview, 1, 0);
+        layout.Controls.Add(split, 0, 1);
+        _rows.FocusedRowChanged += (_, _) => _ = LoadPreviewAsync();
+        SetPreview("Satış seçin", null, "Satış ve iade özetleri burada görünür.");
+    }
+
+    private async Task LoadPreviewAsync()
+    {
+        var version = ++_previewVersion;
+        if (_rows.GetFocusedRow() is RefundView refund)
+        {
+            SetPreview(refund.Number, refund.Total, refund.Status + " · " + refund.Location);
+            return;
+        }
+        if (_rows.GetFocusedRow() is not OrderView order)
+        {
+            SetPreview("Satış seçin", null, "Kuyruktaki satışlar ve iadeler burada görünür.");
+            return;
+        }
+        SetPreview(order.Number, order.Total, order.Status + " · " + order.Location);
+        try
+        {
+            await Task.Delay(180);
+            if (IsDisposed || version != _previewVersion) return;
+            var selected = await Client.GetAsync<SaleRequestDetail>(Orders + "/" + order.Id);
+            if (IsDisposed || version != _previewVersion) return;
+            var lines = selected.Items.Take(7).Select(item => $"{item.Quantity} × {item.Name} · {item.Size} / {item.Color}");
+            var summary = string.Join("\n", lines);
+            if (selected.Items.Length > 7) summary += $"\n+ {selected.Items.Length - 7} kalem";
+            SetPreview(order.Number, order.Total, order.Status + " · " + order.Location + "\n\n" + summary);
+        }
+        catch (StaffApiException)
+        {
+            if (!IsDisposed && version == _previewVersion) SetPreview(order.Number, order.Total, "Satış ayrıntıları alınamadı.");
+        }
+    }
+
+    private void SetPreview(string title, decimal? total, string detail)
+    {
+        if (_preview is not { IsDisposed: false } panel) return;
+        panel.SuspendLayout();
+        try
+        {
+            foreach (Control child in panel.Controls.Cast<Control>().ToArray()) child.Dispose();
+            var body = StaffUi.Layout(panel);
+            body.Add(CrimsonTheme.Label(title, CrimsonTheme.Section));
+            if (total is not null) body.Add(CrimsonTheme.Label($"{total:N2} ₺", CrimsonTheme.Metric));
+            body.Add(CrimsonTheme.Label(detail, CrimsonTheme.Body, muted: true));
+        }
+        finally { panel.ResumeLayout(); }
     }
 
     private void Columns(params (string Field, string Caption)[] values)
@@ -116,7 +183,7 @@ internal sealed partial class SalesWorkspace : XtraForm
     private async Task EditAsync(SaleRequestDetail? existing)
     {
         using var editor = new SaleCartForm(Client, _sites, existing);
-        if (editor.ShowDialog(this) != DialogResult.OK || editor.Result is not { } cart) return;
+        if (editor.ShowDialog(DialogOwner) != DialogResult.OK || editor.Result is not { } cart) return;
         await SendAsync(existing is null ? HttpMethod.Post : HttpMethod.Put,
             existing is null ? Orders : Orders + "/" + existing.Request.Id, cart, Guid.NewGuid());
     }
@@ -128,7 +195,7 @@ internal sealed partial class SalesWorkspace : XtraForm
             var path = Sales + "/returns/" + refund.Id;
             var detail = await Client.GetAsync<SaleReturnDetail>(path);
             using var dialog = new SaleReturnReviewForm(detail);
-            if (dialog.ShowDialog(this) == DialogResult.OK && dialog.Action is { } action &&
+            if (dialog.ShowDialog(DialogOwner) == DialogResult.OK && dialog.Action is { } action &&
                 dialog.Command(this) is { } cmd)
                 await SendAsync(HttpMethod.Post, path + "/" + Route(action), cmd, Guid.NewGuid());
             return;
@@ -144,7 +211,7 @@ internal sealed partial class SalesWorkspace : XtraForm
             return;
         }
         using var details = new SaleRequestForm(snapshot);
-        if (details.ShowDialog(this) != DialogResult.OK || details.Action is not { } selected) return;
+        if (details.ShowDialog(DialogOwner) != DialogResult.OK || details.Action is not { } selected) return;
         if (selected == SalesAction.Edit) await EditAsync(snapshot);
         else if (details.Command(this) is { } input) await SendAsync(HttpMethod.Post, resource + "/" + Route(selected), input, Guid.NewGuid());
     }
@@ -152,10 +219,11 @@ internal sealed partial class SalesWorkspace : XtraForm
     private async Task OpenReceiptAsync(int id)
     {
         var sale = await Client.GetAsync<SaleReceipt>($"{Sales}/{id}/receipt");
-        using var receipt = new SaleReceiptForm(sale);
-        if (receipt.ShowDialog(this) != DialogResult.OK || !sale.CanRequestReturn) return;
+        using var logo = DesktopAppearance.Current.OpenLogo();
+        using var receipt = new SaleReceiptForm(sale, logo);
+        if (receipt.ShowDialog(DialogOwner) != DialogResult.OK || !sale.CanRequestReturn) return;
         using var editor = new SaleReturnEditor(sale);
-        if (editor.ShowDialog(this) == DialogResult.OK && editor.Result is { } refund)
+        if (editor.ShowDialog(DialogOwner) == DialogResult.OK && editor.Result is { } refund)
             await SendAsync(HttpMethod.Post, $"{Sales}/{id}/returns", refund, Guid.NewGuid());
     }
 
@@ -180,7 +248,7 @@ internal sealed partial class SalesWorkspace : XtraForm
         {
             status.Text = "Fiyat veya stok değişti. Talep satıcının incelemesine döndü.";
             using var review = new SaleRequestForm(await Client.GetAsync<SaleRequestDetail>(Orders + "/" + result.RequestId));
-            review.ShowDialog(this);
+            review.ShowDialog(DialogOwner);
         }
         else if (path.EndsWith("/confirm", StringComparison.Ordinal) && result.SaleId is int sale)
         {

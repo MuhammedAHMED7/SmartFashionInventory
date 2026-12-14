@@ -4,9 +4,11 @@ using SmartFashionInventory.Contracts;
 using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.TransferUi;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.SalesUi;
 
-internal sealed class SaleReturnEditor : XtraForm
+internal sealed class SaleReturnEditor : CrimsonForm
 {
     internal OpenSaleReturn? Result { get; private set; }
 
@@ -55,7 +57,7 @@ internal sealed class SaleReturnEditor : XtraForm
     }
 }
 
-internal sealed class SaleReturnReviewForm : XtraForm
+internal sealed class SaleReturnReviewForm : CrimsonForm
 {
     private readonly SaleReturnDetail _detail;
     internal SalesAction? Action { get; private set; }

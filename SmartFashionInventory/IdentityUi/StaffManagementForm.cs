@@ -6,9 +6,11 @@ using DevExpress.XtraTab;
 using SmartFashionInventory.Contracts;
 using SmartFashionInventory.Services;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.IdentityUi;
 
-internal sealed class StaffManagementForm : XtraForm
+internal sealed class StaffManagementForm : CrimsonForm
 {
     private readonly StaffApiClient _client;
     private readonly StaffProfile _profile;
@@ -16,15 +18,24 @@ internal sealed class StaffManagementForm : XtraForm
     private readonly List<Func<Task>> _reload = [];
     private RegistrationOptions? _options;
 
-    public StaffManagementForm(StaffApiClient client, StaffProfile profile)
+    public StaffManagementForm()
     {
-        _client = client;
-        _profile = profile;
+        _client = null!;
+        _profile = null!;
         Text = "Çalışan Yönetimi";
         ClientSize = new Size(1040, 600);
         MinimumSize = new Size(720, 490);
         StartPosition = FormStartPosition.CenterParent;
-        Controls.Add(_tabs);
+        _tabs.Margin = new Padding(CrimsonTheme.Gap);
+        var workspace = new Panel { Dock = DockStyle.Fill, Padding = new Padding(CrimsonTheme.Gutter) };
+        workspace.Controls.Add(_tabs);
+        Controls.Add(workspace);
+    }
+
+    public StaffManagementForm(StaffApiClient client, StaffProfile profile) : this()
+    {
+        _client = client;
+        _profile = profile;
         if (Has(StaffPermissions.Review)) AddRequestPage();
         if (Has(StaffPermissions.Employees)) AddEmployeePage();
         if (Has(StaffPermissions.Delegate)) AddDelegationPages();
@@ -118,7 +129,7 @@ internal sealed class StaffManagementForm : XtraForm
     {
         using var editor = new StaffEditor("Başvuru Önerisi");
         var reason = StaffUi.Field(editor.Fields, "Gerekçe", max: 500);
-        if (editor.Confirm(this))
+        if (editor.Confirm(DialogOwner))
             await _client.SendAsync(HttpMethod.Post, $"/staff/requests/{row.Id}/recommendation", new RecommendAccount(approve, reason.Text));
     }
 
@@ -127,7 +138,7 @@ internal sealed class StaffManagementForm : XtraForm
         using var editor = new StaffEditor(approve ? "Başvuruyu Onayla" : "Başvuruyu Reddet");
         var reason = StaffUi.Field(editor.Fields, "Karar Gerekçesi", max: 500);
         var pick = approve ? AddAssignment(editor, row.RequestedRole.Id, row.RequestedLocation is null ? [] : [row.RequestedLocation.Id]) : null;
-        if (!editor.Confirm(this)) return;
+        if (!editor.Confirm(DialogOwner)) return;
 
         var assignment = pick?.Invoke();
         await _client.SendAsync(HttpMethod.Post, $"/staff/requests/{row.Id}/decision",
@@ -138,7 +149,7 @@ internal sealed class StaffManagementForm : XtraForm
     {
         using var editor = new StaffEditor("Görev ve Çalışma Konumları");
         var pick = AddAssignment(editor, employee.RoleId, employee.Locations.Select(l => l.Id).ToArray());
-        if (editor.Confirm(this))
+        if (editor.Confirm(DialogOwner))
             await _client.SendAsync(HttpMethod.Put, $"/staff/employees/{employee.Id}/assignment", pick());
     }
 
@@ -154,7 +165,7 @@ internal sealed class StaffManagementForm : XtraForm
     {
         using var editor = new StaffEditor($"{employee.DisplayName} · Yönetim Devri");
         var password = StaffUi.Field(editor.Fields, "Yönetici şifresi", password: true, max: 128);
-        if (!editor.Confirm(this)) return;
+        if (!editor.Confirm(DialogOwner)) return;
 
         var code = await _client.PostAsync<ManagerTransfer>("/staff/authority/transfer",
             new StartManagerTransfer(employee.Id, password.Text));
@@ -172,7 +183,7 @@ internal sealed class StaffManagementForm : XtraForm
         editor.Fields.Add(new LabelControl { Text = "Bitiş zamanı (yerel)" });
         var expiry = new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "dd.MM.yyyy HH:mm", Value = DateTime.Now.AddDays(1) };
         editor.Fields.Add(expiry);
-        if (!editor.Confirm(this)) return;
+        if (!editor.Confirm(DialogOwner)) return;
         if (permission.SelectedIndex < 0 || site.SelectedIndex < 0)
             throw new InvalidOperationException("Yetki ve konum seçin.");
 

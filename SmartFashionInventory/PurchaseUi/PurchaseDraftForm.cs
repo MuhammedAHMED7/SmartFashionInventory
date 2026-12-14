@@ -6,9 +6,11 @@ using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.Services;
 using SmartFashionInventory.TransferUi;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.PurchaseUi;
 
-internal sealed class PurchaseDraftForm : XtraForm
+internal sealed class PurchaseDraftForm : CrimsonForm
 {
     private readonly List<DraftItem> _items = [];
     internal SavePurchaseOrder? Result { get; private set; }

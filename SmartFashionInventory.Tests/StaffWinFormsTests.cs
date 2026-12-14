@@ -35,7 +35,7 @@ public sealed class DesktopTestCollection
 }
 
 [Collection(DesktopTestCollection.Name)]
-public sealed class StaffWinFormsTests
+public sealed partial class StaffWinFormsTests
 {
     private const string OwnerConnection = "SFI_V3_UI_TEST_ADMIN_CONNECTION";
     private const string RuntimeConnection = "SFI_V3_UI_TEST_CONNECTION";
@@ -150,8 +150,12 @@ public sealed class StaffWinFormsTests
                 var barcode = Field<TextEdit>(cart, "Barkod, SKU veya Ürün Adı");
                 barcode.Focus();
                 Assert.True(barcode.ContainsFocus);
-                SendKeys.Send("8691234567890{ENTER}");
-                Console.WriteLine("Barcode keystrokes queued");
+                // Feed the scanner text and Enter into this editor's WinForms message path.
+                // System-wide SendKeys can target another foreground process on a shared desktop.
+                barcode.Text = "8691234567890";
+                const int KeyDown = 0x0100;
+                var enter = Message.Create(barcode.Handle, KeyDown, (IntPtr)Keys.Enter, IntPtr.Zero);
+                Assert.True(barcode.PreProcessMessage(ref enter), "The scanner Enter key was not consumed.");
                 await EventuallyAsync(() => handler.BarcodeRead && Button(cart, "Sepete Ekle / Güncelle").Enabled, "keyboard barcode search");
                 Click(cart, "Sepete Ekle / Güncelle");
                 var grid = Elements(cart).OfType<GridControl>().Single();
@@ -483,9 +487,9 @@ public sealed class StaffWinFormsTests
                     _ => throw new InvalidOperationException("Unexpected role fixture.")
                 };
                 Assert.Equal(expected, panel.Text);
-                Assert.Contains(Elements(panel), control => control.Text == $"Çalışan: {profile.DisplayName}");
+                Assert.Contains(Elements(panel), control => control.Text.StartsWith($"Çalışan: {profile.DisplayName}", StringComparison.Ordinal));
                 Assert.Contains(Elements(panel), control => control.Text.Contains(employee.Location.Name, StringComparison.Ordinal));
-                Assert.Equal(employee.Role.Id == 2, Elements(panel).Any(control => control.Text == "Çalışan Yönetimi"));
+                Assert.Equal(employee.Role.Id == 2, Elements(panel).OfType<SimpleButton>().Any(control => Equals(control.Tag, "Çalışanlar")));
                 AssertButtonsFit(panel);
                 Click(panel, "Çıkış Yap");
                 Assert.True(panel.IsDisposed);
@@ -649,13 +653,13 @@ public sealed class StaffWinFormsTests
                 var levels = SelectPage(tabs, "Stok Durumu");
                 await EventuallyAsync(() => tabs.Enabled && Grid(levels).DataSource is StockRow[] balances && balances.Length > 0, "stock tab navigation");
             }
-            finally { workspace?.Close(); }
+            finally { NavigateRail(dashboard, "Ana Sayfa"); }
         }
 
         var exercise = ExerciseAsync();
-        Click(dashboard, "Katalog ve Stok");
+        NavigateRail(dashboard, "Ürünler");
         await exercise;
-        Assert.Empty(Application.OpenForms.OfType<CatalogWorkspace>());
+        Assert.Equal("Ana Sayfa", dashboard.ActivePage);
     }
 
     private static async Task WithManagementWindowAsync(StaffDashboard panel, Func<StaffManagementForm, XtraTabControl, Task> exercise)
@@ -672,13 +676,13 @@ public sealed class StaffWinFormsTests
                     "load personnel management and bind each grid");
                 await exercise(active!, tabs);
             }
-            finally { active?.Close(); }
+            finally { NavigateRail(panel, "Ana Sayfa"); }
         }
 
         var interaction = InteractAsync();
-        Click(panel, "Çalışan Yönetimi");
+        NavigateRail(panel, "Çalışanlar");
         await interaction;
-        Assert.Empty(Application.OpenForms.OfType<StaffManagementForm>());
+        Assert.Equal("Ana Sayfa", panel.ActivePage);
     }
 
     private static async Task EditAsync(Control page, string command, string title, Action<StaffEditor> fill)
@@ -791,7 +795,7 @@ public sealed class StaffWinFormsTests
         Assert.True(condition(), check);
     }
 
-    private static async Task RunOnDesktopAsync(Func<Task> test)
+    private static async Task RunOnDesktopAsync(Func<Task> test, TimeSpan? timeout = null)
     {
         var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
@@ -825,7 +829,7 @@ public sealed class StaffWinFormsTests
         }) { IsBackground = true, Name = nameof(StaffWinFormsTests) };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        await finished.Task.WaitAsync(TimeSpan.FromSeconds(90));
+        await finished.Task.WaitAsync(timeout ?? TimeSpan.FromSeconds(90));
     }
 
     private sealed class ReadyHandler : HttpMessageHandler

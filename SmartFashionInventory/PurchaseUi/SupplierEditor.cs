@@ -2,9 +2,11 @@ using DevExpress.XtraEditors;
 using SmartFashionInventory.Contracts;
 using SmartFashionInventory.IdentityUi;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.PurchaseUi;
 
-internal sealed class SupplierEditor : XtraForm
+internal sealed class SupplierEditor : CrimsonForm
 {
     private readonly TextEdit _code;
     private readonly TextEdit _company;

@@ -1,23 +1,28 @@
 using System.Globalization;
 using System.IO;
-using DevExpress.XtraCharts;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using DevExpress.XtraPrinting;
+using DevExpress.XtraTab;
 using SmartFashionInventory.Contracts;
 using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.Services;
 using SmartFashionInventory.TransferUi;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.OperationsUi;
 
-internal sealed class ReportForm : XtraForm
+internal sealed class ReportForm : CrimsonForm
 {
     private readonly StaffApiClient? _client;
-    private readonly bool _dashboard;
     private readonly GridControl _grid = new() { Dock = DockStyle.Fill };
     private readonly GridView _rows = new();
+    private readonly XtraTabControl _view = new() { Dock = DockStyle.Fill, AccessibleName = "Rapor görünümü" };
+    private readonly XtraTabPage _dataTab = new() { Text = "Rapor Verileri" };
+    private readonly XtraTabPage _chartTab = new() { Text = "Grafik", PageVisible = false };
+    private SimpleButton? _draw;
     private readonly FlowLayoutPanel _filters = new() { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true };
     private readonly FlowLayoutPanel _actions = new() { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true };
     private readonly LabelControl _status = new() { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical };
@@ -30,8 +35,8 @@ internal sealed class ReportForm : XtraForm
     private readonly ComboBoxEdit _state = Combo("İşlem durumu");
     private readonly TextEdit _product = new() { AccessibleName = "Ürün No", Width = 90 };
     private readonly TextEdit _sku = new() { AccessibleName = "Ürün SKU", Width = 110 };
-    private readonly DateTimePicker _from = DateInput("Başlangıç tarihi");
-    private readonly DateTimePicker _to = DateInput("Bitiş tarihi");
+    private readonly DateEdit _from = DesktopLayout.DateInput("Başlangıç tarihi");
+    private readonly DateEdit _to = DesktopLayout.DateInput("Bitiş tarihi");
     private ReportType[] _types = [];
     private ReportOptions? _options;
     private bool _busy;
@@ -46,38 +51,36 @@ internal sealed class ReportForm : XtraForm
         AutoScaleMode = AutoScaleMode.Font;
         StartPosition = FormStartPosition.CenterParent;
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 1, RowCount = 4 };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.Controls.Add(_filters, 0, 0);
-        layout.Controls.Add(_grid, 0, 1);
+        _dataTab.Controls.Add(_grid);
+        _view.TabPages.AddRange([_dataTab, _chartTab]);
+        layout.Controls.Add(_view, 0, 1);
         layout.Controls.Add(_actions, 0, 2);
         layout.Controls.Add(_status, 0, 3);
         Controls.Add(layout);
     }
 
-    internal ReportForm(StaffApiClient client, bool dashboard = false) : this()
+    internal ReportForm(StaffApiClient client) : this()
     {
         _client = client;
-        _dashboard = dashboard;
-        if (dashboard) Text = "Gösterge Paneli";
-        _from.Value = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-        _to.Value = DateTime.Today;
+        _from.DateTime = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        _to.DateTime = DateTime.Today;
         _product.Properties.NullValuePrompt = "Ürün No";
         _sku.Properties.NullValuePrompt = "Ürün SKU";
         _filters.Controls.AddRange([_name, _from, _to, _location]);
-        if (!dashboard) _filters.Controls.AddRange([_department, _product, _sku, _category, _supplier, _employee, _state]);
+        _filters.Controls.AddRange([_department, _product, _sku, _category, _supplier, _employee, _state]);
         Button(_filters, "Uygula", async () => { _page = 1; await LoadAsync(); });
-        if (!dashboard)
-        {
-            Button(_actions, "Önceki", async () => { if (_page > 1) { _page--; await LoadAsync(); } });
-            Button(_actions, "Sonraki", async () => { if (_page * 50 < _total) { _page++; await LoadAsync(); } });
-            Button(_actions, "CSV", () => ExportAsync("csv"));
-            Button(_actions, "Excel", () => ExportAsync("xlsx"));
-            Button(_actions, "PDF", () => ExportAsync("pdf"));
-        }
-        Button(_actions, "Grafik", ChartAsync);
+        Button(_actions, "Önceki", async () => { if (_page > 1) { _page--; await LoadAsync(); } });
+        Button(_actions, "Sonraki", async () => { if (_page * 50 < _total) { _page++; await LoadAsync(); } });
+        _draw = Button(_actions, "Grafiği Aç", ChartAsync);
+        Button(_actions, "CSV", () => ExportAsync("csv"));
+        Button(_actions, "Excel", () => ExportAsync("xlsx"));
+        Button(_actions, "PDF", () => ExportAsync("pdf"));
         _grid.MainView = _rows;
         _grid.ViewCollection.Add(_rows);
         _rows.OptionsView.ShowGroupPanel = false;
@@ -87,7 +90,7 @@ internal sealed class ReportForm : XtraForm
         {
             FillStates();
             _page = 1;
-            if (!_dashboard) await LoadAsync();
+            await LoadAsync();
         });
         Shown += async (_, _) => await RunAsync(async () =>
         {
@@ -100,12 +103,9 @@ internal sealed class ReportForm : XtraForm
             Pick(_employee, "Tüm çalışanlar", _options.Employees.Select(x => x.Name));
             _supplier.Visible = _options.Suppliers.Length > 0;
             _employee.Visible = _options.Employees.Length > 0;
-            if (!_dashboard)
-            {
-                Pick(_name, "Rapor seçin", _types.Select(x => x.Label));
-                if (_types.Length > 0) _name.SelectedIndex = 1;
-                FillStates();
-            }
+            Pick(_name, "Rapor seçin", _types.Select(x => x.Label));
+            if (_types.Length > 0) _name.SelectedIndex = 1;
+            FillStates();
             await LoadAsync();
         });
     }
@@ -115,26 +115,23 @@ internal sealed class ReportForm : XtraForm
     private string Filters(bool export = false)
     {
         var culture = CultureInfo.InvariantCulture;
-        var fields = new List<string> { "from=" + _from.Value.ToString("yyyy-MM-dd", culture), "to=" + _to.Value.ToString("yyyy-MM-dd", culture) };
+        var fields = new List<string> { "from=" + _from.DateTime.ToString("yyyy-MM-dd", culture), "to=" + _to.DateTime.ToString("yyyy-MM-dd", culture) };
         if (!export) fields.Add("page=" + _page.ToString(culture));
         if (_options is { } choices)
         {
             Add("locationId", _location, choices.Locations.Select(x => x.Id).ToArray());
-            if (!_dashboard)
+            Add("departmentId", _department, choices.Departments.Select(x => x.Id).ToArray());
+            Add("categoryId", _category, choices.Categories.Select(x => x.Id).ToArray());
+            Add("supplierId", _supplier, choices.Suppliers.Select(x => x.Id).ToArray());
+            Add("employeeId", _employee, choices.Employees.Select(x => x.Id).ToArray());
+            if (_state.SelectedIndex > 0) fields.Add("state=" + StateCode(_state.SelectedIndex));
+            if (_product.Text.Trim() is { Length: > 0 } product)
             {
-                Add("departmentId", _department, choices.Departments.Select(x => x.Id).ToArray());
-                Add("categoryId", _category, choices.Categories.Select(x => x.Id).ToArray());
-                Add("supplierId", _supplier, choices.Suppliers.Select(x => x.Id).ToArray());
-                Add("employeeId", _employee, choices.Employees.Select(x => x.Id).ToArray());
-                if (_state.SelectedIndex > 0) fields.Add("state=" + StateCode(_state.SelectedIndex));
-                if (_product.Text.Trim() is { Length: > 0 } product)
-                {
-                    if (!int.TryParse(product, NumberStyles.None, culture, out var id) || id < 1)
-                        throw new ArgumentException("Geçerli bir ürün numarası girin.");
-                    fields.Add("productId=" + id.ToString(culture));
-                }
-                if (_sku.Text.Trim() is { Length: > 0 } text) fields.Add("sku=" + Uri.EscapeDataString(text));
+                if (!int.TryParse(product, NumberStyles.None, culture, out var id) || id < 1)
+                    throw new ArgumentException("Geçerli bir ürün numarası girin.");
+                fields.Add("productId=" + id.ToString(culture));
             }
+            if (_sku.Text.Trim() is { Length: > 0 } text) fields.Add("sku=" + Uri.EscapeDataString(text));
         }
         return string.Join('&', fields);
         void Add(string key, ComboBoxEdit editor, int[] ids)
@@ -145,23 +142,8 @@ internal sealed class ReportForm : XtraForm
 
     private async Task LoadAsync()
     {
-        if (_dashboard)
-        {
-            var result = await Client.GetAsync<OperationsDashboard>("/reports/dashboard?" + Filters());
-            var previous = Kind?.Code;
-            _types = result.Charts;
-            Pick(_name, "Grafik seçin", _types.Select(x => x.Label));
-            _name.SelectedIndex = Math.Max(0, Array.FindIndex(_types, x => x.Code == previous) + 1);
-            _rows.Columns.Clear();
-            Column("Label", "Gösterge", 260);
-            Column("Value", "Değer", 175);
-            _grid.DataSource = result.Metrics.Select(x => new
-            {
-                x.Label, Value = x.Money ? $"{x.Value / 100m:N2} TL" : $"{x.Value:N0}"
-            }).ToArray();
-            _status.Text = result.Metrics.Length == 0 ? "Veri bulunamadı." : "Göstergeler güncel.";
-            return;
-        }
+        _view.SelectedTabPage = _dataTab;
+        _chartTab.PageVisible = false;
         if (Kind is not { } kind) { _status.Text = "Uygun rapor bulunamadı."; return; }
         var data = await Client.GetAsync<ReportPage>("/reports/" + kind.Code + "?" + Filters());
         _total = data.Total;
@@ -171,21 +153,14 @@ internal sealed class ReportForm : XtraForm
 
     private async Task ChartAsync()
     {
-        if (Kind is not { } kind) { StaffUi.Note(this, "Grafik için rapor seçin."); return; }
+        if (Kind is not { } kind || !SupportsChart(kind.Code)) return;
         var values = await Client.GetAsync<TrendPoint[]>("/reports/" + kind.Code + "/trend?" + Filters());
-        using var popup = new XtraForm { Text = kind.Label, ClientSize = new Size(900, 500), StartPosition = FormStartPosition.CenterParent };
-        if (values.Length == 0)
-            popup.Controls.Add(new LabelControl { Text = "Grafik için veri bulunamadı.", Dock = DockStyle.Top });
-        else
-        {
-            var chart = new ChartControl { Dock = DockStyle.Fill, AccessibleName = kind.Label };
-            var series = new Series(kind.Financial ? "TRY" : "Adet", ViewType.Bar);
-            foreach (var value in values.Reverse())
-                series.Points.Add(new SeriesPoint(value.Label, kind.Financial ? (double)(value.Value / 100m) : value.Value));
-            chart.Series.Add(series);
-            popup.Controls.Add(chart);
-        }
-        popup.ShowDialog(this);
+        foreach (Control child in _chartTab.Controls.Cast<Control>().ToArray()) child.Dispose();
+        var chart = OperationsChart.Create(kind, values);
+        chart.Dock = DockStyle.Fill;
+        _chartTab.Controls.Add(chart);
+        _chartTab.PageVisible = true;
+        _view.SelectedTabPage = _chartTab;
     }
 
     private async Task ExportAsync(string format)
@@ -193,7 +168,7 @@ internal sealed class ReportForm : XtraForm
         if (Kind is not { } kind) return;
         var path = $"/reports/{kind.Code}/export?format={format}&" + Filters(true);
         using var save = new SaveFileDialog { FileName = $"{kind.Code}.{format}", Filter = $"{format.ToUpperInvariant()}|*.{format}" };
-        if (save.ShowDialog(this) != DialogResult.OK) return;
+        if (save.ShowDialog(DialogOwner) != DialogResult.OK) return;
         if (format == "pdf")
         {
             var page = await Client.GetAsync<ReportPage>(path);
@@ -219,8 +194,14 @@ internal sealed class ReportForm : XtraForm
         rows.OptionsPrint.AutoWidth = true;
         using var print = new PrintingSystem();
         using var link = new PrintableComponentLink(print) { Component = exportGrid, Landscape = true };
-        link.CreateReportHeaderArea += (_, e) => e.Graph.DrawString(title + (page.Truncated ? " · İlk 1000 satır" : ""),
-            Color.Black, new RectangleF(0, 0, e.Graph.ClientPageSize.Width, 42), BorderSide.None);
+        using var logo = DesktopAppearance.Current.OpenLogo();
+        link.CreateReportHeaderArea += (_, e) =>
+        {
+            var inset = logo is null ? 0 : 48;
+            if (logo is not null) e.Graph.DrawImage(logo, new RectangleF(0, 0, 40, 40), BorderSide.None, Color.Transparent);
+            e.Graph.DrawString(DesktopAppearance.Current.Preferences.StoreName + "\n" + title + (page.Truncated ? " · İlk 1000 satır" : ""),
+                Color.Black, new RectangleF(inset, 0, e.Graph.ClientPageSize.Width - inset, 48), BorderSide.None);
+        };
         link.CreateDocument();
         link.ExportToPdf(output);
     }
@@ -257,10 +238,12 @@ internal sealed class ReportForm : XtraForm
                 : kind == "returns" ? ["Satılabilir", "Hasarlı"] : kind == "stock" ? ["Normal", "Kritik"] : [];
         Pick(_state, "Tüm durumlar", states);
         _state.Visible = states.Length > 0;
+        if (_draw is not null) _draw.Enabled = SupportsChart(kind);
     }
 
     private int StateCode(int index) => Kind?.Code == "stock" ? index - 1 : index;
-    private void Column(string field, string caption, int width) => _rows.Columns.AddVisible(field, caption).Width = width;
+    private static bool SupportsChart(string code) => code is "stock-by-location" or "purchase-trend" or "return-trend" or
+        "sales-daily" or "sales-weekly" or "sales-monthly" or "sales-by-product" or "sales-by-location" or "sales-by-category" or "net-sales";
     private SimpleButton Button(Control panel, string title, Func<Task> action)
     {
         var button = StaffUi.Button(title, primary: title == "Uygula");
@@ -276,7 +259,10 @@ internal sealed class ReportForm : XtraForm
         _status.Text = "Yükleniyor…";
         _filters.Enabled = _actions.Enabled = false;
         try { await action(); }
-        catch (Exception error) { if (!IsDisposed) { _status.Text = "Rapor alınamadı."; StaffUi.Error(this, error); } }
+        catch (Exception error)
+        {
+            if (!IsDisposed) DesktopLayout.Status(_status, error is ArgumentException ? error.Message : StaffUi.ErrorMessage(error), Tone.Danger);
+        }
         finally
         {
             _busy = false;
@@ -288,7 +274,6 @@ internal sealed class ReportForm : XtraForm
         }
     }
     private static ComboBoxEdit Combo(string label) => StockRequestsForm.Choice(label);
-    private static DateTimePicker DateInput(string label) => new() { AccessibleName = label, Width = 111, Format = DateTimePickerFormat.Short };
     private static void Pick(ComboBoxEdit editor, string initial, IEnumerable<string> values)
     {
         StaffUi.Fill(editor, new[] { initial }.Concat(values));

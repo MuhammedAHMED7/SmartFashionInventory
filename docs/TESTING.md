@@ -66,3 +66,8 @@
 
 - يجمع `OperationsTests` حالتي `V3-T21` و`V3-T22` تحت فلتر `Phase=08`. يعمل على PostgreSQL اصطناعية منفصلة، باستخدام `SFI_V3_OPERATIONS_TEST_CONNECTION` لهوية التهيئة و`SFI_V3_OPERATIONS_RUNTIME_CONNECTION` لهوية التشغيل. يشغّل Kestrel وعميلَي SignalR مستقلين على جهاز Windows نفسه ويستخدم HTTPS بتحقق شهادة بيئة الاختبار.
 - يشغّل اختبار DevExpress نوافذ `Bildirimler` و`Raporlar` في Windows، ويختبر الفلاتر وتوليد PDF. شملت المجموعة الانتقائية تسع حالات ناجحة عبر جولات المرحلة والانحدار المتأثر. تختبر Phase 11 اتصال جهازين فعليين ضمن `V3-T27`. [نتائج التحقق](PHASE_08_REPORT.md)
+
+## تحقق Phase 09
+
+- يشغّل فلتر `Phase=09` نماذج DevExpress الفعلية في Windows. يستخدم اختبار الأدوار قاعدة `sfi_v3_test_ui_*` المعزولة وهويتَي تهيئة وتشغيل من `SFI_V3_UI_TEST_ADMIN_CONNECTION` و`SFI_V3_UI_TEST_CONNECTION` ومحرك API عبر HTTPS. لتوليد لقطات من نوافذ الاختبار، يحدد `SFI_V3_CRIMSON_EVIDENCE` مجلداً محلياً خارج المستودع.
+- تتحقق المجموعة من السمتين وهوية متجر اصطناعية والتباين والمنشئات العامة والتدفقات المعروضة. تستخدم حالة الباركود رسالة Enter موجهة إلى محرر WinForms مع النص الاصطناعي. تُراجع DPI والأجهزة الفعلية وبيئات Designer الموسعة بصورة مستقلة. [التقرير](PHASE_09_REPORT.md)

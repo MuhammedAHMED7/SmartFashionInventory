@@ -2,19 +2,18 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using SmartFashionInventory.Contracts;
 using SmartFashionInventory.Services;
+using SmartFashionInventory.Presentation;
 
 namespace SmartFashionInventory.IdentityUi;
 
 internal static class StaffUi
 {
-    internal static readonly Color Accent = Color.FromArgb(153, 25, 55);
-    internal static readonly Color Ink = Color.FromArgb(28, 29, 33);
 
     internal static TableLayoutPanel Layout(Control parent)
     {
         var layout = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, Padding = new Padding(20), ColumnCount = 1,
+            Dock = DockStyle.Fill, Padding = new Padding(CrimsonTheme.Gutter), ColumnCount = 1,
             AutoScroll = true, AutoSize = false
         };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -26,16 +25,14 @@ internal static class StaffUi
     {
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         control.Dock = DockStyle.Top;
-        control.Margin = new Padding(0, 3, 0, 6);
+        control.Margin = new Padding(0, CrimsonTheme.Gap / 2, 0, CrimsonTheme.Gap);
+        control.TabIndex = layout.RowCount;
         layout.Controls.Add(control, 0, layout.RowCount++);
     }
 
     internal static void Heading(TableLayoutPanel layout, string title)
     {
-        var label = new LabelControl { Text = title, AutoSizeMode = LabelAutoSizeMode.Vertical };
-        label.Appearance.Font = new Font("Segoe UI", 14, FontStyle.Bold);
-        label.Appearance.ForeColor = Ink;
-        layout.Add(label);
+        layout.Add(DesktopLayout.Section(title));
     }
 
     internal static TextEdit Field(TableLayoutPanel layout, string label, bool password = false, int max = 160)
@@ -43,7 +40,7 @@ internal static class StaffUi
         var edit = new TextEdit { AccessibleName = label };
         edit.Properties.MaxLength = max;
         edit.Properties.UseSystemPasswordChar = password;
-        layout.Add(new LabelControl { Text = label });
+        layout.Add(CrimsonTheme.Label(label, CrimsonTheme.Strong));
         layout.Add(edit);
         return edit;
     }
@@ -52,7 +49,7 @@ internal static class StaffUi
     {
         var input = new ComboBoxEdit { AccessibleName = label };
         input.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
-        layout.Add(new LabelControl { Text = label });
+        layout.Add(CrimsonTheme.Label(label, CrimsonTheme.Strong));
         layout.Add(input);
         return input;
     }
@@ -66,13 +63,13 @@ internal static class StaffUi
 
     internal static SimpleButton Button(string title, bool primary = false)
     {
-        var button = new SimpleButton { Text = title, AutoSize = true, MinimumSize = new Size(120, 32) };
-        if (primary)
+        var button = new SimpleButton
         {
-            button.Appearance.ForeColor = Accent;
-            button.Appearance.Font = new Font("Segoe UI", 9, FontStyle.Bold);
-        }
-
+            Text = title, AccessibleName = title, AutoSize = true,
+            MinimumSize = new Size(104, CrimsonTheme.ActionHeight),
+            Margin = new Padding(0, 0, CrimsonTheme.Gap, CrimsonTheme.Gap / 2)
+        };
+        CrimsonTheme.WithButton(button, primary);
         return button;
     }
 
@@ -114,9 +111,11 @@ internal static class StaffUi
     };
 
     internal static void Note(IWin32Window owner, string text) =>
-        XtraMessageBox.Show(owner, text, "SmartFashionInventory", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        XtraMessageBox.Show(owner, text, DesktopPreferences.ApplicationName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+    internal static string ErrorMessage(Exception error) =>
+        error is StaffApiException ? error.Message : "İşlem tamamlanamadı.";
 
     internal static void Error(IWin32Window owner, Exception error) =>
-        XtraMessageBox.Show(owner, error is StaffApiException
-                ? error.Message : "İşlem tamamlanamadı.", "SmartFashionInventory", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        XtraMessageBox.Show(owner, ErrorMessage(error), DesktopPreferences.ApplicationName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 }

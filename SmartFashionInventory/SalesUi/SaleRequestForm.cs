@@ -6,9 +6,11 @@ using SmartFashionInventory.Contracts;
 using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.TransferUi;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.SalesUi;
 
-internal sealed class SaleRequestForm : XtraForm
+internal sealed class SaleRequestForm : CrimsonForm
 {
     private readonly SaleRequestDetail _detail;
     internal SalesAction? Action { get; private set; }
@@ -23,12 +25,10 @@ internal sealed class SaleRequestForm : XtraForm
         StartPosition = FormStartPosition.CenterParent;
         var layout = Surface(this);
         var order = detail.Request;
-        layout.Controls.Add(new LabelControl
-        {
-            Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.Vertical,
-            Text = $"{order.Number} · {SalesWorkspace.StateLabel(order.Status)} · {order.Location}\nSatıcı: {order.Seller} · Toplam Tutar: {order.EstimatedKurus / 100m:N2} TL"
-                + (order.Status == SaleStatus.NeedsReview ? "\nFiyat veya stok değişti. Talebi yeniden inceleyin." : "")
-        }, 0, 0);
+        layout.Controls.Add(DesktopLayout.DocumentSummary(order.Number, SalesWorkspace.StateLabel(order.Status),
+            $"{order.Location} · Satıcı: {order.Seller}" +
+            (order.Status == SaleStatus.NeedsReview ? "\nFiyat veya stok değişti. Talebi yeniden inceleyin." : ""),
+            $"{order.EstimatedKurus / 100m:N2} ₺"), 0, 0);
         var tabs = new XtraTabControl { Dock = DockStyle.Fill };
         layout.Controls.Add(tabs, 0, 1);
         AddGrid(tabs, "Ürün Listesi", detail.Items.Select(l => new

@@ -7,47 +7,78 @@ using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.Services;
 using SmartFashionInventory.TransferUi;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.SalesUi;
 
-internal sealed class SaleCartForm : XtraForm
+internal sealed class SaleCartForm : CrimsonForm
 {
     private readonly List<CartItem> _cart = [];
+    private readonly TextEdit _barcode;
+    private readonly SimpleButton _find;
     internal SaveSaleRequest? Result { get; private set; }
 
     internal SaleCartForm(StaffApiClient client, WorkLocation[] sites, SaleRequestDetail? detail)
     {
         Text = detail is null ? "Yeni Satış Talebi" : "Sepeti Düzenle";
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(770, 730);
-        MinimumSize = new Size(620, 560);
+        ClientSize = new Size(1040, 655);
+        MinimumSize = new Size(760, 492);
         StartPosition = FormStartPosition.CenterParent;
-        var layout = StaffUi.Layout(this);
+        var split = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(CrimsonTheme.Gutter) };
+        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 39));
+        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 61));
+        split.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        Controls.Add(split);
+        var searchPanel = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, 0, CrimsonTheme.Gap, 0) };
+        CrimsonTheme.WithSurface(searchPanel, Surface.Card);
+        split.Controls.Add(searchPanel, 0, 0);
+        var layout = StaffUi.Layout(searchPanel);
+        StaffUi.Heading(layout, "Ürün Ara");
         var location = StaffUi.Choice(layout, "Satış Konumu");
         StaffUi.Fill(location, sites.Select(x => x.Name));
         if (sites.Length > 0) location.SelectedIndex = Math.Max(0, Array.FindIndex(sites, x => x.Id == detail?.Request.LocationId));
         location.Enabled = detail is null;
-        var search = StaffUi.Field(layout, "Barkod, SKU veya Ürün Adı", max: 80);
+        var search = _barcode = StaffUi.Field(layout, "Barkod, SKU veya Ürün Adı", max: 80);
         var product = StaffUi.Choice(layout, "Ürün / Beden / Renk");
         var visible = new LabelControl { AccessibleName = "Ürün fiyatı ve stok", AutoSizeMode = LabelAutoSizeMode.Vertical };
         layout.Add(visible);
         var image = new PictureBox { Height = 100, SizeMode = PictureBoxSizeMode.Zoom, AccessibleName = "Ürün Görseli" };
         layout.Add(image);
+        image.Visible = false;
         layout.Add(new LabelControl { Text = "Miktar" });
         var amount = NewStockRequestForm.Quantity(1, 10000, 1);
         amount.AccessibleName = "Sepet Miktarı";
         layout.Add(amount);
-        StaffUi.Heading(layout, "Sepet");
-        var grid = new GridControl { Height = 148, AccessibleName = "Sepet" };
+        var lookupActions = StaffUi.Actions(layout);
+        var cart = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4,
+            Padding = new Padding(CrimsonTheme.Gap), Margin = Padding.Empty };
+        cart.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        cart.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        cart.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        cart.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        CrimsonTheme.WithSurface(cart, Surface.Card);
+        split.Controls.Add(cart, 1, 0);
+        cart.Controls.Add(DesktopLayout.Section("Sepet"), 0, 0);
+        var grid = new GridControl { Dock = DockStyle.Fill, AccessibleName = "Sepet" };
         var view = new GridView();
         StockRequestsForm.ConfigureGrid(grid, view, ("Sku", "SKU"), ("Name", "Ürün"), ("Size", "Beden"), ("Color", "Renk"),
             ("Quantity", "Miktar"), ("UnitPrice", "Birim Fiyat (TL)"), ("Total", "Satır Toplamı (TL)"));
-        layout.Add(grid);
-        var estimate = new LabelControl { AccessibleName = "Tahmini Toplam", AutoSizeMode = LabelAutoSizeMode.Vertical };
-        layout.Add(estimate);
-        var status = new LabelControl { AccessibleName = "Arama Durumu", AutoSizeMode = LabelAutoSizeMode.Vertical };
+        view.OptionsView.ColumnAutoWidth = true;
+        view.Columns["Name"].Width = 125;
+        view.Columns["Size"].Width = 43;
+        view.Columns["Quantity"].Width = 56;
+        cart.Controls.Add(grid, 0, 1);
+        var estimate = CrimsonTheme.Label("", CrimsonTheme.Metric);
+        estimate.AccessibleName = "Tahmini Toplam";
+        estimate.Dock = DockStyle.Fill;
+        cart.Controls.Add(estimate, 0, 2);
+        var status = CrimsonTheme.Label("", muted: true);
+        status.AccessibleName = "Arama Durumu";
         layout.Add(status);
-        var controls = StaffUi.Actions(layout);
-        var find = StaffUi.Button("Ürün Ara");
+        var controls = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = true, AutoSize = true };
+        cart.Controls.Add(controls, 0, 3);
+        var find = _find = StaffUi.Button("Ürün Ara");
         var add = StaffUi.Button("Sepete Ekle / Güncelle");
         var update = StaffUi.Button("Seçili Miktarı Güncelle");
         var remove = StaffUi.Button("Seçili Ürünü Çıkar");
@@ -55,7 +86,10 @@ internal sealed class SaleCartForm : XtraForm
         var close = StaffUi.Button("Vazgeç");
         close.DialogResult = DialogResult.Cancel;
         CancelButton = close;
-        controls.Controls.AddRange([find, add, update, remove, save, close]);
+        lookupActions.Controls.AddRange([find, add]);
+        controls.Controls.AddRange([update, remove, save, close]);
+        CrimsonTheme.WithButton(find, icon: "catalog");
+        CrimsonTheme.WithButton(add, primary: true, icon: "purchase");
         SaleProduct[] results = [];
         var searchInProgress = false;
         var choice = 0;
@@ -70,7 +104,7 @@ internal sealed class SaleCartForm : XtraForm
             var text = search.Text.Trim();
             if (text.Length < 2) { status.Text = "Aramak için barkod, SKU veya en az iki karakter girin."; return; }
             searchInProgress = true;
-            controls.Enabled = false;
+            controls.Enabled = lookupActions.Enabled = false;
             location.Enabled = false;
             status.Text = "Ürünler yükleniyor…";
             try
@@ -90,7 +124,7 @@ internal sealed class SaleCartForm : XtraForm
             finally
             {
                 searchInProgress = false;
-                if (!IsDisposed) { controls.Enabled = true; location.Enabled = detail is null; }
+                if (!IsDisposed) { controls.Enabled = lookupActions.Enabled = true; location.Enabled = detail is null; }
             }
         }
 
@@ -99,6 +133,7 @@ internal sealed class SaleCartForm : XtraForm
             var version = ++choice;
             image.Image?.Dispose();
             image.Image = null;
+            image.Hide();
             if (product.SelectedIndex < 0 || product.SelectedIndex >= results.Length || location.SelectedIndex < 0)
             { visible.Text = ""; return; }
             var selected = results[product.SelectedIndex];
@@ -112,6 +147,7 @@ internal sealed class SaleCartForm : XtraForm
                 using var stream = new MemoryStream(payload.Png);
                 using var bitmap = Image.FromStream(stream);
                 image.Image = new Bitmap(bitmap);
+                image.Show();
             }
             catch (Exception ex) when (ex is StaffApiException or ArgumentException)
             {
@@ -122,7 +158,7 @@ internal sealed class SaleCartForm : XtraForm
         void RefreshCart()
         {
             grid.DataSource = _cart.ToArray();
-            estimate.Text = $"Tahmini Toplam: {_cart.Sum(x => x.Total):N2} TL";
+            estimate.Text = $"Tahmini Toplam: {_cart.Sum(x => x.Total):N2} ₺";
         }
 
         void AddItem()
@@ -139,11 +175,15 @@ internal sealed class SaleCartForm : XtraForm
         }
 
         find.Click += async (_, _) => await SearchAsync();
-        search.KeyDown += async (_, e) =>
+        search.PreviewKeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Enter) e.IsInputKey = true;
+        };
+        search.KeyDown += (_, e) =>
         {
             if (e.KeyCode != Keys.Enter) return;
             e.SuppressKeyPress = true;
-            await SearchAsync();
+            _find.PerformClick();
         };
         product.SelectedIndexChanged += async (_, _) => await ShowProductAsync();
         location.SelectedIndexChanged += (_, _) =>
@@ -172,8 +212,18 @@ internal sealed class SaleCartForm : XtraForm
                 _cart.Select(x => new SaleQuantity(x.Id, x.Quantity)).ToArray());
             DialogResult = DialogResult.OK;
         };
-        FormClosed += (_, _) => image.Image?.Dispose();
+        Disposed += (_, _) => image.Image?.Dispose();
         Shown += (_, _) => search.Focus();
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.Enter && _barcode.ContainsFocus)
+        {
+            _find.PerformClick();
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
     }
 
     private sealed record CartItem(int Id, string Sku, string Name, string Size, string Color, int Quantity, long PriceKurus)

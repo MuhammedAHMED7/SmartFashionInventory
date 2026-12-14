@@ -1,31 +1,36 @@
 using DevExpress.XtraEditors;
 using SmartFashionInventory.Contracts;
 using SmartFashionInventory.Services;
+using SmartFashionInventory.Presentation;
 
 namespace SmartFashionInventory.IdentityUi;
 
-internal sealed class StaffLoginForm : XtraForm
+internal sealed class StaffLoginForm : CrimsonForm
 {
-    private readonly StaffApiClient _client;
+    private readonly StaffApiClient? _client;
     private readonly bool _management;
     private bool _signingIn;
+    private readonly LabelControl _feedback = CrimsonTheme.Label("");
 
-    public StaffLoginForm(StaffApiClient client, bool management)
+    public StaffLoginForm() : this(null, false) { }
+
+    public StaffLoginForm(StaffApiClient? client, bool management)
     {
         _client = client;
         _management = management;
-        Text = management ? "Yönetim Girişi" : "Personel Girişi";
-        ClientSize = new Size(500, 340);
-        StartPosition = FormStartPosition.CenterParent;
-        var layout = StaffUi.Layout(this);
-        StaffUi.Heading(layout, Text);
+        var layout = DesktopLayout.Entry(this, management ? "Yönetim Girişi" : "Personel Girişi",
+            management ? "Mağaza yöneticisi hesabınızla giriş yapın." : "Çalışma alanınıza personel hesabınızla giriş yapın.",
+            new Size(900, 512), new Size(690, 440));
         var username = StaffUi.Field(layout, "Kullanıcı Adı", max: 80);
         var password = StaffUi.Field(layout, "Şifre", password: true, max: 128);
+        DesktopLayout.PasswordToggle(layout, password);
+        layout.Add(_feedback);
         var actions = StaffUi.Actions(layout);
         var enter = StaffUi.Button("Giriş Yap", primary: true);
         actions.Controls.Add(enter);
         enter.Click += async (_, _) => await LoginAsync(enter, username.Text, password);
         AcceptButton = enter;
+        Shown += (_, _) => username.Focus();
         if (!management)
         {
             var register = StaffUi.Button("Kaydol");
@@ -48,15 +53,23 @@ internal sealed class StaffLoginForm : XtraForm
 
     private async Task LoginAsync(SimpleButton button, string username, TextEdit password)
     {
+        if (_client is null || _signingIn) return;
+        if (string.IsNullOrWhiteSpace(username) || password.Text.Length == 0)
+        {
+            DesktopLayout.Status(_feedback, "Kullanıcı adınızı ve şifrenizi girin.", Tone.Warning);
+            if (!string.IsNullOrWhiteSpace(username)) password.Focus();
+            return;
+        }
         _signingIn = true;
         button.Enabled = false;
+        DesktopLayout.Status(_feedback, "Giriş doğrulanıyor…", Tone.Info);
         try
         {
             Profile = await _client.SignInAsync(_management, new StaffLogin(username, password.Text));
         }
         catch (Exception error)
         {
-            if (!IsDisposed) StaffUi.Error(this, error);
+            if (!IsDisposed) DesktopLayout.Status(_feedback, StaffUi.ErrorMessage(error), Tone.Danger);
         }
         finally
         {
@@ -74,7 +87,7 @@ internal sealed class StaffLoginForm : XtraForm
 
     private async Task OpenRegistrationAsync(SimpleButton button)
     {
-        if (_signingIn) return;
+        if (_client is null || _signingIn) return;
         button.Enabled = false;
         try
         {
@@ -87,7 +100,7 @@ internal sealed class StaffLoginForm : XtraForm
         }
         catch (Exception error)
         {
-            if (!IsDisposed) StaffUi.Error(this, error);
+            if (!IsDisposed) DesktopLayout.Status(_feedback, StaffUi.ErrorMessage(error), Tone.Danger);
         }
         finally
         {
@@ -96,16 +109,15 @@ internal sealed class StaffLoginForm : XtraForm
     }
 }
 
-internal sealed class StaffRegistrationForm : XtraForm
+internal sealed class StaffRegistrationForm : CrimsonForm
 {
-    public StaffRegistrationForm(StaffApiClient client, RegistrationOptions options)
+    public StaffRegistrationForm() : this(null, new RegistrationOptions([], [])) { }
+
+    public StaffRegistrationForm(StaffApiClient? client, RegistrationOptions options)
     {
+        var layout = DesktopLayout.Entry(this, "Kaydol", "Başvurunuz yönetici onayından sonra etkinleşir.",
+            new Size(920, 724), new Size(720, 520));
         Text = "Personel Kaydı";
-        StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(560, 560);
-        MinimumSize = new Size(470, 420);
-        var layout = StaffUi.Layout(this);
-        StaffUi.Heading(layout, "Kaydol");
         var name = StaffUi.Field(layout, "Ad Soyad");
         var username = StaffUi.Field(layout, "Kullanıcı Adı", max: 80);
         var email = StaffUi.Field(layout, "İş E-postası (isteğe bağlı)", max: 254);
@@ -122,6 +134,9 @@ internal sealed class StaffRegistrationForm : XtraForm
             StaffUi.Fill(site, sites.Select(item => item.Name));
         };
 
+        DesktopLayout.PasswordToggle(layout, password, repeat);
+        var feedback = CrimsonTheme.Label("");
+        layout.Add(feedback);
         var actions = StaffUi.Actions(layout);
         var send = StaffUi.Button("Kaydol", primary: true);
         var login = StaffUi.Button("Giriş Yap");
@@ -132,13 +147,15 @@ internal sealed class StaffRegistrationForm : XtraForm
         CancelButton = login;
         send.Click += async (_, _) =>
         {
+            if (client is null || !send.Enabled) return;
             if (role.SelectedIndex < 0 || site.SelectedIndex < 0 || password.Text != repeat.Text)
             {
-                StaffUi.Note(this, "Görevi ve çalışma konumunu seçin. Parolalar eşleşmelidir.");
+                DesktopLayout.Status(feedback, "Görevi ve çalışma konumunu seçin. Parolalar eşleşmelidir.", Tone.Warning);
                 return;
             }
 
             send.Enabled = false;
+            DesktopLayout.Status(feedback, "Başvuru gönderiliyor…", Tone.Info);
             try
             {
                 var input = new RegisterEmployee(name.Text, username.Text, email.Text,
@@ -152,7 +169,7 @@ internal sealed class StaffRegistrationForm : XtraForm
             }
             catch (Exception error)
             {
-                if (!IsDisposed) StaffUi.Error(this, error);
+                if (!IsDisposed) DesktopLayout.Status(feedback, StaffUi.ErrorMessage(error), Tone.Danger);
             }
             finally
             {

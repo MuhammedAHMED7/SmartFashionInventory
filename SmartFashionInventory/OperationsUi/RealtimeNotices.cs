@@ -13,7 +13,7 @@ internal sealed class RealtimeNotices : IAsyncDisposable
     private readonly Queue<int> _recent = [];
     private Task? _loop;
 
-    internal RealtimeNotices(StaffApiClient client, Action refresh)
+    internal RealtimeNotices(StaffApiClient client, Action refresh, Action<int>? arrived = null)
     {
         _refresh = refresh;
         _hub = new HubConnectionBuilder().WithUrl(client.NotificationAddress, options =>
@@ -29,6 +29,7 @@ internal sealed class RealtimeNotices : IAsyncDisposable
                 if (_recent.Count > 256) _seen.Remove(_recent.Dequeue());
             }
             _refresh();
+            arrived?.Invoke(id);
         });
         _hub.Reconnected += _ =>
         {

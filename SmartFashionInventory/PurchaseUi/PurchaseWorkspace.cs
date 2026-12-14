@@ -8,9 +8,11 @@ using SmartFashionInventory.IdentityUi;
 using SmartFashionInventory.Services;
 using SmartFashionInventory.TransferUi;
 
+using SmartFashionInventory.Presentation;
+
 namespace SmartFashionInventory.PurchaseUi;
 
-internal sealed partial class PurchaseWorkspace : XtraForm
+internal sealed partial class PurchaseWorkspace : CrimsonForm
 {
     internal const string OrdersPath = "/purchase-orders";
     internal const string SuppliersPath = "/suppliers";
@@ -32,7 +34,7 @@ internal sealed partial class PurchaseWorkspace : XtraForm
 
     public PurchaseWorkspace() => InitializeComponent();
 
-    internal PurchaseWorkspace(StaffApiClient client, StaffProfile profile) : this()
+    internal PurchaseWorkspace(StaffApiClient client, StaffProfile profile, bool suppliersFirst = false) : this()
     {
         _client = client;
         _canManage = profile.Permissions.Contains(PurchasePermissions.Manage);
@@ -45,7 +47,7 @@ internal sealed partial class PurchaseWorkspace : XtraForm
             modes.Add("Tedarikçiler");
         }
         StaffUi.Fill(_mode, modes);
-        _mode.SelectedIndex = 0;
+        _mode.SelectedIndex = suppliersFirst && _canManage ? _supplierMode : 0;
         _search.Properties.NullValuePrompt = "Sipariş, firma veya SKU";
         filters.Controls.AddRange([_mode, _state, _search]);
         AddButton(filters, "Ara / Filtrele", async () => { _page = 1; await LoadAsync(); });
@@ -172,7 +174,7 @@ internal sealed partial class PurchaseWorkspace : XtraForm
         var path = id is int supplier ? SuppliersPath + "/" + supplier : SuppliersPath;
         var info = id.HasValue ? await Client.GetAsync<SupplierDetail>(path) : null;
         using var dialog = new SupplierEditor(info, readOnly: false);
-        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        if (dialog.ShowDialog(DialogOwner) != DialogResult.OK) return;
         var result = await Client.CommandAsync<SupplierDetail>(id.HasValue ? HttpMethod.Put : HttpMethod.Post, path, dialog.Value());
         await LoadAsync();
         status.Text = $"Tedarikçi kaydedildi · {result.Supplier.Company}";
@@ -182,7 +184,7 @@ internal sealed partial class PurchaseWorkspace : XtraForm
     {
         var options = await Client.GetAsync<PurchaseOptions>(OrdersPath + "/options");
         using var dialog = new PurchaseDraftForm(Client, options, detail);
-        if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Result is not { } body) return;
+        if (dialog.ShowDialog(DialogOwner) != DialogResult.OK || dialog.Result is not { } body) return;
         await SendAsync(detail is null ? HttpMethod.Post : HttpMethod.Put,
             detail is null ? OrdersPath : OrdersPath + "/" + detail.Order.Id, body, Guid.NewGuid());
     }
@@ -192,14 +194,14 @@ internal sealed partial class PurchaseWorkspace : XtraForm
         if (Suppliers && _rows.GetFocusedRow() is SupplierView supplier)
         {
             using var preview = new SupplierEditor(await Client.GetAsync<SupplierDetail>(SuppliersPath + "/" + supplier.Id), readOnly: true);
-            preview.ShowDialog(this);
+            preview.ShowDialog(DialogOwner);
             return;
         }
         if (_rows.GetFocusedRow() is not OrderView order) return;
         var path = OrdersPath + "/" + order.Id;
         var info = await Client.GetAsync<PurchaseOrderDetail>(path);
         using var dialog = new PurchaseDetailForm(info);
-        if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Selected is not { } action) return;
+        if (dialog.ShowDialog(DialogOwner) != DialogResult.OK || dialog.Selected is not { } action) return;
         if (action == PurchaseAction.Edit)
         {
             await EditDraftAsync(info);
