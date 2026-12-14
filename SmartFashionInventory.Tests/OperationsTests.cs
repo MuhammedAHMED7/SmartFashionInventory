@@ -113,11 +113,17 @@ public sealed class OperationsTests
         await hub1.StartAsync();
         await hub2.StartAsync();
 
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
         var draft = await PostAsync<SaleResult>(seller, "/sales/requests", new SaveSaleRequest(null, shop.Id, [new(chosen.Id, 2)]));
+        Phase11VerificationTests.Measure("Sale draft command", 36, 1, [System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds]);
         var route = $"/sales/requests/{draft.RequestId}";
+        started = System.Diagnostics.Stopwatch.GetTimestamp();
         var queued = await PostAsync<SaleResult>(seller, route + "/send", new SaleCommand(draft.Version));
         var noticeId = await signal1.Task.WaitAsync(TimeSpan.FromSeconds(12));
+        var firstSignal = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         Assert.Equal(noticeId, await signal2.Task.WaitAsync(TimeSpan.FromSeconds(12)));
+        Phase11VerificationTests.Measure("Sale send to SignalR", 36, 2,
+            [firstSignal, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds]);
         var first = await GetAsync<PageResult<NoticeRow>>(cashier, "/notifications?kind=sales-send");
         Assert.Equal(noticeId, Assert.Single(first.Items).Id);
         Assert.Empty((await GetAsync<PageResult<NoticeRow>>(outsider, "/notifications?kind=sales-send")).Items);
@@ -137,7 +143,9 @@ public sealed class OperationsTests
         Assert.Equal(1, await db.Set<Notice>().CountAsync(n => n.OutboxId == outboxId));
 
         await hub1.StopAsync();
+        started = System.Diagnostics.Stopwatch.GetTimestamp();
         var sale = await PostAsync<SaleResult>(cashier, route + "/confirm", new SaleCommand(queued.Version));
+        Phase11VerificationTests.Measure("Sale confirmation command", 36, 1, [System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds]);
         var receipt = await GetAsync<SaleReceipt>(cashier, $"/sales/{sale.SaleId}/receipt");
         var refund = await PostAsync<SaleResult>(cashier, $"/sales/{sale.SaleId}/returns",
             new OpenSaleReturn([new ReturnLineInput(receipt.Items[0].Id, 1, ReturnCondition.Sellable)], "Deneme iadesi"));
@@ -183,7 +191,16 @@ public sealed class OperationsTests
         var available = await GetAsync<ReportOptions>(owner, "/reports/options");
         Assert.Equal(31, available.Reports.Length);
         foreach (var report in available.Reports)
-            Assert.NotNull(await GetAsync<ReportPage>(owner, "/reports/" + report.Code));
+        {
+            var data = await GetAsync<ReportPage>(owner, "/reports/" + report.Code);
+            Assert.InRange(data.Rows.Length, 0, Math.Min(50, data.Total));
+            if (report.Code is "sales-daily" or "sales-weekly" or "sales-monthly" or "net-sales")
+                Assert.Equal(12_345L, data.Rows.Sum(row => row.NetKurus));
+            if (report.Code is "sales-by-product" or "sales-by-location" or "sales-by-category")
+                Assert.Equal(24_690L, data.Rows.Sum(row => row.GrossKurus));
+            if (report.Code == "stock-by-location")
+                Assert.Equal(await db.Stocks.SumAsync(stock => (long)stock.OnHand), data.Rows.Sum(row => row.Quantity));
+        }
 
         using var csvResponse = await owner.GetAsync("/api/v1/reports/sales/export?format=csv");
         Assert.Equal(HttpStatusCode.OK, csvResponse.StatusCode);

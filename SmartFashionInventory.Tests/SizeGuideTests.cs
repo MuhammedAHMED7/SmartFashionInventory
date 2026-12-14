@@ -54,15 +54,15 @@ public sealed partial class StaffWinFormsTests
         Assert.Equal("ai_rate_limit", Assert.Throws<StaffFailure>(() => limit.Begin(3)).Code);
     }
 
-    [WinFormsPostgresFact]
+    [WinFormsPostgresFact("GEMINI")]
     [Trait("Phase", "10")]
     [Trait("Area", "Assistant Desktop")]
     [Trait("Case", "V3-T25")]
     [Trait("Case", "V3-T26")]
     public async Task SizeGuideUsesScopedPostgresAndMockGeminiThroughHttpsAndWinForms()
     {
-        var ownerConnection = TestConnection(OwnerConnection, out var dbName);
-        var runtimeConnection = TestConnection(RuntimeConnection, out var runtimeName);
+        var ownerConnection = TestConnection(OwnerConnection, "GEMINI", out var dbName);
+        var runtimeConnection = TestConnection(RuntimeConnection, "GEMINI", out var runtimeName);
         Assert.Equal(dbName, runtimeName);
         var config = new DbContextOptionsBuilder<InventoryDbContext>();
         InventoryDatabaseOptions.Configure(config, ownerConnection);

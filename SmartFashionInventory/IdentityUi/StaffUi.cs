@@ -9,12 +9,18 @@ namespace SmartFashionInventory.IdentityUi;
 internal static class StaffUi
 {
 
-    internal static TableLayoutPanel Layout(Control parent)
+    internal static TableLayoutPanel Layout(Control parent, bool themedScroll = false)
     {
+        if (themedScroll)
+        {
+            var scroll = new XtraScrollableControl { Dock = DockStyle.Fill, AutoScroll = true };
+            parent.Controls.Add(scroll);
+            parent = scroll;
+        }
         var layout = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, Padding = new Padding(CrimsonTheme.Gutter), ColumnCount = 1,
-            AutoScroll = true, AutoSize = false
+            Dock = themedScroll ? DockStyle.Top : DockStyle.Fill, Padding = new Padding(CrimsonTheme.Gutter), ColumnCount = 1,
+            AutoScroll = !themedScroll, AutoSize = themedScroll
         };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         parent.Controls.Add(layout);

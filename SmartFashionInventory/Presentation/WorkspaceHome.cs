@@ -11,7 +11,8 @@ internal sealed class WorkspaceHome : Panel
 {
     private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
     private readonly StaffApiClient _client;
-    private readonly FlowLayoutPanel _cards = new() { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true };
+    private readonly XtraScrollableControl _metricViewport = new() { Dock = DockStyle.Top, AutoScroll = true, Height = 0 };
+    private readonly FlowLayoutPanel _cards = new() { Dock = DockStyle.Top, AutoSize = true, WrapContents = true };
     private readonly FlowLayoutPanel _shortcuts = new() { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true };
     private readonly ComboBoxEdit _chartOptions = new() { AccessibleName = "Gösterge grafiği", Width = 212 };
     private readonly Panel _chartHost = new() { Dock = DockStyle.Fill };
@@ -28,8 +29,8 @@ internal sealed class WorkspaceHome : Panel
             ColumnCount = 1, RowCount = 5 };
         dashboard.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         dashboard.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        dashboard.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
-        dashboard.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
+        dashboard.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        dashboard.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         dashboard.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         var titleBlock = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
@@ -50,7 +51,9 @@ internal sealed class WorkspaceHome : Panel
             _shortcuts.Controls.Add(button);
         }
         dashboard.Controls.Add(_shortcuts, 0, 1);
-        dashboard.Controls.Add(_cards, 0, 2);
+        _metricViewport.Controls.Add(_cards);
+        _metricViewport.SizeChanged += (_, _) => FitMetricRows();
+        dashboard.Controls.Add(_metricViewport, 0, 2);
 
         var card = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(CrimsonTheme.Gap * 2) };
         card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -90,7 +93,11 @@ internal sealed class WorkspaceHome : Panel
                 foreach (var metric in data.Metrics)
                     _cards.Controls.Add(MetricCard(metric));
             }
-            finally { _cards.ResumeLayout(); }
+            finally
+            {
+                _cards.ResumeLayout();
+                FitMetricRows();
+            }
             var selected = _chartOptions.Text;
             _charts = data.Charts;
             StaffUi.Fill(_chartOptions, _charts.Select(x => x.Label));
@@ -133,6 +140,17 @@ internal sealed class WorkspaceHome : Panel
     private static void DisposeChildren(Control panel)
     {
         foreach (Control child in panel.Controls.Cast<Control>().ToArray()) child.Dispose();
+    }
+
+    private void FitMetricRows()
+    {
+        if (_metricViewport.Width <= 0 || _cards.Controls.Count == 0) return;
+        var tile = _cards.Controls[0];
+        var across = Math.Max(1, (_metricViewport.ClientSize.Width - SystemInformation.VerticalScrollBarWidth) /
+            (tile.Width + tile.Margin.Horizontal));
+        var rows = Math.Min(2, (_cards.Controls.Count + across - 1) / across);
+        var height = rows * (tile.Height + tile.Margin.Vertical);
+        if (_metricViewport.Height != height) _metricViewport.Height = height;
     }
 
     private Control MetricCard(ReportMetric metric)
@@ -178,10 +196,35 @@ internal static class OperationsChart
         chart.Series.Add(series);
         chart.Legend.Visibility = DevExpress.Utils.DefaultBoolean.False;
         if (chart.Diagram is XYDiagram diagram)
+        {
             diagram.AxisY.Label.TextPattern = kind.Financial ? "{V:N0} ₺" : "{V:N0}";
+            if (kind.Code is "stock-by-location" or "sales-by-location") diagram.AxisX.Label.Visible = false;
+        }
         chart.AccessibleDescription = (kind.Financial ? "TRY" : "Adet") + " · " +
             string.Join("; ", values.Take(10).Select(point => $"{point.Label} {(kind.Financial ? (point.Value / 100m).ToString("N2") : point.Value.ToString("N0"))}"));
         CrimsonTheme.Refresh(chart);
-        return chart;
+        if (kind.Code is not ("stock-by-location" or "sales-by-location")) return chart;
+
+        var names = new TableLayoutPanel
+        {
+            AutoSize = true, Dock = DockStyle.Fill, ColumnCount = Math.Min(6, values.Length), Padding = new Padding(24, 0, 0, 0)
+        };
+        for (var index = 0; index < names.ColumnCount; index++)
+            names.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / names.ColumnCount));
+        for (var index = 0; index < values.Length; index++)
+        {
+            var label = CrimsonTheme.Label(values[index].Label, CrimsonTheme.Caption, muted: true);
+            label.Dock = DockStyle.Fill;
+            label.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
+            names.Controls.Add(label, index % names.ColumnCount, index / names.ColumnCount);
+        }
+        var frame = new TableLayoutPanel { ColumnCount = 1, RowCount = 2, Dock = DockStyle.Fill, AccessibleName = "Konumlara göre grafik" };
+        frame.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        frame.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        frame.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        frame.Controls.Add(chart, 0, 0);
+        frame.Controls.Add(names, 0, 1);
+        CrimsonTheme.WithSurface(frame, Surface.Card);
+        return frame;
     }
 }

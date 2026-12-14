@@ -55,16 +55,15 @@ internal static class DesktopLayout
         shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         if (total is not null) shell.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         CrimsonTheme.WithSurface(shell, Surface.Card);
-        var info = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
-        var top = CrimsonTheme.Label(number, CrimsonTheme.Section);
-        top.AutoSizeMode = LabelAutoSizeMode.Default;
+        var info = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 1 };
+        info.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        info.Add(DocumentReference(number));
         var badge = CrimsonTheme.Label(CrimsonTheme.Symbol(CrimsonTheme.StatusTone(state)) + " " + state, CrimsonTheme.Strong);
-        badge.AutoSizeMode = LabelAutoSizeMode.Default;
         badge.AccessibleName = state;
         CrimsonTheme.SetTone(badge, CrimsonTheme.StatusTone(state));
         var description = CrimsonTheme.Label(detail, CrimsonTheme.Caption, muted: true);
-        description.AutoSizeMode = LabelAutoSizeMode.Default;
-        info.Controls.AddRange([top, badge, description]);
+        info.Add(badge);
+        info.Add(description);
         shell.Controls.Add(info, 0, 0);
         if (total is not null)
         {
@@ -74,6 +73,36 @@ internal static class DesktopLayout
             shell.Controls.Add(amount, 1, 0);
         }
         return shell;
+    }
+
+    internal static string CompactReference(string number) => number.Length > 18 ? $"{number[..7]}…{number[^6..]}" : number;
+
+    internal static Control DocumentReference(string number)
+    {
+        var title = CrimsonTheme.Label(CompactReference(number), CrimsonTheme.Section);
+        title.AccessibleName = number;
+        if (number.Length <= 18) return title;
+
+        var panel = new TableLayoutPanel { AutoSize = true, ColumnCount = 1 };
+        panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        panel.Add(title);
+        var toggle = StaffUi.Button("Tam numarayı göster");
+        var focus = new TextEdit { Text = number, AccessibleName = "Tam belge numarası", Visible = false };
+        focus.Properties.ReadOnly = true;
+        toggle.Click += (_, _) =>
+        {
+            focus.Visible = !focus.Visible;
+            toggle.Text = focus.Visible ? "Tam numarayı gizle" : "Tam numarayı göster";
+            toggle.AccessibleName = toggle.Text;
+            if (focus.Visible)
+            {
+                focus.Focus();
+                focus.SelectAll();
+            }
+        };
+        panel.Add(toggle);
+        panel.Add(focus);
+        return panel;
     }
 
     internal static DateEdit DateInput(string label, bool optional = false)

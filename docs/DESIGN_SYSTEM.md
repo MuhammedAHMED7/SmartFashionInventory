@@ -81,3 +81,5 @@ Do not apply white text over `#D7B08A`. Check actual foreground/background pairs
 - تتولى `Presentation/CrimsonTheme.cs` لوحة الألوان والخط والمسافات ومحاذاة الحقول والأيقونات. يوفر `CrimsonForm` طبقة سمات موحّدة مع DevExpress WXI للفاتح وOffice 2019 Black للداكن. تحتفظ `StaffUi` بمصانع المدخلات والأزرار، وتستقبل نوافذ التقارير والإيصالات بيانات العرض عبر العقود القائمة.
 - يستخدم الغلاف `XtraForm` و`SimpleButton` و`SvgImageBox` وتخطيط WinForms قابل للتوسّع مع DPI. تبقى الصفحات في مساحة العمل عند التبديل أو الطي. يسترجع مركز الإشعارات محتواه عبر API قبل عرض تنبيه `AlertControl`.
 - يحفظ `DesktopAppearance` الاسم المحلي والسمة ونسخة الشعار بعد التحقق من نوعها وحجمها. تبقى ملفات العرض خارج المستودع. مصدر الأيقونات `CrimsonIcons.cs` أصلي، ولا توزع حزمة خط أو صوراً خارجية. [دليل الصور](screenshots/phase09/README.md)
+
+في Phase 11 استُخدمت UI/UX Pro Max لمراجعة المخططات والفلاتر والجداول. تُعرض المواقع أسفل مخططها في السمتين. يستخدم الكاشير أعمدة محددة العرض ورقماً موجزاً، مع تحرير عرض للرقم الكامل وتحديده للنسخ. يُستخدم تمرير DevExpress في بطاقات المؤشرات ودليل المقاسات. [صور Windows](screenshots/phase11/README.md)

@@ -72,6 +72,12 @@
 - يشغّل فلتر `Phase=09` نماذج DevExpress الفعلية في Windows. يستخدم اختبار الأدوار قاعدة `sfi_v3_test_ui_*` المعزولة وهويتَي تهيئة وتشغيل من `SFI_V3_UI_TEST_ADMIN_CONNECTION` و`SFI_V3_UI_TEST_CONNECTION` ومحرك API عبر HTTPS. لتوليد لقطات من نوافذ الاختبار، يحدد `SFI_V3_CRIMSON_EVIDENCE` مجلداً محلياً خارج المستودع.
 - تتحقق المجموعة من السمتين وهوية متجر اصطناعية والتباين والمنشئات العامة والتدفقات المعروضة. تستخدم حالة الباركود رسالة Enter موجهة إلى محرر WinForms مع النص الاصطناعي. تُراجع DPI والأجهزة الفعلية وبيئات Designer الموسعة بصورة مستقلة. [التقرير](PHASE_09_REPORT.md)
 
+## تحقق Phase 11
+
+استخدم بناء الحل و`dotnet test SmartFashionInventory.Tests/SmartFashionInventory.Tests.csproj --no-build --no-restore` دون فلتر للجولة الشاملة. خصص قاعدة PostgreSQL مستقلة لكل مجموعة تكتب بيانات. للواجهات خصص القيم `SFI_V3_UI_TEST_ADMIN_CONNECTION_<scenario>` و`SFI_V3_UI_TEST_CONNECTION_<scenario>`، حيث تأخذ `<scenario>` القيم `AUTH` و`CRIMSON` و`GEMINI`. تبقى أسماء القيم السابقة متاحة لتشغيل حالة واحدة. يستخدم اختبار الحمل `SFI_V3_PERFORMANCE_TEST_CONNECTION` و`SFI_V3_PERFORMANCE_RUNTIME_CONNECTION` على قاعدة تبدأ بـ `sfi_v3_test_performance_`. يطبع الاختبار عدد العينات وP50 وP95 بالمللي ثانية.
+
+يفصل التقرير بين إحصاء xUnit ومصفوفة V3. يُستعاد النسخ التجريبي إلى قواعد جديدة ويقارن بصمات الصفوف والقيود والفهارس والمشغلات والتسلسلات. يجمع `V3-T27` فحوص الانقطاع والأداء المحلية، وتبقى تجربة جهازين ماديين مستقلة. [نتائج Phase 11](PHASE_11_REPORT.md) · [سجل المشكلات](PHASE_11_ISSUES.md)
+
 ## تحقق Phase 10
 
 يشغّل `Phase=10` التحقق من المفتاح وحدود الطلبات وتكاملاً عبر PostgreSQL معزولة وHTTPS ونافذة DevExpress الفعلية. يبدّل التكامل ردود HTTP اصطناعية لفرض التوصية الصحيحة والأعطال والإلغاء وتغيّر التوافر مع وصول الرد. يتحقق من الخصوصية والصلاحيات ويغطي تسليم الاختيار إلى سلة البيع. يحفظ `SFI_V3_SIZE_GUIDE_EVIDENCE` الصور في مجلد محلي يختاره المشغّل. اتصال Google الحقيقي `NOT RUN` لغياب المفتاح. [النتائج](PHASE_10_REPORT.md)

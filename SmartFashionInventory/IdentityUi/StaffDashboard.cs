@@ -207,7 +207,7 @@ internal sealed class StaffDashboard : CrimsonForm
             var available = Screen.FromControl(this).WorkingArea;
             MinimumSize = new Size(Math.Min(MinimumSize.Width, available.Width - 16), Math.Min(MinimumSize.Height, available.Height - 16));
             Size = new Size(Math.Min(Width, available.Width - 12), Math.Min(Height, available.Height - 12));
-            Navigate(home);
+            if (_current is null) Navigate(home);
             UpdateRail();
             Refresh();
             live = new RealtimeNotices(client, Refresh, Arrived);

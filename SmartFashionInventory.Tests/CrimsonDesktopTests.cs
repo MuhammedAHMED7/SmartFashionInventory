@@ -93,14 +93,40 @@ public sealed partial class StaffWinFormsTests
         }
     }
 
-    [WinFormsPostgresFact]
+    [InteractiveWinFormsFact]
+    [Trait("Phase", "11")]
+    [Trait("Area", "Desktop")]
+    [Trait("Case", "V3-T24")]
+    public async Task LongDocumentReferenceCanBeReadAndSelectedFromTheActualControls()
+    {
+        const string number = "SIPARIS-2026-0000000000000000000000003128";
+        await RunOnDesktopAsync(() =>
+        {
+            using var window = new CrimsonForm { ClientSize = new Size(550, 270) };
+            window.Controls.Add(DesktopLayout.DocumentReference(number));
+            var view = Assert.Single(Elements(window).OfType<TextEdit>());
+            var summary = Assert.Single(Elements(window).OfType<LabelControl>());
+            window.Show();
+            Assert.Equal(number, summary.AccessibleName);
+            Assert.Contains("…", summary.Text);
+            Assert.False(view.Visible);
+            Click(window, "Tam numarayı göster");
+            Assert.True(view.Visible && view.Properties.ReadOnly);
+            Assert.Equal(number, view.SelectedText);
+            Click(window, "Tam numarayı gizle");
+            Assert.False(view.Visible);
+            return Task.CompletedTask;
+        });
+    }
+
+    [WinFormsPostgresFact("CRIMSON")]
     [Trait("Phase", "09")]
     [Trait("Area", "Desktop")]
     [Trait("Case", "V3-T24")]
     public async Task CrimsonDesktopRendersSevenScopedWorkspacesAndOperationalViewsOnWindows()
     {
-        var ownerDatabase = TestConnection(OwnerConnection, out var ownerName);
-        var runtimeDatabase = TestConnection(RuntimeConnection, out var runtimeName);
+        var ownerDatabase = TestConnection(OwnerConnection, "CRIMSON", out var ownerName);
+        var runtimeDatabase = TestConnection(RuntimeConnection, "CRIMSON", out var runtimeName);
         Assert.Equal(ownerName, runtimeName);
 
         var options = new DbContextOptionsBuilder<InventoryDbContext>();
@@ -111,10 +137,13 @@ public sealed partial class StaffWinFormsTests
         Assert.True(await DevelopmentDatabase.SeedAsync(db));
         await GrantFixturePermissionsAsync(db, runtimeDatabase);
         await GrantOperationsReadsAsync(db, runtimeDatabase);
-        var firstProduct = await db.Products.OrderBy(x => x.NameKey).ThenBy(x => x.Id).FirstAsync();
-        var sampleImage = new ProductImage { ProductId = firstProduct.Id };
-        sampleImage.Replace(ProductSamplePng());
-        db.Add(sampleImage);
+        var displayProducts = await db.Products.OrderBy(x => x.NameKey).ThenBy(x => x.Id).Take(6).ToArrayAsync();
+        for (var index = 0; index < displayProducts.Length; index++)
+        {
+            var sampleImage = new ProductImage { ProductId = displayProducts[index].Id };
+            sampleImage.Replace(ProductSamplePng(index));
+            db.Add(sampleImage);
+        }
         await db.SaveChangesAsync();
 
         await using var api = await TestApi.StartAsync("Development", runtimeDatabase);
@@ -133,7 +162,7 @@ public sealed partial class StaffWinFormsTests
         var warehouse = choices.Locations.First(x => x.Kind == 1);
         var sellerItem = await db.Stocks.Where(x => x.LocationId == department.Id && x.OnHand > x.Reserved)
             .Select(x => new { x.ProductId, x.Product.Sku }).FirstAsync();
-        if (sellerItem.ProductId != sampleImage.ProductId)
+        if (displayProducts.All(product => product.Id != sellerItem.ProductId))
         {
             var sellerPhoto = new ProductImage { ProductId = sellerItem.ProductId };
             sellerPhoto.Replace(ProductSamplePng());
@@ -159,9 +188,12 @@ public sealed partial class StaffWinFormsTests
         {
             using var appearance = DesktopAppearance.UseForTest(new DesktopAppearance(local));
             using var connection = new ServerConnectionForm(new DesktopApiClient(publicHttp), registrar);
+            var startup = System.Diagnostics.Stopwatch.GetTimestamp();
             connection.Show();
             Console.WriteLine("Crimson: server connection form shown");
             await EventuallyAsync(() => Button(connection, "Personel Girişi").Enabled, "HTTPS entry");
+            Phase11VerificationTests.Measure("WinForms connection window ready", 36, 1,
+                [System.Diagnostics.Stopwatch.GetElapsedTime(startup).TotalMilliseconds]);
             connection.Size = connection.MinimumSize;
             await Task.Delay(80);
             AssertButtonsFit(connection);
@@ -212,8 +244,26 @@ public sealed partial class StaffWinFormsTests
                 shell.Show();
                 await HomeReadyAsync(shell);
                 Assert.Contains(Elements(shell), c => c.Text == "Net Satış");
+                var chartType = Field<ComboBoxEdit>(shell, "Gösterge grafiği");
+                var siteChart = chartType.Properties.Items.IndexOf("Konuma Göre Stok");
+                Assert.True(siteChart >= 0);
+                chartType.SelectedIndex = siteChart;
+                bool SitesShown() => Elements(shell).Any(control => control.Visible && control.AccessibleName == "Konumlara göre grafik" &&
+                    Elements(control).OfType<LabelControl>().Count(label => label.Visible && choices.Locations.Any(site => site.Name == label.Text)) >= 2);
+                await EventuallyAsync(SitesShown, "stock location names shown");
                 await EvidenceAsync(evidence, "manager-light-expanded", shell);
                 var original = shell.ActivePage;
+                shell.Size = new Size(1366, 768);
+                await Task.Yield();
+                Assert.True(KeyButton(shell, "Çıkış Yap").Visible);
+                shell.WindowState = FormWindowState.Maximized;
+                await Task.Yield();
+                Assert.Equal(original, shell.ActivePage);
+                shell.WindowState = FormWindowState.Minimized;
+                await Task.Yield();
+                shell.WindowState = FormWindowState.Normal;
+                await Task.Yield();
+                Assert.Equal(original, shell.ActivePage);
                 KeyButton(shell, "Menüyü daralt").PerformClick();
                 Assert.True(shell.SidebarCollapsed);
                 Assert.Equal(original, shell.ActivePage);
@@ -223,6 +273,7 @@ public sealed partial class StaffWinFormsTests
                 KeyButton(shell, "Koyu temaya geç").PerformClick();
                 Assert.True(CrimsonTheme.IsDark);
                 Assert.Equal(original, shell.ActivePage);
+                await EventuallyAsync(SitesShown, "stock location names shown in dark mode");
                 await EvidenceAsync(evidence, "manager-dark-collapsed", shell);
                 KeyButton(shell, "Menüyü genişlet").PerformClick();
                 KeyButton(shell, "Açık temaya geç").PerformClick();
@@ -231,9 +282,13 @@ public sealed partial class StaffWinFormsTests
                 NavigateRail(shell, "Ürünler");
                 var catalog = await VisibleWorkspaceAsync<CatalogWorkspace>(shell);
                 await EventuallyAsync(() => Elements(catalog).OfType<GridControl>().Any(g => g.Visible && g.DataSource is CatalogProduct[] { Length: > 0 }), "catalog data");
+                var productActions = Button(catalog, "Ürün Ekle").Parent!;
+                Assert.Same(Button(catalog, "Ürün Ekle"), productActions.Controls[0]);
                 Field<SimpleButton>(catalog, "Ürün görünümünü değiştir").PerformClick();
                 var cards = Field<ProductCards>(catalog, "Ürün Kartları");
                 await EventuallyAsync(() => cards.Visible && Elements(cards).OfType<PictureEdit>().Any(p => p.Visible && p.Image is not null), "visible thumbnail");
+                await EventuallyAsync(() => Elements(cards).OfType<PictureEdit>().Count(p => p.Visible && p.Image is not null) >= 3,
+                    "varied synthetic product thumbnails");
                 await EvidenceAsync(evidence, "products-cards", shell);
                 Field<SimpleButton>(catalog, "Ürün görünümünü değiştir").PerformClick();
                 await EventuallyAsync(() => !cards.Visible, "grid toggle");
@@ -348,6 +403,7 @@ public sealed partial class StaffWinFormsTests
     private static async Task EvidenceAsync(string? directory, string name, Form form)
     {
         if (directory is null) return;
+        Directory.CreateDirectory(directory);
         form.Activate();
         await Task.Delay(120);
         Assert.True(form.Visible && form.IsHandleCreated, "Evidence requires a displayed WinForms window.");
@@ -390,19 +446,28 @@ public sealed partial class StaffWinFormsTests
         return stream.ToArray();
     }
 
-    private static byte[] ProductSamplePng()
+    private static byte[] ProductSamplePng(int variant = 0)
     {
         using var bitmap = new Bitmap(240, 176);
         using var graphics = Graphics.FromImage(bitmap);
         graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        graphics.Clear(Color.FromArgb(234, 225, 216));
-        using var garment = new SolidBrush(CrimsonTheme.Maroon);
+        graphics.Clear(variant % 2 == 0 ? Color.FromArgb(234, 225, 216) : Color.FromArgb(219, 229, 227));
+        using var garment = new SolidBrush((variant % 4) switch
+        {
+            1 => Color.FromArgb(54, 84, 98), 2 => Color.FromArgb(83, 111, 95),
+            3 => Color.FromArgb(119, 95, 143), _ => CrimsonTheme.Maroon
+        });
         Point[] silhouette = [new(77, 24), new(99, 14), new(109, 22), new(131, 22), new(141, 14), new(163, 24),
             new(190, 70), new(161, 86), new(154, 75), new(154, 152), new(86, 152), new(86, 75), new(79, 86), new(50, 70)];
         graphics.FillPolygon(garment, silhouette);
         using var trim = new Pen(CrimsonTheme.Champagne, 2);
         graphics.DrawArc(trim, 101, 16, 38, 24, 2, 176);
-        graphics.DrawLine(trim, 120, 40, 120, 152);
+        if (variant % 2 == 0) graphics.DrawLine(trim, 120, 40, 120, 152);
+        else
+        {
+            graphics.DrawLine(trim, 95, 71, 145, 71);
+            graphics.DrawLine(trim, 95, 78, 145, 78);
+        }
         graphics.DrawLine(trim, 89, 144, 151, 144);
         using var stream = new MemoryStream();
         bitmap.Save(stream, ImageFormat.Png);

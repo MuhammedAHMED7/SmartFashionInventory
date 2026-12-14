@@ -80,9 +80,9 @@ internal sealed class SizeGuideForm : CrimsonForm
         panes.Controls.Add(formPanel, 0, 0);
         panes.Controls.Add(guidePanel, 1, 0);
         outer.Controls.Add(panes, 0, 1);
-        _fields = StaffUi.Layout(formPanel);
+        _fields = StaffUi.Layout(formPanel, themedScroll: true);
         _fields.Padding = new Padding(14);
-        _result = StaffUi.Layout(guidePanel);
+        _result = StaffUi.Layout(guidePanel, themedScroll: true);
         _result.Padding = new Padding(14);
 
         var scope = Columns(_fields);

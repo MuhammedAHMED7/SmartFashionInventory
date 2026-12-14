@@ -178,7 +178,9 @@ public sealed class PurchasingTests
 
         var receiptKey = Guid.NewGuid();
         var receipt = new PurchaseOrderCommand(current.Version, "Kısmi teslim", "MAL-1", [new(a, 2), new(b, 1)]);
+        var receivedAt = System.Diagnostics.Stopwatch.GetTimestamp();
         current = await DataAsync<PurchaseResult>(depot, HttpMethod.Post, route + "/receipts", receipt, receiptKey);
+        var firstReceiptMs = System.Diagnostics.Stopwatch.GetElapsedTime(receivedAt).TotalMilliseconds;
         Assert.Equal(PurchaseStatus.PartlyReceived, current.Status);
         Assert.Equal(beforeRollback + 3, await TotalStockAsync());
         await api.StopAsync();
@@ -214,7 +216,10 @@ public sealed class PurchasingTests
         remaining = await ActAsync(buyer, remainingPath, "order", remaining.Version);
         await ExpectAsync(depot, HttpMethod.Post, remainingPath + "/receipts", HttpStatusCode.Conflict,
             new PurchaseOrderCommand(remaining.Version, Document: "MAL-1", Lines: [new(a, 1)]));
+        receivedAt = System.Diagnostics.Stopwatch.GetTimestamp();
         remaining = await ActAsync(depot, remainingPath, "receipts", remaining.Version, document: "MAL-3", lines: [new(a, 1)]);
+        Phase11VerificationTests.Measure("Purchase receipt command", 36, 1,
+            [firstReceiptMs, System.Diagnostics.Stopwatch.GetElapsedTime(receivedAt).TotalMilliseconds]);
         remaining = await ActAsync(owner, remainingPath, "cancel", remaining.Version, "Kalan ürün iptal");
         var closed = await GetAsync<PurchaseOrderDetail>(owner, remainingPath);
         Assert.Equal(PurchaseStatus.Cancelled, closed.Order.Status);
@@ -231,6 +236,10 @@ public sealed class PurchasingTests
         var corrected = await GetAsync<PurchaseOrderDetail>(owner, route);
         Assert.Equal(correction.MovementId, corrected.Receipts[0].Items.Single(x => x.ProductId == a).CorrectionMovementId);
         Assert.Equal(409_599L, corrected.Receipts.Sum(x => x.TotalKurus));
+        var receivedAmounts = await GetAsync<ReportPage>(owner, $"/reports/purchase-amounts?locationId={source.Id}");
+        var actualAmounts = await db.Set<PurchaseReceiptLine>().SumAsync(x => x.Quantity * x.UnitCostKurus);
+        Assert.Equal(actualAmounts, receivedAmounts.Rows.Sum(x => x.GrossKurus));
+        Assert.Equal(await db.Set<PurchaseReceiptLine>().SumAsync(x => (long)x.Quantity), receivedAmounts.Rows.Sum(x => x.Quantity));
 
         var grant = (await GetAsync<DelegationRow[]>(owner, "/staff/delegations")).Single(x => x.UserId == assistantId);
         await ExpectAsync(owner, HttpMethod.Post, $"/staff/delegations/{grant.Id}/revocation", HttpStatusCode.NoContent);

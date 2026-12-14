@@ -58,7 +58,13 @@ internal sealed partial class SalesWorkspace : CrimsonForm
         grid.ViewCollection.Add(_rows);
         _rows.OptionsBehavior.Editable = false;
         _rows.OptionsView.ShowGroupPanel = false;
-        _rows.OptionsView.ColumnAutoWidth = profile.Permissions.Contains(SalesPermissions.Checkout);
+        _rows.OptionsView.ColumnAutoWidth = false;
+        _rows.OptionsView.AllowHtmlDrawHeaders = false;
+        _rows.CustomColumnDisplayText += (_, e) =>
+        {
+            if (e.Column.FieldName is "Number" or "Receipt" && e.Value is string number)
+                e.DisplayText = DesktopLayout.CompactReference(number);
+        };
         _term.KeyDown += async (_, args) =>
         {
             if (args.KeyCode != Keys.Enter) return;
@@ -114,8 +120,8 @@ internal sealed partial class SalesWorkspace : CrimsonForm
     private void AddCashierPreview()
     {
         var split = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
-        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 69));
-        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 31));
+        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 73));
+        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 27));
         _preview = new Panel { Dock = DockStyle.Fill, Margin = new Padding(10, 0, 0, 0), AccessibleName = "Seçili satış özeti" };
         CrimsonTheme.WithSurface(_preview, Surface.Card);
         layout.Controls.Remove(grid);
@@ -165,7 +171,7 @@ internal sealed partial class SalesWorkspace : CrimsonForm
         {
             foreach (Control child in panel.Controls.Cast<Control>().ToArray()) child.Dispose();
             var body = StaffUi.Layout(panel);
-            body.Add(CrimsonTheme.Label(title, CrimsonTheme.Section));
+            body.Add(DesktopLayout.DocumentReference(title));
             if (total is not null) body.Add(CrimsonTheme.Label($"{total:N2} ₺", CrimsonTheme.Metric));
             body.Add(CrimsonTheme.Label(detail, CrimsonTheme.Body, muted: true));
         }
@@ -177,7 +183,16 @@ internal sealed partial class SalesWorkspace : CrimsonForm
         foreach (var (field, caption) in values)
         {
             var column = _rows.Columns.AddVisible(field, caption);
-            column.Width = field == "Number" ? 220 : 135;
+            column.Width = CrimsonTheme.Pixels(grid, field switch
+            {
+                "Number" or "Receipt" => 115, "Location" or "Seller" or "Employee" => 120,
+                "Status" => 148, "Total" => 91, "Updated" => 120, _ => 123
+            });
+            if (field == "Total")
+            {
+                column.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+                column.DisplayFormat.FormatString = "N2";
+            }
             column.OptionsColumn.AllowSort = DevExpress.Utils.DefaultBoolean.False;
         }
     }

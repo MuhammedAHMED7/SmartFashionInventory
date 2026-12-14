@@ -15,7 +15,7 @@ public sealed record SaveCatalogChoice(string Name, bool Active);
 public sealed record CatalogOptions(CatalogChoice[] Categories, CatalogChoice[] Brands, CatalogChoice[] Sizes, CatalogChoice[] Colors, WorkLocation[] Locations);
 public sealed record CatalogProduct(int Id, string StyleCode, string Sku, string Name, string? Barcode, int CategoryId, string Category,
     int? BrandId, string Brand, string ProductType, int? SizeId, string Size, int? ColorId, string Color, string? Description,
-    long SalePriceKurus, bool Active, bool HasImage, DateTimeOffset CreatedAt, DateTimeOffset? UpdatedAt, uint Version);
+    long SalePriceKurus, bool Active, bool HasImage, DateTimeOffset CreatedAt, DateTimeOffset? UpdatedAt, uint Version, int? AvailableAtLocation = null);
 public sealed record SaveCatalogProduct(string StyleCode, string Sku, string Name, string? Barcode, int CategoryId, int BrandId,
     string ProductType, int SizeId, int ColorId, string? Description, long SalePriceKurus, uint? ExpectedVersion);
 public sealed record SetCatalogStatus(bool Active, uint ExpectedVersion);

@@ -16,13 +16,14 @@ internal sealed partial class CatalogWorkspace
     {
         var listing = AddView<CatalogProduct>("Ürünler", "/catalog/variants", false, (panel, view) =>
         {
+            if (IsManager)
+                CrimsonTheme.WithButton(AddButton(panel, "Ürün Ekle", () => EditProductAsync(null, null)), primary: true, icon: "catalog");
             AddButton(panel, "Ürün Detayları", async () =>
             {
                 if (Selected<CatalogProduct>(view) is { } item) await ProductDetailsAsync(item);
             });
             if (IsManager)
             {
-                AddButton(panel, "Ürün Ekle", () => EditProductAsync(null, null));
                 AddButton(panel, "Varyant Ekle", async () =>
                 {
                     if (Selected<CatalogProduct>(view) is { } item) await EditProductAsync(null, item);
@@ -31,13 +32,13 @@ internal sealed partial class CatalogWorkspace
                 {
                     if (Selected<CatalogProduct>(view) is { } item) await EditProductAsync(item, null);
                 });
-                AddButton(panel, "Arşivle / Etkinleştir", async () =>
-                {
-                    if (Selected<CatalogProduct>(view) is { } item) await ChangeStatusAsync(item);
-                });
                 AddButton(panel, "Görsel Yükle", async () =>
                 {
                     if (Selected<CatalogProduct>(view) is { } item) await UploadAsync(item.Id);
+                });
+                AddButton(panel, "Arşivle / Etkinleştir", async () =>
+                {
+                    if (Selected<CatalogProduct>(view) is { } item) await ChangeStatusAsync(item);
                 });
             }
             if (Has(InventoryPermissions.Propose))

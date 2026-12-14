@@ -196,6 +196,12 @@ public sealed class StockRequestTests
         Assert.True(await db.Movements.CountAsync(m => m.Kind == StockMovementKind.TransferOut) == 4);
         Assert.NotEmpty((await GetAsync<PageResult<StockRequestRow>>(section, Path + "?mine=true&closed=true")).Items);
         Assert.Empty((await GetAsync<PageResult<StockRequestRow>>(section, Path + "?transit=true")).Items);
+        var shippedReport = await GetAsync<ReportPage>(owner, "/reports/shipments");
+        var deliveredReport = await GetAsync<ReportPage>(owner, "/reports/deliveries");
+        Assert.Equal(-await db.Movements.Where(x => x.Kind == StockMovementKind.TransferOut).SumAsync(x => (long)x.Delta),
+            shippedReport.Rows.Sum(x => x.Quantity));
+        Assert.Equal(await db.Movements.Where(x => x.Kind == StockMovementKind.TransferIn).SumAsync(x => (long)x.Delta),
+            deliveredReport.Rows.Sum(x => x.Quantity));
 
         var grant = (await GetAsync<DelegationRow[]>(owner, "/staff/delegations")).Single(x => x.UserId == assistantId);
         await ExpectAsync(owner, HttpMethod.Post, $"/staff/delegations/{grant.Id}/revocation", HttpStatusCode.NoContent);

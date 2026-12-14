@@ -216,7 +216,9 @@ public sealed partial class StaffWinFormsTests
         await RunOnDesktopAsync(async () =>
         {
             using var form = new PurchaseWorkspace(client, profile);
+            Console.WriteLine("Purchasing UI: window constructed.");
             form.Show();
+            Console.WriteLine("Purchasing UI: window shown.");
             form.Size = form.MinimumSize;
             var grid = Elements(form).OfType<GridControl>().Single();
             var view = Assert.IsType<GridView>(grid.MainView);
@@ -224,8 +226,10 @@ public sealed partial class StaffWinFormsTests
             Assert.Equal("SA-ORNEK", view.GetRowCellValue(view.GetVisibleRowHandle(0), "Number"));
             AssertButtonsFit(form);
             var mode = Field<ComboBoxEdit>(form, "Satın alma görünümü");
+            // Start polling before a change can invoke an error dialog on the calling thread.
+            var supplierPage = EventuallyAsync(() => handler.SawSuppliers && grid.Enabled && view.RowCount == 1, "supplier page");
             mode.SelectedIndex = mode.Properties.Items.IndexOf("Tedarikçiler");
-            await EventuallyAsync(() => handler.SawSuppliers && grid.Enabled && view.RowCount == 1, "supplier page");
+            await supplierPage;
             Assert.Equal("Örnek Firma", view.GetRowCellValue(view.GetVisibleRowHandle(0), "Company"));
             Assert.NotNull(Button(form, "Tedarikçi Ekle"));
             form.Close();
@@ -309,11 +313,11 @@ public sealed partial class StaffWinFormsTests
         }
     }
 
-    [WinFormsPostgresFact]
+    [WinFormsPostgresFact("AUTH")]
     public async Task IdentityScreensAndRoleWorkflowsUseRealWindowsControlsAndPostgres()
     {
-        var ownerDatabase = TestConnection(OwnerConnection, out var ownerName);
-        var runtimeDatabase = TestConnection(RuntimeConnection, out var runtimeName);
+        var ownerDatabase = TestConnection(OwnerConnection, "AUTH", out var ownerName);
+        var runtimeDatabase = TestConnection(RuntimeConnection, "AUTH", out var runtimeName);
         Assert.Equal(ownerName, runtimeName);
 
         var options = new DbContextOptionsBuilder<InventoryDbContext>();
@@ -333,6 +337,7 @@ public sealed partial class StaffWinFormsTests
         await db.SaveChangesAsync();
 
         await GrantFixturePermissionsAsync(db, runtimeDatabase);
+        await GrantOperationsReadsAsync(db, runtimeDatabase);
         await using var api = await TestApi.StartAsync("Development", runtimeDatabase);
         var suffix = Guid.NewGuid().ToString("N")[..8];
         var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
@@ -394,6 +399,7 @@ public sealed partial class StaffWinFormsTests
 
             using var assistantDashboard = new StaffDashboard(assistant, assistantProfile);
             assistantDashboard.Show();
+            await HomeReadyAsync(assistantDashboard);
             await WithManagementWindowAsync(assistantDashboard, async (window, tabs) =>
             {
                 var queue = SelectPage(tabs, "Çalışan Onayları · Bekleyen Başvurular");
@@ -411,6 +417,7 @@ public sealed partial class StaffWinFormsTests
             using var managerDashboard = new StaffDashboard(manager, managerProfile);
             managerDashboard.Show();
             Assert.Equal("Yönetim Paneli", managerDashboard.Text);
+            await HomeReadyAsync(managerDashboard);
             await WithManagementWindowAsync(managerDashboard, async (window, tabs) =>
             {
                 var queue = SelectPage(tabs, "Çalışan Onayları · Bekleyen Başvurular");
@@ -580,9 +587,9 @@ public sealed partial class StaffWinFormsTests
         Assert.True((bool)(await verify.ExecuteScalarAsync())!);
     }
 
-    private static string TestConnection(string variable, out string? database)
+    private static string TestConnection(string variable, string scenario, out string? database)
     {
-        var accepted = InventoryDatabaseOptions.TryValidate(Environment.GetEnvironmentVariable(variable), true,
+        var accepted = InventoryDatabaseOptions.TryValidate(FixtureConnection(variable, scenario), true,
             out var connection, out database);
         Assert.True(accepted && database!.StartsWith("sfi_v3_test_ui_", StringComparison.Ordinal),
             "The WinForms fixture requires a dedicated local acceptance database.");
@@ -669,8 +676,8 @@ public sealed partial class StaffWinFormsTests
             StaffManagementForm? active = null;
             try
             {
-                await EventuallyAsync(() => (active = Application.OpenForms.OfType<StaffManagementForm>().SingleOrDefault()) is not null,
-                    "open personnel management");
+                await EventuallyAsync(() => (active = Elements(panel).OfType<StaffManagementForm>().SingleOrDefault(form => form.Visible)) is not null,
+                    "open visible personnel management workspace");
                 var tabs = Elements(active!).OfType<XtraTabControl>().Single();
                 await EventuallyAsync(() => tabs.Enabled && Elements(tabs).OfType<GridControl>().All(grid => grid.DataSource is not null),
                     "load personnel management and bind each grid");
@@ -687,6 +694,8 @@ public sealed partial class StaffWinFormsTests
 
     private static async Task EditAsync(Control page, string command, string title, Action<StaffEditor> fill)
     {
+        var action = Button(page, command);
+        await EventuallyAsync(() => action is { Enabled: true, Visible: true }, "available action " + command);
         async Task InteractAsync()
         {
             StaffEditor? dialog = null;
@@ -795,41 +804,60 @@ public sealed partial class StaffWinFormsTests
         Assert.True(condition(), check);
     }
 
-    private static async Task RunOnDesktopAsync(Func<Task> test, TimeSpan? timeout = null)
+    private static readonly Lazy<Task<Control>> DesktopDispatcher = new(StartDesktopDispatcher);
+
+    private static Task<Control> StartDesktopDispatcher()
     {
-        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var ready = new TaskCompletionSource<Control>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
             try
             {
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr-TR");
                 Application.EnableVisualStyles();
-                Console.WriteLine("WinForms STA: desktop initialized");
-                using var pump = new Form { ShowInTaskbar = false, Opacity = 0 };
-                pump.Shown += async (_, _) =>
-                {
-                    try
-                    {
-                        Console.WriteLine("WinForms STA: message loop ready");
-                        UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
-                        Console.WriteLine("WinForms STA: DevExpress theme applied");
-                        await test();
-                    }
-                    catch (Exception error) { finished.TrySetException(error); }
-                    finally
-                    {
-                        foreach (var open in Application.OpenForms.Cast<Form>().Reverse().ToArray())
-                            open.Close();
-                    }
-                };
-                Application.Run(pump);
-                finished.TrySetResult();
+                Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException, threadScope: true);
+                using var dispatcher = new Control();
+                _ = dispatcher.Handle;
+                dispatcher.BeginInvoke(() => ready.SetResult(dispatcher));
+                Application.Run(new ApplicationContext());
             }
-            catch (Exception error) { finished.TrySetException(error); }
-        }) { IsBackground = true, Name = nameof(StaffWinFormsTests) };
+            catch (Exception error) { ready.TrySetException(error); }
+        }) { IsBackground = true, Name = "SmartFashionInventory WinForms tests" };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        await finished.Task.WaitAsync(timeout ?? TimeSpan.FromSeconds(90));
+        return ready.Task;
+    }
+
+    private static async Task RunOnDesktopAsync(Func<Task> test, TimeSpan? timeout = null,
+        [System.Runtime.CompilerServices.CallerMemberName] string scenario = "")
+    {
+        var dispatcher = await DesktopDispatcher.Value.WaitAsync(TimeSpan.FromSeconds(10));
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        dispatcher.BeginInvoke(async () =>
+        {
+            Exception? failure = null;
+            try
+            {
+                SmartFashionInventory.Presentation.CrimsonTheme.Apply(false);
+                await test();
+            }
+            catch (Exception error) { failure = error; }
+            finally
+            {
+                try
+                {
+                    foreach (var open in Application.OpenForms.Cast<Form>().Reverse().ToArray())
+                        if (open.IsHandleCreated && !open.InvokeRequired) open.Close();
+                }
+                catch (Exception cleanup) { failure ??= cleanup; }
+                if (failure is null) finished.SetResult(); else finished.SetException(failure);
+            }
+        });
+        try { await finished.Task.WaitAsync(timeout ?? TimeSpan.FromSeconds(90)); }
+        catch (TimeoutException) when (!finished.Task.IsCompleted)
+        {
+            throw new TimeoutException($"The WinForms dispatcher did not finish {scenario}.");
+        }
     }
 
     private sealed class ReadyHandler : HttpMessageHandler
@@ -850,12 +878,15 @@ public sealed partial class StaffWinFormsTests
         }
     }
 
+    private static string? FixtureConnection(string variable, string scenario) =>
+        Environment.GetEnvironmentVariable(variable + "_" + scenario) ?? Environment.GetEnvironmentVariable(variable);
+
     private sealed class WinFormsPostgresFactAttribute : InteractiveWinFormsFactAttribute
     {
-        public WinFormsPostgresFactAttribute()
+        public WinFormsPostgresFactAttribute(string scenario)
         {
-            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(OwnerConnection)) ||
-                string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(RuntimeConnection)))
+            if (string.IsNullOrWhiteSpace(FixtureConnection(OwnerConnection, scenario)) ||
+                string.IsNullOrWhiteSpace(FixtureConnection(RuntimeConnection, scenario)))
                 Skip = "Interactive Windows and the isolated PostgreSQL runtime fixture are required.";
         }
     }

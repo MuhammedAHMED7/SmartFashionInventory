@@ -12,6 +12,9 @@ internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct>
 {
     private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
     private const int Batch = 6;
+    private const int ThumbnailLimit = 36;
+    private readonly Dictionary<(int Product, uint Version, int? Site), Bitmap> _thumbnails = [];
+    private readonly Queue<(int Product, uint Version, int? Site)> _thumbnailOrder = [];
     private CatalogProduct[] _pageItems = [];
     private readonly Dictionary<Panel, ProductTile> _tiles = [];
     private SimpleButton? _more;
@@ -100,13 +103,18 @@ internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct>
         fields.Add(CrimsonTheme.Label($"{row.Sku} · {row.Brand}", CrimsonTheme.Caption, muted: true));
         fields.Add(CrimsonTheme.Label($"{row.Size} / {row.Color}   ·   {(row.SalePriceKurus / 100m).ToString("N2", Turkish)} ₺", CrimsonTheme.Caption));
         var availability = CrimsonTheme.Label(row.Active ? "Aktif · Stok için konum seçin" : "Pasif", CrimsonTheme.Caption, muted: true);
+        if (row.Active && row.AvailableAtLocation is int available)
+            DesktopLayout.Status(availability, available > 0 ? $"Aktif · Kullanılabilir {available}" : "Aktif · Stok yok",
+                available > 0 ? Tone.Success : Tone.Warning);
+        else if (row.Active && _site.HasValue)
+            availability.Text = "Aktif · Stok bilgisi yok";
         fields.Add(availability);
         var show = StaffUi.Button("Ürün Detayları");
         show.AccessibleName = row.Name + " · Ürün Detayları";
         show.Click += (_, _) => open(row);
         fields.Add(show);
         frame.Disposed += (_, _) => { image.Image?.Dispose(); };
-        return new ProductTile(row, frame, image, placeholder, availability);
+        return new ProductTile(row, frame, image, placeholder);
     }
 
     private async Task LoadVisibleAsync()
@@ -126,33 +134,26 @@ internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct>
                 {
                     try
                     {
-                        var scope = _site is { } site ? $"?locationId={site}" : "";
-                        var image = await client.GetAsync<ProductImagePayload>($"/catalog/variants/{row.Id}/image{scope}");
-                        if (version != _generation || IsDisposed || tile.Image.IsDisposed) break;
-                        using var stream = new MemoryStream(image.Png);
-                        using var source = Image.FromStream(stream);
-                        var scale = Math.Min(1d, 200d / Math.Max(source.Width, source.Height));
-                        var thumb = new Bitmap(source, new Size(Math.Max(1, (int)(source.Width * scale)), Math.Max(1, (int)(source.Height * scale))));
-                        tile.Image.Image = thumb;
+                        var identity = (row.Id, row.Version, _site);
+                        if (!_thumbnails.TryGetValue(identity, out var thumb))
+                        {
+                            var scope = _site is { } site ? $"?locationId={site}" : "";
+                            var image = await client.GetAsync<ProductImagePayload>($"/catalog/variants/{row.Id}/image{scope}");
+                            if (version != _generation || IsDisposed || tile.Image.IsDisposed) break;
+                            using var stream = new MemoryStream(image.Png);
+                            using var source = Image.FromStream(stream);
+                            var scale = Math.Min(1d, 200d / Math.Max(source.Width, source.Height));
+                            thumb = new Bitmap(source, new Size(Math.Max(1, (int)(source.Width * scale)), Math.Max(1, (int)(source.Height * scale))));
+                            if (_thumbnails.Count == ThumbnailLimit && _thumbnails.Remove(_thumbnailOrder.Dequeue(), out var evicted))
+                                evicted.Dispose();
+                            _thumbnails.Add(identity, thumb);
+                            _thumbnailOrder.Enqueue(identity);
+                        }
+                        tile.Image.Image = new Bitmap(thumb);
                         tile.Image.Show();
                         tile.Placeholder.Hide();
                     }
                     catch (Exception error) when (error is StaffApiException or ArgumentException) { }
-                }
-                if (_site is int at && row.Active)
-                {
-                    try
-                    {
-                        var balance = await client.GetAsync<StockRow>($"/inventory/{at}/balances/{row.Id}");
-                        if (version == _generation && !IsDisposed && !tile.Availability.IsDisposed)
-                            DesktopLayout.Status(tile.Availability, balance.Available > 0 ? $"Aktif · Kullanılabilir {balance.Available}" : "Aktif · Stok yok",
-                                balance.Available > 0 ? Tone.Success : Tone.Warning);
-                    }
-                    catch (StaffApiException)
-                    {
-                        if (version == _generation && !IsDisposed && !tile.Availability.IsDisposed)
-                            DesktopLayout.Status(tile.Availability, "Aktif · Stok bilgisi alınamadı", Tone.Neutral);
-                    }
                 }
             }
         }
@@ -163,7 +164,18 @@ internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct>
         }
     }
 
-    private sealed record ProductTile(CatalogProduct Row, Panel Frame, PictureEdit Image, SimpleButton Placeholder, LabelControl Availability)
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            foreach (var image in _thumbnails.Values) image.Dispose();
+            _thumbnails.Clear();
+            _thumbnailOrder.Clear();
+        }
+        base.Dispose(disposing);
+    }
+
+    private sealed record ProductTile(CatalogProduct Row, Panel Frame, PictureEdit Image, SimpleButton Placeholder)
     {
         internal bool Read { get; set; }
     }

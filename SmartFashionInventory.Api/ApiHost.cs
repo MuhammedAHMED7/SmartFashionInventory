@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Npgsql;
 using SmartFashionInventory.Api.Infrastructure;
 using SmartFashionInventory.Api.Assistant;
 using SmartFashionInventory.Api.Identity;
@@ -241,6 +242,16 @@ internal sealed class ApiExceptionHandler(
         {
             context.Response.StatusCode = badRequest.StatusCode;
             await context.Response.WriteAsJsonAsync(new IdentityProblem("invalid_request", "İstek biçimi geçersiz."), cancellationToken);
+            return true;
+        }
+
+        if (exception is NpgsqlException { IsTransient: true } or
+            InvalidOperationException { InnerException: NpgsqlException { IsTransient: true } })
+        {
+            logger.LogWarning("PostgreSQL is temporarily unavailable. Trace ID: {TraceId}", context.TraceIdentifier);
+            context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            await context.Response.WriteAsJsonAsync(new IdentityProblem("database_unavailable",
+                "Veritabanına geçici olarak ulaşılamıyor. Bağlantı sağlandığında yeniden deneyin."), cancellationToken);
             return true;
         }
 

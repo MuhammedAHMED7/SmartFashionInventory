@@ -103,6 +103,10 @@
 - `GET /api/v1/reports/options` يعيد التقارير والأبعاد المسموحة. يعيد `/dashboard` المقاييس و`/{report}` صفحات التقرير. يعيد `/{report}/trend` نقاط الرسم المجمّعة في الخادم. تدعم التقارير الملائمة `from` و`to` و`locationId` و`departmentId` و`productId` و`sku` و`categoryId` و`supplierId` و`employeeId` و`state`.
 - `/{report}/export?format=csv|xlsx|pdf` يعيد 1,000 صف كحد أقصى من النطاق نفسه. CSV بصيغة UTF-8، وExcel يستخدم خلايا نص صريحة للحقول النصية. يعيد PDF بيانات مصرحاً بها لتوليد الملف عبر DevExpress في العميل. [التغطية](PHASE_08_REPORT.md)
 
+## تحسينات Phase 11
+
+عند طلب صفحة الكتالوج لموقع محدد، تتضمن كل بطاقة `availableAtLocation` إذا كان الحساب مخوّلاً بقراءة الكتالوج والمخزون في ذلك الموقع. القيمة غائبة أو فارغة عندما يتعذر عرض رصيده ضمن النطاق. يظل التحقق من الرصيد الفعلي وشروط تحديثه في الخدمات التشغيلية. يعيد API `503` مع `database_unavailable` عند أعطال PostgreSQL المؤقتة. يعرض فحص `ready` حالة القاعدة مستقلة عن `live`. [الأدلة](PHASE_11_REPORT.md)
+
 ## دليل المقاسات في Phase 10
 
 - يتطلب `GET /api/v1/assistant/capabilities` جلسة صالحة، ويعرض `size-guide` فقط للبائع الذي يملك صلاحيات البيع وقراءة الكتالوج والمخزون. يتحقق `GET /api/v1/assistant/size-guide/options?locationId=…` أيضاً من نطاق موقع البيع، ويعيد أزواج النوع والتصنيف المتوفرة.

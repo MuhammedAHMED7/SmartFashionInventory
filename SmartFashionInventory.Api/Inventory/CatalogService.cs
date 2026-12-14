@@ -47,7 +47,9 @@ internal sealed partial class CatalogService(InventoryDbContext db, StaffIdentit
             "updated" => Sort(products, p => p.UpdatedAt ?? p.CreatedAt, input.Desc == true),
             _ => Sort(products, p => p.NameKey, input.Desc == true)
         };
-        return await PageAsync(Project(ordered.ThenBy(p => p.Id)), input, stop);
+        var stockSite = input.LocationId is int site && actor.Profile.Permissions.Contains(InventoryPermissions.InventoryRead) &&
+            (actor.IsOwner || actor.Scope(InventoryPermissions.InventoryRead).Contains(site)) ? site : (int?)null;
+        return await PageAsync(Project(ordered.ThenBy(p => p.Id), stockSite), input, stop);
     }
 
     private static IQueryable<Product> FilterProducts(IQueryable<Product> products, InventoryQuery input)
@@ -75,12 +77,14 @@ internal sealed partial class CatalogService(InventoryDbContext db, StaffIdentit
     private async Task<CatalogProduct> ProductReadAsync(StaffActor actor, int id, int? location, CancellationToken stop) =>
         await Project(Products(actor, location).Where(p => p.Id == id)).SingleOrDefaultAsync(stop) ?? throw StaffFailure.Missing();
 
-    private IQueryable<CatalogProduct> Project(IQueryable<Product> query) => query.Select(p =>
+    private IQueryable<CatalogProduct> Project(IQueryable<Product> query, int? stockSite = null) => query.Select(p =>
         new CatalogProduct(p.Id, p.StyleCode, p.Sku, p.Name, p.Barcode, p.CategoryId, p.Category.Name,
             p.BrandOptionId, p.BrandOption == null ? p.Brand : p.BrandOption.Name, p.ProductType,
             p.SizeOptionId, p.SizeOption == null ? p.Size : p.SizeOption.Name,
             p.ColorOptionId, p.ColorOption == null ? p.Color : p.ColorOption.Name, p.Description,
-            p.SalePriceKurus, p.IsActive, db.Set<ProductImage>().Any(i => i.ProductId == p.Id), p.CreatedAt, p.UpdatedAt, p.Version));
+            p.SalePriceKurus, p.IsActive, db.Set<ProductImage>().Any(i => i.ProductId == p.Id), p.CreatedAt, p.UpdatedAt, p.Version,
+            stockSite == null ? null : db.Stocks.Where(s => s.ProductId == p.Id && s.LocationId == stockSite)
+                .Select(s => (int?)(s.OnHand - s.Reserved)).FirstOrDefault()));
 
     private IQueryable<Product> Products(StaffActor actor, int? location)
     {

@@ -8,12 +8,14 @@ using SmartFashionInventory.Core.Domain;
 namespace SmartFashionInventory.Api.Operations;
 
 internal sealed class NoticeWorker(IServiceScopeFactory scopes, IHubContext<NotificationHub> hub, NoticeConnections connections,
-    TimeProvider clock, ILogger<NoticeWorker> logger, IConfiguration config) : BackgroundService
+    TimeProvider clock, ILogger<NoticeWorker> logger, IConfiguration config, DatabaseConfiguration database) : BackgroundService
 {
     private bool _storageReady;
 
     protected override async Task ExecuteAsync(CancellationToken stop)
     {
+        if (!database.IsConfigured) return;
+
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
         try
         {

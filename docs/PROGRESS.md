@@ -1,6 +1,6 @@
 # Phase tracker
 
-[MVP V3 with PostgreSQL and central API](MVP_V3_DRAFT.md) is student-approved. The student approved Phases 02 and 03 for their local test scopes. Independent Windows-device verification is deferred to Phase 11. Earlier entries preserve historical checkpoints.
+[MVP V3 with PostgreSQL and central API](MVP_V3_DRAFT.md) is student-approved. The student approved Phases 02 and 03 for their local test scopes. Independent Windows-device verification remains open, as documented in Phase 11. Earlier entries preserve historical checkpoints.
 
 | Phase | Status | Evidence / student approval |
 |---|---|---|
@@ -15,7 +15,7 @@
 | Phase 08 — Notifications & Reports | Closed (selective local verification) | V3-T21–T22, DevExpress and seven directly affected regressions passed. [Phase 08 report](PHASE_08_REPORT.md). |
 | Phase 09 — Crimson Noir UI/UX | Closed (selective local verification) | V3-T23–T24 and directly affected Windows UI checks passed. [Report](PHASE_09_REPORT.md) · [Screenshots](screenshots/phase09/README.md). |
 | Phase 10 — Gemini AI | Implemented (selective local verification) | **5 PASS / 0 FAIL / 0 SKIP** across targeted xUnit runs. Real Google Gemini **NOT RUN**, server key unavailable. [Report](PHASE_10_REPORT.md) · [Mock-based WinForms screenshots](screenshots/phase10/README.md). |
-| Phase 11 — Testing & Optimization | Not started | Includes the deferred two-device Windows LAN check (`V3-T27`). DevExpress redistribution license verification remains an open follow-up. |
+| Phase 11 — Testing & Optimization | Locally verified, awaiting student approval | Final xUnit regression **30 PASS / 0 FAIL / 0 SKIP**, PostgreSQL outage recovery, six encrypted restore exercises and Windows UI evidence. Live Gemini, physical second device and isolated Visual Studio F5 are NOT RUN. DX1000 blocks redistribution. [Report](PHASE_11_REPORT.md). |
 | Phase 12 — Final Delivery | Not started | — |
 
 ## 2026-12-12 · Phase 00
@@ -180,4 +180,10 @@ For each later phase record the date, branch/base commit, changed files, decisio
 
 - Implemented the seller-only Gemini size guide with location-scoped live inventory, explicit consent, server-side output validation and the existing cart flow. Development database fingerprints matched before and after the isolated tests.
 - Build **PASS**, zero errors, `DX1000` remains open. Targeted xUnit totals across runs were **5 PASS / 0 FAIL / 0 SKIP**. Windows WinForms and HTTPS were exercised with mock Gemini. Live Google Gemini **NOT RUN** because the server secret is unavailable. [Report and evidence](PHASE_10_REPORT.md)
-- Logged the visual and deployment follow-ups in [Phase 11](PHASES.md). Phase 11 requires separate authorization.
+- Logged the visual and deployment follow-ups in [Phase 11](PHASES.md). The student reviewed Phase 10 and authorized Phase 11.
+
+## 2026-12-14 · Phase 11
+
+- The comprehensive baseline at `d3e04d6` found 28 xUnit cases, with 15 PASS and 13 FAIL. Corrected fixture role setup, independent databases, UI startup and availability checks, and safe PostgreSQL outage responses. Matched the development fingerprints throughout.
+- The final unfiltered xUnit run discovered and executed 30 cases with 30 PASS, 0 FAIL and 0 SKIP. Reconciled reports with PostgreSQL, measured API and desktop operations, and restored six DPAPI backups into fresh isolated databases. Improved the manager chart and cashier, and removed per-card balance requests. The local verification and deferred acceptance checks are recorded in the [report](PHASE_11_REPORT.md).
+- Actual Designer access was verified for the catalog. Live Gemini, a second physical Windows device, additional physical DPI modes and isolated F5 remain unverified. DevExpress redistribution remains blocked by `DX1000`. Phase 12 requires separate authorization.

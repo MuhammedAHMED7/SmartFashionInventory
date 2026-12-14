@@ -2,7 +2,7 @@
 
 SmartFashionInventory, C# ve .NET 10 ile geliştirilen DevExpress WinForms mağaza yönetimi uygulamasıdır. MVP V3, ayrı Windows bilgisayarlarında çalışan personeli HTTPS üzerinden merkezi ASP.NET Core Web API'ye bağlar. Sunucu, Entity Framework Core ve Npgsql ile PostgreSQL kullanır.
 
-**Durum**. Phase 00 ve Phase 01 onaylandı. Öğrenci Phase 02'yi yerel test kapsamıyla onayladı. İki bağımsız Windows cihazıyla ağ testi Phase 11'e ertelendi ve DevExpress dağıtım lisansı doğrulaması bekliyor. Öğrenci Phase 03'ü yerel kabul testleri kapsamında onayladı. Phase 04–09 yerel doğrulama kapsamında tamamlandı. Phase 10 beden rehberi yerel HTTP simülasyonuyla doğrulandı. Gerçek Gemini doğrulaması bekliyor. WinForms, sunucu hazır olduğunda **Personel Girişi**, **Yönetim Girişi** ve personel kaydı sunar.
+**Durum**. Phase 00 ve Phase 01 onaylandı. Öğrenci Phase 02'yi yerel test kapsamıyla onayladı. İki bağımsız Windows cihazıyla ağ testi Phase 11'e ertelendi ve DevExpress dağıtım lisansı doğrulaması bekliyor. Öğrenci Phase 03'ü yerel kabul testleri kapsamında onayladı. Phase 04–09 yerel doğrulama kapsamında tamamlandı. Phase 10 beden rehberi yerel HTTP simülasyonuyla doğrulandı. Gerçek Gemini doğrulaması bekliyor. Phase 11 yerel regresyon, performans ve PostgreSQL geri yükleme sonuçları belgelenmiştir. WinForms, sunucu hazır olduğunda **Personel Girişi**, **Yönetim Girişi** ve personel kaydı sunar.
 
 | Proje | Sorumluluk |
 |---|---|
@@ -32,7 +32,7 @@ Satıcı, **Satış → Yapay Zekâ Beden Rehberi** üzerinden kendi satış kon
 - [Mimari](docs/ARCHITECTURE.md) · [API](docs/API_DESIGN.md) · [Güvenlik](docs/SECURITY.md)
 - [Uygulanan veritabanı ve ER şeması](docs/DB_SCHEMA.md) · [Migration ve geri yükleme](docs/DB_CONVERSION_REPORT.md) · [Test matrisi](docs/TESTING.md)
 - [Phase 00](docs/AUDIT.md) · [Phase 01](docs/PHASE_01_REPORT.md) · [Phase 02](docs/PHASE_02_REPORT.md) · [Phase 03](docs/PHASE_03_REPORT.md) · [Phase 04](docs/PHASE_04_REPORT.md) · [Phase 05](docs/PHASE_05_REPORT.md) · [Phase 06](docs/PHASE_06_REPORT.md) · [Phase 07](docs/PHASE_07_REPORT.md) · [Phase 08](docs/PHASE_08_REPORT.md) · [Phase 09](docs/PHASE_09_REPORT.md) · [Ekran görüntüleri](docs/screenshots/phase09/README.md) · [Crimson Noir](docs/DESIGN_SYSTEM.md) · [UI/UX Pro Max](docs/SKILL_SETUP.md)
-- [Ticari hazırlık planı](docs/COMMERCIAL_READINESS.md)
+- [Phase 11 doğrulama raporu](docs/PHASE_11_REPORT.md) · [Windows ekran görüntüleri](docs/screenshots/phase11/README.md) · [Ticari hazırlık planı](docs/COMMERCIAL_READINESS.md)
 - [MVP V2](docs/archive/MVP_V2.md) · [SQLite plan arşivi](docs/SQLITE_MIGRATION.md) · [Dönem projesi teslimi](docs/DELIVERY.md)
 
 Bağlantı dizelerini, anahtarları, parolaları, lisans dosyalarını, yerel ayarları, veritabanı kopyalarını ve ders föyünü Git dışında tutun.
