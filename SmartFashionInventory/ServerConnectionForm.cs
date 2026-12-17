@@ -28,6 +28,7 @@ internal sealed class ServerConnectionForm : CrimsonForm
         TabStop = false
     };
     private readonly SimpleButton _checkButton = StaffUi.Button("Bağlantıyı Kontrol Et");
+    private readonly ToolTip _tips = new();
     private bool _closed;
     private bool _busy;
     private bool _inDialog;
@@ -38,7 +39,7 @@ internal sealed class ServerConnectionForm : CrimsonForm
     public ServerConnectionForm()
     {
         var layout = DesktopLayout.Entry(this, "Sunucu Bağlantısı", "Mağazanıza bağlanıp çalışmaya başlayın.",
-            new Size(850, 450), new Size(700, 400));
+            new Size(880, 470), new Size(700, 400));
         StartPosition = FormStartPosition.CenterScreen;
         layout.Add(_status);
         layout.Add(_detail);
@@ -50,7 +51,13 @@ internal sealed class ServerConnectionForm : CrimsonForm
         _checkButton.AccessibleDescription = "Mağaza bağlantısını yeniden denetler.";
         CrimsonTheme.WithButton(_setup, true, "settings");
         CrimsonTheme.WithButton(_checkButton, icon: "refresh");
-        connectionActions.Controls.AddRange([_checkButton, exit]);
+        var theme = new SimpleButton
+        {
+            Size = new Size(CrimsonTheme.ActionHeight, CrimsonTheme.ActionHeight),
+            Margin = new Padding(0, 0, CrimsonTheme.Gap, CrimsonTheme.Unit)
+        };
+        DesktopLayout.BindThemeButton(theme, this, _tips);
+        connectionActions.Controls.AddRange([_checkButton, theme, exit]);
         entryActions.Controls.AddRange([_personnel, _management, _setup]);
         ApplyEntry(null);
         _personnel.Click += async (_, _) => await OpenLoginAsync(management: false);
@@ -239,6 +246,7 @@ internal sealed class ServerConnectionForm : CrimsonForm
         {
             _closed = true;
             _retry.Dispose();
+            _tips.Dispose();
             _closing.Cancel();
             _closing.Dispose();
         }

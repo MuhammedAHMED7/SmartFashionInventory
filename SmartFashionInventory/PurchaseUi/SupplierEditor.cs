@@ -25,7 +25,6 @@ internal sealed class SupplierEditor : CrimsonForm
         Text = readOnly ? "Tedarikçi Detayları" : info is null ? "Tedarikçi Ekle" : "Tedarikçi Düzenle";
         ClientSize = new Size(620, 700);
         MinimumSize = new Size(525, 530);
-        AutoScaleMode = AutoScaleMode.Font;
         StartPosition = FormStartPosition.CenterParent;
         var layout = StaffUi.Layout(this);
         _version = info?.Version;

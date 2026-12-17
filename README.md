@@ -18,9 +18,9 @@ DevExpress WinForms istemcisi, HTTPS üzerinden merkezi ASP.NET Core Web API'ye 
 
 Personel **Kaydol** üzerinden başvurur. Ayrı **Yönetim Girişi** ana yönetici içindir. İşlevler konum bazlı katalog ve stok, kısmi sevk/teslim, satın alma, kasa, iade, PostgreSQL'de saklanan ve SignalR ile bildirilen olaylar, denetim, rapor ve dışa aktarmadır. Crimson Noir açık/koyu görünüm ve yerel marka ayarlarını destekler.
 
-![Ürün kartları](docs/screenshots/phase11/products-cards.png)
+![Crimson Noir Cream ürün kartları](docs/screenshots/phase15/light/products-cards.png)
 
-![Koyu tema ve yönetici panosu](docs/screenshots/phase11/manager-dark-collapsed.png)
+![Premium koyu tema ve yönetici panosu](docs/screenshots/phase15/dark/manager-dark-collapsed.png)
 
 ## Mimari ve teknoloji
 
@@ -55,7 +55,7 @@ Phase 11 yerel doğrulaması öğrenci tarafından onaylandı: **30 PASS / 0 FAI
 
 ## Belge dizini
 
-- [MVP V4](docs/MVP_V4.md) · [Ticari aşamalar](docs/COMMERCIAL_PHASES.md) · [Phase 14 raporu](docs/PHASE_14_REPORT.md) · [Masaüstü dağıtımı](docs/DESKTOP_DEPLOYMENT.md)
+- [MVP V4](docs/MVP_V4.md) · [Ticari aşamalar](docs/COMMERCIAL_PHASES.md) · [Phase 14 raporu](docs/PHASE_14_REPORT.md) · [Masaüstü dağıtımı](docs/DESKTOP_DEPLOYMENT.md) · [Phase 15 raporu](docs/PHASE_15_REPORT.md) · [Cream ve Noir ekranları](docs/screenshots/phase15/README.md)
 - [MVP V3](docs/MVP_V3_DRAFT.md) · [Aşamalar](docs/PHASES.md) · [İlerleme](docs/PROGRESS.md) · [Akademik teslim](docs/DELIVERY.md)
 - [Kullanım kılavuzu](docs/USER_GUIDE_TR.md) · [Kurulum](docs/SETUP_GUIDE_TR.md) · [Ders uygunluğu](docs/ACADEMIC_REQUIREMENTS_TR.md) · [Canlı gösterim](docs/DEMO_SCRIPT_TR.md) · [Savunma soruları](docs/DEFENSE_QA_TR.md)
 - [Mimari](docs/ARCHITECTURE.md) · [API](docs/API_DESIGN.md) · [Güvenlik](docs/SECURITY.md) · [ER ve UML](docs/diagrams/phase12/README.md)

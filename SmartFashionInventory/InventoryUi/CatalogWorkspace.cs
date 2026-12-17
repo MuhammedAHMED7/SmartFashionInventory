@@ -39,6 +39,7 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
     public CatalogWorkspace()
     {
         InitializeComponent();
+        DesktopLayout.StyleToolbar(filters);
     }
 
     internal CatalogWorkspace(StaffApiClient client, StaffProfile profile, bool stockFirst = false) : this()
@@ -49,7 +50,7 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         foreach (var control in new Control[] { _search, _site, _category, _brand, _size, _color, _state })
             filters.Controls.Add(control);
         SetFilter(_state, ["Tüm durumlar", "Aktif", "Pasif"]);
-        AddButton(filters, "Ara / Filtrele", async () => { _page = 1; await ReloadAsync(); });
+        CrimsonTheme.WithButton(AddButton(filters, "Ara / Filtrele", async () => { _page = 1; await ReloadAsync(); }), icon: "search");
         _search.KeyDown += async (_, args) =>
         {
             if (args.KeyCode != Keys.Enter) return;

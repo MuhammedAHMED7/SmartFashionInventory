@@ -19,7 +19,6 @@ internal sealed class SaleRequestForm : CrimsonForm
     {
         _detail = detail;
         Text = "Satış Detayları";
-        AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(1050, 600);
         MinimumSize = new Size(730, 420);
         StartPosition = FormStartPosition.CenterParent;

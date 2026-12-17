@@ -18,7 +18,6 @@ internal sealed class StockRequestDetailForm : CrimsonForm
     {
         _detail = detail;
         Text = "Talep Detayları";
-        AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(1080, 590);
         MinimumSize = new Size(700, 430);
         StartPosition = FormStartPosition.CenterParent;

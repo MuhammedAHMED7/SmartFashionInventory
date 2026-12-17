@@ -15,7 +15,6 @@ internal sealed class SaleReturnEditor : CrimsonForm
     internal SaleReturnEditor(SaleReceipt receipt)
     {
         Text = "İade Talebi";
-        AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(710, 650);
         MinimumSize = new Size(620, 500);
         StartPosition = FormStartPosition.CenterParent;
@@ -66,7 +65,6 @@ internal sealed class SaleReturnReviewForm : CrimsonForm
     {
         _detail = detail;
         Text = "İade Detayları";
-        AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(960, 560);
         MinimumSize = new Size(715, 430);
         StartPosition = FormStartPosition.CenterParent;

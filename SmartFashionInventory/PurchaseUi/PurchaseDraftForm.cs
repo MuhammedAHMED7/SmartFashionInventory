@@ -20,7 +20,6 @@ internal sealed class PurchaseDraftForm : CrimsonForm
         Text = detail is null ? "Yeni Satın Alma Siparişi" : "Taslağı Düzenle";
         ClientSize = new Size(790, 760);
         MinimumSize = new Size(630, 560);
-        AutoScaleMode = AutoScaleMode.Font;
         StartPosition = FormStartPosition.CenterParent;
         var layout = StaffUi.Layout(this);
         var supplierTerm = StaffUi.Field(layout, "Tedarikçi Ara", max: 80);

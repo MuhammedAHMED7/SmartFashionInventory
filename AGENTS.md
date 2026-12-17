@@ -5,7 +5,7 @@
 ## توجيه المهام الجديدة
 
 - ابدأ بـ [smartfashion-product-engineering](.agents/skills/smartfashion-product-engineering/SKILL.md) لأعمال SmartFashionInventory Pro — Crimson Noir Cream Edition. افتح المهارات التي يحددها نوع التغيير والمراجع اللازمة له فقط. [دليل المهارات](docs/SKILLS_REGISTRY.md)
-- اعتمد المالك منظومة المهارات ونتائج Phase 13 المحلية وطلب تنفيذ Phase 14 ضمن MVP V4. تبقى Phase 00–12 مرجع النسخة الأكاديمية، ويحتاج بدء Phase 15 أو أي مرحلة لاحقة إلى طلب صريح. ألوان Crimson Noir Cream مقترح للتجربة ضمن مهمة تصميم مأذون بها.
+- اعتمد المالك نتائج Phase 14 المحلية وطلب تنفيذ Phase 15 ضمن MVP V4، بما فيها لوحة Crimson Noir Cream. تبقى Phase 00–12 مرجع النسخة الأكاديمية، ويحتاج بدء Phase 16 أو أي مرحلة لاحقة إلى طلب صريح.
 
 ## نطاق العمل وبوابة الاعتماد
 

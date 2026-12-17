@@ -12,6 +12,7 @@ internal sealed class StoreSetupForm : CrimsonForm
         ["Kurulum Doğrulaması", "Mağaza Bilgileri", "Yönetici Hesabı", "Kurulumu Tamamla"];
     private readonly StaffApiClient? _client;
     private readonly Panel[] _pages = [new(), new(), new(), new(), new()];
+    private readonly Panel _stage = new();
     private readonly LabelControl _step = CrimsonTheme.Label("", CrimsonTheme.Section);
     private readonly LabelControl _feedback = CrimsonTheme.Label("", muted: true);
     private readonly SimpleButton _back = StaffUi.Button("Geri");
@@ -34,20 +35,21 @@ internal sealed class StoreSetupForm : CrimsonForm
     {
         _client = client;
         var canvas = DesktopLayout.Entry(this, "Mağazanızı Kurun", "İşletmenizi kaydedin ve yönetici hesabınızı güvenle oluşturun.",
-            new Size(960, 675), new Size(730, 510));
+            new Size(920, 625), new Size(710, 430));
         Text = "İlk Kurulum";
         canvas.Add(_step);
         // Only the active page participates in keyboard navigation. Its fields scroll inside the step.
-        var stack = new Panel { Height = CrimsonTheme.Pixels(this, 395) };
-        canvas.Add(stack);
+        canvas.Add(_stage);
         foreach (var page in _pages)
         {
             page.Dock = DockStyle.Fill;
-            stack.Controls.Add(page);
+            _stage.Controls.Add(page);
         }
+        DpiChanged += (_, _) => FitStep();
+        ClientSizeChanged += (_, _) => FitStep();
 
         var verify = SetupFields(_pages[0]);
-        verify.Add(CrimsonTheme.Label("Yetkili sunucu operatöründen aldığınız tek kullanımlık kodu girin. Kod son adımda doğrulanır.", muted: true));
+        verify.Add(CrimsonTheme.Label("Kurulum yetkilisinden aldığınız tek kullanımlık kodu girin. Kod son adımda doğrulanır.", muted: true));
         _code = StaffUi.Field(verify, "Kurulum Kodu", password: true, max: 43);
 
         _store = new StoreFields(SetupFields(_pages[1]));
@@ -75,6 +77,7 @@ internal sealed class StoreSetupForm : CrimsonForm
         success.Add(reveal);
 
         canvas.Add(_feedback);
+        canvas.Add(DesktopLayout.Rule());
         var nav = StaffUi.Actions(canvas);
         CrimsonTheme.WithButton(_next, true, "check");
         CrimsonTheme.WithButton(_back, icon: "back");
@@ -99,6 +102,7 @@ internal sealed class StoreSetupForm : CrimsonForm
     private void ShowStep(int step)
     {
         _index = step;
+        FitStep();
         for (var i = 0; i < _pages.Length; i++)
             _pages[i].Visible = i == step;
         _pages[step].BringToFront();
@@ -116,6 +120,13 @@ internal sealed class StoreSetupForm : CrimsonForm
             else if (step == 2) _name.Focus();
             else _next.Focus();
         }
+    }
+
+    private void FitStep()
+    {
+        var preferred = CrimsonTheme.Pixels(this, _index switch { 0 => 108, 1 => 338, 2 => 285, 3 => 130, _ => 204 });
+        var reserved = CrimsonTheme.Pixels(this, 202);
+        _stage.Height = Math.Min(preferred, Math.Max(CrimsonTheme.Pixels(this, 90), ClientSize.Height - reserved));
     }
 
     private async Task NextAsync()
@@ -179,8 +190,12 @@ internal sealed class StoreSettingsForm : CrimsonForm
         ClientSize = new Size(650, 555);
         MinimumSize = new Size(480, 420);
         StartPosition = FormStartPosition.CenterParent;
-        var layout = StaffUi.Layout(this, themedScroll: true);
+        var surface = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
+        Controls.Add(surface);
+        CrimsonTheme.WithCard(surface);
+        var layout = StaffUi.Layout(surface, themedScroll: true);
         StaffUi.Heading(layout, Text);
+        layout.Add(DesktopLayout.Rule());
         var fields = new StoreFields(layout);
         var status = CrimsonTheme.Label("");
         layout.Add(status);

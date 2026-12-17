@@ -29,7 +29,11 @@ internal sealed partial class SalesWorkspace : CrimsonForm
     private int _previewVersion;
     private (HttpMethod Method, string Path, object Input, Guid Key)? _pending;
 
-    public SalesWorkspace() => InitializeComponent();
+    public SalesWorkspace()
+    {
+        InitializeComponent();
+        DesktopLayout.StyleToolbar(filters);
+    }
 
     internal SalesWorkspace(StaffApiClient client, StaffProfile profile, bool returnsFirst = false) : this()
     {
@@ -41,14 +45,14 @@ internal sealed partial class SalesWorkspace : CrimsonForm
         _mode.SelectedIndex = returnsFirst && !seller ? 3 : 0;
         _term.Properties.NullValuePrompt = "Fiş, talep, SKU veya ürün";
         filters.Controls.AddRange([_mode, _site, _term]);
-        Button(filters, "Ara / Filtrele", async () => { _page = 1; await LoadAsync(); });
-        if (seller) Button(buttons, "Yeni Satış Talebi", () => EditAsync(null));
+        CrimsonTheme.WithButton(Button(filters, "Ara / Filtrele", async () => { _page = 1; await LoadAsync(); }), icon: "search");
+        if (seller) CrimsonTheme.WithButton(Button(buttons, "Yeni Satış Talebi", () => EditAsync(null)), true, "sale");
         if (AssistantCapabilities.CanUseSizeGuide(profile))
             CrimsonTheme.WithButton(Button(buttons, AssistantCapabilities.SizeGuideTitle, OpenSizeGuideAsync), icon: "fit");
-        Button(buttons, "Satış Detayları", OpenAsync);
+        CrimsonTheme.WithButton(Button(buttons, "Satış Detayları", OpenAsync), !seller, "sale");
         Button(buttons, "Önceki", async () => { if (_page > 1) { _page--; await LoadAsync(); } });
         Button(buttons, "Sonraki", async () => { if (_page * 25 < _total) { _page++; await LoadAsync(); } });
-        Button(buttons, "Yenile", LoadAsync);
+        CrimsonTheme.WithButton(Button(buttons, "Yenile", LoadAsync), icon: "refresh");
         _retry = Button(buttons, "Bekleyen İşlemi Yinele", async () =>
         {
             if (_pending is { } pending) await SendAsync(pending.Method, pending.Path, pending.Input, pending.Key);
@@ -81,6 +85,12 @@ internal sealed partial class SalesWorkspace : CrimsonForm
             _site.SelectedIndex = 0;
             await LoadAsync();
         });
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.F3 && _term.CanFocus) return _term.Focus();
+        return base.ProcessCmdKey(ref msg, keyData);
     }
 
     private StaffApiClient Client => _client ?? throw new InvalidOperationException("Sunucu istemcisi tanımlı değil.");
@@ -119,15 +129,36 @@ internal sealed partial class SalesWorkspace : CrimsonForm
 
     private void AddCashierPreview()
     {
-        var split = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
-        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 73));
-        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 27));
-        _preview = new Panel { Dock = DockStyle.Fill, Margin = new Padding(10, 0, 0, 0), AccessibleName = "Seçili satış özeti" };
-        CrimsonTheme.WithSurface(_preview, Surface.Card);
+        var split = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2 };
+        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        split.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 0));
+        split.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        split.RowStyles.Add(new RowStyle(SizeType.Absolute, 0));
+        var preview = _preview = new Panel { Dock = DockStyle.Fill, AccessibleName = "Seçili satış özeti" };
+        CrimsonTheme.WithCard(preview);
         layout.Controls.Remove(grid);
         split.Controls.Add(grid, 0, 0);
-        split.Controls.Add(_preview, 1, 0);
+        split.Controls.Add(preview, 1, 0);
         layout.Controls.Add(split, 0, 1);
+        void Fit()
+        {
+            var stacked = split.ClientSize.Width < CrimsonTheme.Pixels(this, 880);
+            var columnWidth = stacked ? 0 : CrimsonTheme.Pixels(this, 278);
+            var rowHeight = stacked ? CrimsonTheme.Pixels(this, Math.Clamp(split.ClientSize.Height * 96 / DeviceDpi / 3, 76, 148)) : 0;
+            if (split.ColumnStyles[1].Width == columnWidth && split.RowStyles[1].Height == rowHeight) return;
+            split.SuspendLayout();
+            try
+            {
+                split.SetCellPosition(preview, new TableLayoutPanelCellPosition(stacked ? 0 : 1, stacked ? 1 : 0));
+                split.ColumnStyles[1].Width = columnWidth;
+                split.RowStyles[1].Height = rowHeight;
+                preview.Margin = stacked ? new Padding(0, CrimsonTheme.Gap, 0, 0) : new Padding(CrimsonTheme.Gap, 0, 0, 0);
+            }
+            finally { split.ResumeLayout(); }
+        }
+        split.SizeChanged += (_, _) => Fit();
+        DpiChanged += (_, _) => Fit();
+        Fit();
         _rows.FocusedRowChanged += (_, _) => _ = LoadPreviewAsync();
         SetPreview("Satış seçin", null, "Satış ve iade özetleri burada görünür.");
     }
@@ -152,7 +183,7 @@ internal sealed partial class SalesWorkspace : CrimsonForm
             if (IsDisposed || version != _previewVersion) return;
             var selected = await Client.GetAsync<SaleRequestDetail>(Orders + "/" + order.Id);
             if (IsDisposed || version != _previewVersion) return;
-            var lines = selected.Items.Take(7).Select(item => $"{item.Quantity} × {item.Name} · {item.Size} / {item.Color}");
+            var lines = selected.Items.Take(7).Select(item => $"{item.Quantity} × {item.Name}\n{item.Size} / {item.Color} · {item.CurrentKurus / 100m:N2} ₺");
             var summary = string.Join("\n", lines);
             if (selected.Items.Length > 7) summary += $"\n+ {selected.Items.Length - 7} kalem";
             SetPreview(order.Number, order.Total, order.Status + " · " + order.Location + "\n\n" + summary);
@@ -171,8 +202,10 @@ internal sealed partial class SalesWorkspace : CrimsonForm
         {
             foreach (Control child in panel.Controls.Cast<Control>().ToArray()) child.Dispose();
             var body = StaffUi.Layout(panel);
-            body.Add(DesktopLayout.DocumentReference(title));
+            body.Padding = new Padding(CrimsonTheme.SectionGap, CrimsonTheme.Gap, CrimsonTheme.SectionGap, CrimsonTheme.Gap);
+            body.Add(CrimsonTheme.Label("Satış Özeti", CrimsonTheme.Caption, muted: true));
             if (total is not null) body.Add(CrimsonTheme.Label($"{total:N2} ₺", CrimsonTheme.Metric));
+            body.Add(DesktopLayout.DocumentReference(title));
             body.Add(CrimsonTheme.Label(detail, CrimsonTheme.Body, muted: true));
         }
         finally { panel.ResumeLayout(); }

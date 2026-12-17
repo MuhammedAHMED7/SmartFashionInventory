@@ -34,13 +34,14 @@ internal sealed class StaffDashboard : CrimsonForm
     private Page? _current;
     private WorkspaceHome? _home;
     private bool _compact;
+    private bool? _preferredCompact;
     private bool _closed;
 
     public StaffDashboard()
     {
         Text = "Personel Paneli";
-        ClientSize = new Size(1260, 784);
-        MinimumSize = new Size(900, 560);
+        ClientSize = new Size(1320, 790);
+        MinimumSize = new Size(780, 500);
         StartPosition = FormStartPosition.CenterScreen;
         _shell.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, CrimsonTheme.SidebarWidth));
         _shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -73,7 +74,7 @@ internal sealed class StaffDashboard : CrimsonForm
         header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         header.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         header.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        CrimsonTheme.WithSurface(header, Surface.Card);
+        CrimsonTheme.WithCard(header);
         var leading = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = true, Margin = Padding.Empty };
         _pageTitle.AutoSizeMode = LabelAutoSizeMode.Default;
         _pageTitle.Margin = new Padding(10, 8, 8, 2);
@@ -90,10 +91,10 @@ internal sealed class StaffDashboard : CrimsonForm
         IconOnly(_collapse, "menu", "Menüyü daralt / genişlet (Ctrl+B)");
         IconOnly(_back, "back", "Önceki sayfa (Alt+Sol)");
         IconOnly(_mode, "moon", "Açık / koyu tema");
+        DesktopLayout.BindThemeButton(_mode, this, _tips);
         CrimsonTheme.WithButton(_inbox, icon: "bell");
-        _collapse.Click += (_, _) => { _compact = !_compact; UpdateRail(); };
+        _collapse.Click += (_, _) => { _preferredCompact = !_compact; UpdateRail(); };
         _back.Click += (_, _) => GoBack();
-        _mode.Click += (_, _) => ChangeTheme();
         _logout.Click += (_, _) => Close();
         _back.Enabled = false;
         _inbox.Enabled = false;
@@ -101,6 +102,7 @@ internal sealed class StaffDashboard : CrimsonForm
         _logout.Margin = new Padding(0, 8, 0, 0);
         _rail.SizeChanged += (_, _) => SizeRailItems();
         _content.Resize += (_, _) => FitWorkspace();
+        ClientSizeChanged += (_, _) => AdjustRail();
         DpiChanged += (_, _) => UpdateRail();
     }
 
@@ -285,6 +287,7 @@ internal sealed class StaffDashboard : CrimsonForm
         }
         _current = page;
         _pageTitle.Text = page.Title;
+        _pageTitle.AccessibleName = page.Title;
         AccessibleDescription = page.Title;
         CrimsonTheme.Select(page.Button, true);
         _back.Enabled = _history.Count > 0;
@@ -300,11 +303,22 @@ internal sealed class StaffDashboard : CrimsonForm
         if (_history.TryPop(out var previous)) Navigate(previous, remember: false);
     }
 
+    private void AdjustRail()
+    {
+        if (_compact != ShouldCollapse()) UpdateRail();
+    }
+
+    private bool ShouldCollapse() => ClientSize.Width < CrimsonTheme.Pixels(this, 990) || _preferredCompact == true;
+
     private void UpdateRail()
     {
+        _compact = ShouldCollapse();
         _shell.ColumnStyles[0].Width = CrimsonTheme.Pixels(this, _compact ? CrimsonTheme.CompactSidebarWidth : CrimsonTheme.SidebarWidth);
         _brand.Visible = !_compact;
-        _collapse.AccessibleName = _compact ? "Menüyü genişlet" : "Menüyü daralt";
+        var canExpand = ClientSize.Width >= CrimsonTheme.Pixels(this, 990);
+        _collapse.Enabled = canExpand;
+        _collapse.AccessibleName = !canExpand ? "Menü küçük pencerede daraltıldı" : _compact ? "Menüyü genişlet" : "Menüyü daralt";
+        _tips.SetToolTip(_collapse, _collapse.AccessibleName + (canExpand ? " (Ctrl+B)" : ""));
         _logout.Text = _compact ? "" : "Çıkış Yap";
         CrimsonTheme.WithButton(_logout, icon: "logout", rail: true);
         _logout.MinimumSize = Size.Empty;
@@ -334,13 +348,6 @@ internal sealed class StaffDashboard : CrimsonForm
         }
     }
 
-    protected override void RefreshAppearance()
-    {
-        base.RefreshAppearance();
-        _mode.AccessibleName = CrimsonTheme.IsDark ? "Açık temaya geç" : "Koyu temaya geç";
-        CrimsonTheme.WithButton(_mode, icon: CrimsonTheme.IsDark ? "sun" : "moon");
-    }
-
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if (keyData == (Keys.Control | Keys.B)) { _collapse.PerformClick(); return true; }
@@ -365,12 +372,6 @@ internal sealed class StaffDashboard : CrimsonForm
         if (_closed || IsDisposed || !IsHandleCreated) return;
         try { BeginInvoke((Action)(async () => { if (!_closed && !IsDisposed) await action(); })); }
         catch (InvalidOperationException) when (_closed || IsDisposed || !IsHandleCreated) { }
-    }
-
-    private void ChangeTheme()
-    {
-        try { DesktopAppearance.Current.SetDark(!CrimsonTheme.IsDark); }
-        catch (Exception) { StaffUi.Note(this, "Tema tercihi kaydedilemedi."); }
     }
 
     private static Page[] Shortcuts(string role, List<Page> pages)
@@ -473,7 +474,12 @@ internal sealed class StaffEditor : CrimsonForm
         Text = title;
         StartPosition = FormStartPosition.CenterParent;
         ClientSize = new Size(570, 460);
-        Fields = StaffUi.Layout(this);
+        var sheet = new Panel { Dock = DockStyle.Fill };
+        Controls.Add(sheet);
+        CrimsonTheme.WithCard(sheet);
+        Fields = StaffUi.Layout(sheet);
+        StaffUi.Heading(Fields, title);
+        Fields.Add(DesktopLayout.Rule());
     }
 
     public TableLayoutPanel Fields { get; }

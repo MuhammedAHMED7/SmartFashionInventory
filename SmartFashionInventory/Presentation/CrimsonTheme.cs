@@ -9,39 +9,43 @@ using DevExpress.XtraGrid.Views.Grid;
 
 namespace SmartFashionInventory.Presentation;
 
-internal enum Surface { Canvas, Card, Raised, Sidebar }
+internal enum Surface { Canvas, Card, Raised, Sidebar, Divider }
 internal enum Tone { Neutral, Info, Success, Warning, Danger }
 
 internal sealed record CrimsonPalette(Color Canvas, Color Card, Color Raised, Color Border, Color Text, Color Muted,
-    Color Sidebar, Color Selected, Color SuccessInk, Color WarningInk, Color InfoInk, Color DangerInk);
+    Color Sidebar, Color Selected, Color Focus, Color Outline, Color SuccessInk, Color WarningInk, Color InfoInk, Color DangerInk);
 
 internal static class CrimsonTheme
 {
-    internal static readonly Color Ink = Hex(0x111318);
+    internal static readonly Color Ink = Hex(0x111111);
+    internal static readonly Color RichBlack = Hex(0x1C1C1E);
     internal static readonly Color Crimson = Hex(0xB91C35);
-    internal static readonly Color Red = Hex(0xD92D42);
-    internal static readonly Color Maroon = Hex(0x7D1528);
-    internal static readonly Color Champagne = Hex(0xD7B08A);
-    internal static readonly Color Success = Hex(0x14866D);
-    internal static readonly Color Warning = Hex(0xAD6500);
-    internal static readonly Color Info = Hex(0x245B9C);
-    internal static readonly Color SidebarText = Hex(0xF3F5F8);
-    internal static readonly Color SidebarMuted = Hex(0xAAB2C0);
-    internal static readonly Color SidebarSelected = Hex(0x3B2430);
-    internal static readonly Color SidebarHover = Hex(0x262932);
+    internal static readonly Color Maroon = Hex(0x80152A);
+    internal static readonly Color Cream = Hex(0xF5F0E8);
+    internal static readonly Color Ivory = Hex(0xFFF9F0);
+    internal static readonly Color Beige = Hex(0xE8DECF);
+    internal static readonly Color Champagne = Hex(0xC6A477);
+    internal static readonly Color Charcoal = Hex(0x24211F);
+    internal static readonly Color SidebarText = Ivory;
+    internal static readonly Color SidebarMuted = Hex(0xC5B8AA);
+    internal static readonly Color SidebarSelected = Maroon;
+    internal static readonly Color SidebarHover = Hex(0x383032);
     internal static readonly Font Caption = new("Segoe UI", 9f);
     internal static readonly Font Body = new("Segoe UI", 10f);
     internal static readonly Font Strong = new("Segoe UI", 10f, FontStyle.Bold);
     internal static readonly Font Section = new("Segoe UI", 14f, FontStyle.Bold);
     internal static readonly Font Title = new("Segoe UI", 21f, FontStyle.Bold);
     internal static readonly Font Metric = new("Segoe UI", 22f, FontStyle.Bold);
-    internal static readonly Font Brand = new("Segoe UI", 24f, FontStyle.Bold);
-    internal const int Gap = 8, Gutter = 20, IconSize = 20, RowHeight = 36, ActionHeight = 38;
-    internal const int SidebarWidth = 232, CompactSidebarWidth = 68;
-    private static readonly CrimsonPalette Light = new(Hex(0xF6F7F9), Color.White, Hex(0xEEF1F5), Hex(0xDCE1E8), Hex(0x20242C),
-        Hex(0x596477), Ink, Hex(0xF6E4E8), Hex(0x0F6F59), Hex(0x865000), Info, Crimson);
-    private static readonly CrimsonPalette Dark = new(Hex(0x17191F), Hex(0x23262E), Hex(0x2B3039), Hex(0x363D48), SidebarText,
-        SidebarMuted, Hex(0x0C0D10), SidebarSelected, Hex(0x72D1B5), Hex(0xF4BC6A), Hex(0xA6CBFF), Hex(0xFF9BAB));
+    internal static readonly Font Brand = new("Georgia", 21f, FontStyle.Regular);
+    internal const int Unit = 4, Gap = 8, SectionGap = 16, Gutter = 20;
+    internal const int IconSize = 18, RowHeight = 34, ActionHeight = 38;
+    internal const int SidebarWidth = 228, CompactSidebarWidth = 68;
+    private static readonly CrimsonPalette Light = new(Cream, Ivory, Beige, Hex(0xD0C1AE), Charcoal,
+        Hex(0x5F5148), Ink, Hex(0xF2DDE0), Maroon, Hex(0x827062),
+        Hex(0x13634E), Hex(0x774705), Hex(0x245789), Hex(0x8E2134));
+    private static readonly CrimsonPalette Dark = new(Ink, RichBlack, Hex(0x302925), Hex(0x51433A), Ivory,
+        SidebarMuted, Ink, Hex(0x472A33), Champagne, Hex(0x9C8777),
+        Hex(0x85D5B7), Hex(0xF4C078), Hex(0xAACDF4), Hex(0xFFAAB5));
     private static readonly ConditionalWeakTable<Control, DesignStyle> Styles = new();
     private static readonly ConditionalWeakTable<GridView, object> Grids = new();
 
@@ -63,6 +67,17 @@ internal static class CrimsonTheme
     {
         Styles.GetOrCreateValue(control).Surface = surface;
         Refresh(control);
+    }
+
+    internal static void WithCard(Panel panel)
+    {
+        WithSurface(panel, Surface.Card);
+        panel.Paint += (_, args) =>
+        {
+            if (panel.ClientSize.Width < 2 || panel.ClientSize.Height < 2) return;
+            using var border = new Pen(Palette.Border);
+            args.Graphics.DrawRectangle(border, 0, 0, panel.ClientSize.Width - 1, panel.ClientSize.Height - 1);
+        };
     }
 
     internal static LabelControl Label(string text, Font? font = null, bool muted = false)
@@ -110,7 +125,11 @@ internal static class CrimsonTheme
         var p = Palette;
         var style = Styles.GetOrCreateValue(control);
         var surface = style.Surface ?? ParentSurface(control.Parent);
-        var back = surface switch { Surface.Card => p.Card, Surface.Raised => p.Raised, Surface.Sidebar => p.Sidebar, _ => p.Canvas };
+        var back = surface switch
+        {
+            Surface.Card => p.Card, Surface.Raised => p.Raised, Surface.Sidebar => p.Sidebar,
+            Surface.Divider => p.Border, _ => p.Canvas
+        };
         var fore = surface == Surface.Sidebar ? SidebarText : p.Text;
         var subdued = surface == Surface.Sidebar ? SidebarMuted : p.Muted;
         switch (control)
@@ -127,10 +146,19 @@ internal static class CrimsonTheme
                 label.Appearance.Options.UseForeColor = true;
                 break;
             case BaseEdit edit:
-                edit.Properties.Appearance.ForeColor = p.Text;
-                edit.Properties.Appearance.BackColor = p.Card;
-                edit.Properties.AppearanceFocused.ForeColor = p.Text;
-                edit.Properties.AppearanceFocused.BackColor = p.Card;
+                Paint(edit.Properties.Appearance, p.Card, p.Text);
+                Paint(edit.Properties.AppearanceFocused, p.Selected, p.Text);
+                Paint(edit.Properties.AppearanceDisabled, p.Raised, p.Muted);
+                Paint(edit.Properties.AppearanceReadOnly, p.Raised, p.Text);
+                Outline(edit.Properties.Appearance, p.Outline);
+                Outline(edit.Properties.AppearanceFocused, p.Focus);
+                break;
+            case DevExpress.XtraTab.XtraTabControl tabs:
+                Paint(tabs.AppearancePage.Header, p.Raised, p.Muted);
+                Paint(tabs.AppearancePage.HeaderActive, p.Card, p.Text);
+                Paint(tabs.AppearancePage.HeaderHotTracked, p.Selected, p.Text);
+                Paint(tabs.AppearancePage.PageClient, p.Card, p.Text);
+                tabs.AppearancePage.HeaderActive.Font = Strong;
                 break;
             case GridControl grid when grid.MainView is GridView view:
                 Grid(view);
@@ -143,6 +171,8 @@ internal static class CrimsonTheme
                     diagram.AxisX.Label.TextColor = p.Muted;
                     diagram.AxisY.Label.TextColor = p.Muted;
                     diagram.AxisY.GridLines.Color = p.Border;
+                    diagram.AxisX.Color = diagram.AxisY.Color = p.Outline;
+                    diagram.DefaultPane.BorderVisible = false;
                 }
                 foreach (Series series in chart.Series)
                     if (series.View is SeriesViewBase viewStyle) viewStyle.Color = IsDark ? Champagne : Crimson;
@@ -176,16 +206,19 @@ internal static class CrimsonTheme
     {
         button.Appearance.Font = style.Primary || style.Selected ? Strong : Body;
         var back = style.Rail ? style.Selected ? SidebarSelected : p.Sidebar : style.Primary ? Crimson : p.Card;
-        var fore = style.Rail || style.Primary ? Color.White : p.Text;
+        var fore = style.Rail || style.Primary ? Ivory : p.Text;
         Paint(button.Appearance, back, fore);
         Paint(button.AppearanceHovered, style.Rail ? SidebarHover : style.Primary ? Maroon : p.Raised, fore);
         Paint(button.AppearancePressed, style.Rail ? SidebarSelected : style.Primary ? Maroon : p.Selected, fore);
         Paint(button.AppearanceDisabled, style.Rail ? p.Sidebar : p.Raised, style.Rail ? SidebarMuted : p.Muted);
+        Outline(button.Appearance, style.Primary ? Crimson : p.Outline);
+        Outline(button.AppearanceHovered, style.Rail ? Champagne : p.Focus);
+        Outline(button.AppearancePressed, style.Rail ? Champagne : p.Focus);
         if (style.Rail) button.ButtonStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
         button.ShowFocusRectangle = DefaultBoolean.True;
         if (style.Icon is not null)
         {
-            button.ImageOptions.SvgImage = CrimsonIcons.Image(style.Icon, fore);
+            button.ImageOptions.SvgImage = CrimsonIcons.Image(style.Icon, style.Rail && style.Selected ? Champagne : fore);
             button.ImageOptions.SvgImageColorizationMode = SvgImageColorizationMode.None;
             button.ImageOptions.SvgImageSize = new Size(IconSize, IconSize);
             var iconOnly = string.IsNullOrEmpty(button.Text);
@@ -202,6 +235,12 @@ internal static class CrimsonTheme
         appearance.Options.UseBackColor = appearance.Options.UseForeColor = true;
     }
 
+    private static void Outline(AppearanceObject appearance, Color color)
+    {
+        appearance.BorderColor = color;
+        appearance.Options.UseBorderColor = true;
+    }
+
     private static void Grid(GridView view)
     {
         var p = Palette;
@@ -214,10 +253,15 @@ internal static class CrimsonTheme
         Paint(view.Appearance.EvenRow, p.Canvas, p.Text);
         Paint(view.Appearance.FocusedRow, p.Selected, p.Text);
         Paint(view.Appearance.FocusedCell, p.Selected, p.Text);
+        Paint(view.Appearance.HideSelectionRow, p.Selected, p.Text);
         Paint(view.Appearance.Empty, p.Card, p.Muted);
+        Outline(view.Appearance.FocusedRow, p.Focus);
+        view.Appearance.HorzLine.BackColor = p.Border;
+        view.Appearance.HorzLine.Options.UseBackColor = true;
         if (Grids.TryGetValue(view, out _)) return;
         Grids.Add(view, new object());
         view.OptionsView.ShowIndicator = false;
+        view.OptionsView.ShowVerticalLines = DefaultBoolean.False;
         view.OptionsMenu.EnableColumnMenu = true;
         view.OptionsSelection.EnableAppearanceFocusedCell = false;
         view.OptionsFind.ShowClearButton = true;
@@ -252,7 +296,7 @@ internal static class CrimsonTheme
             if (field is not ("Status" or "State" or "Level" or "Read" or "LowStock" or "Active")) return;
             var tone = field switch
             {
-                "LowStock" when e.CellValue is true => Tone.Danger,
+                "LowStock" => e.CellValue is true ? Tone.Danger : Tone.Success,
                 "Active" => e.CellValue is true ? Tone.Success : Tone.Warning,
                 _ => StatusTone(e.CellValue?.ToString())
             };
@@ -269,13 +313,20 @@ internal static class CrimsonTheme
     {
         foreach (DevExpress.XtraGrid.Columns.GridColumn column in view.Columns)
         {
+            if (column.FieldName == "LowStock" && column.ColumnEdit is null)
+            {
+                var status = new DevExpress.XtraEditors.Repository.RepositoryItemTextEdit();
+                view.GridControl.RepositoryItems.Add(status);
+                column.ColumnEdit = status;
+            }
             var type = Nullable.GetUnderlyingType(column.ColumnType ?? typeof(object)) ?? column.ColumnType;
             if (type == typeof(int) || type == typeof(long) || type == typeof(decimal))
             {
                 column.AppearanceCell.TextOptions.HAlignment = HorzAlignment.Far;
                 column.AppearanceHeader.TextOptions.HAlignment = HorzAlignment.Far;
             }
-            else if (type == typeof(DateTime) || type == typeof(DateTimeOffset))
+            else if ((type == typeof(DateTime) || type == typeof(DateTimeOffset)) &&
+                string.IsNullOrEmpty(column.DisplayFormat.FormatString))
             {
                 column.DisplayFormat.FormatType = FormatType.DateTime;
                 column.DisplayFormat.FormatString = "dd.MM.yyyy HH:mm";
@@ -316,6 +367,7 @@ public class CrimsonForm : XtraForm
     public CrimsonForm()
     {
         Font = CrimsonTheme.Body;
+        AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
     }
 
@@ -327,20 +379,26 @@ public class CrimsonForm : XtraForm
             CrimsonTheme.Changed += RefreshAppearance;
             RefreshAppearance();
         }
-        if (TopLevel && !DesignMode)
-        {
-            var area = Screen.FromControl(this).WorkingArea;
-            MinimumSize = new Size(Math.Min(MinimumSize.Width, Math.Max(1, area.Width - 12)),
-                Math.Min(MinimumSize.Height, Math.Max(1, area.Height - 12)));
-            Size = new Size(Math.Min(Width, area.Width), Math.Min(Height, area.Height));
-        }
+        if (TopLevel && !DesignMode) FitWorkingArea(Screen.FromControl(this).WorkingArea);
         base.OnLoad(e);
     }
 
     protected override void OnDpiChanged(DpiChangedEventArgs e)
     {
         base.OnDpiChanged(e);
-        if (_followingTheme) RefreshAppearance();
+        if (_followingTheme)
+        {
+            if (TopLevel && WindowState == FormWindowState.Normal)
+                FitWorkingArea(Screen.FromRectangle(e.SuggestedRectangle).WorkingArea);
+            RefreshAppearance();
+        }
+    }
+
+    private void FitWorkingArea(Rectangle area)
+    {
+        var available = new Size(Math.Max(1, area.Width - CrimsonTheme.Gap), Math.Max(1, area.Height - CrimsonTheme.Gap));
+        MinimumSize = new Size(Math.Min(MinimumSize.Width, available.Width), Math.Min(MinimumSize.Height, available.Height));
+        Size = new Size(Math.Min(Width, available.Width), Math.Min(Height, available.Height));
     }
 
     protected Form DialogOwner => TopLevel ? this : Parent?.FindForm() ?? this;

@@ -27,7 +27,11 @@ internal sealed partial class StockRequestsForm : CrimsonForm
     private (string Path, object Body, Guid Key)? _pending;
     private SimpleButton? _retry;
 
-    public StockRequestsForm() => InitializeComponent();
+    public StockRequestsForm()
+    {
+        InitializeComponent();
+        DesktopLayout.StyleToolbar(filters);
+    }
 
     internal StockRequestsForm(StaffApiClient client, StaffProfile profile) : this()
     {

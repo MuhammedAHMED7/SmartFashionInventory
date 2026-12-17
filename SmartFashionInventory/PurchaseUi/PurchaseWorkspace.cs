@@ -32,7 +32,11 @@ internal sealed partial class PurchaseWorkspace : CrimsonForm
     private (HttpMethod Method, string Path, object Body, Guid Key)? _pending;
     private SimpleButton? _retry;
 
-    public PurchaseWorkspace() => InitializeComponent();
+    public PurchaseWorkspace()
+    {
+        InitializeComponent();
+        DesktopLayout.StyleToolbar(filters);
+    }
 
     internal PurchaseWorkspace(StaffApiClient client, StaffProfile profile, bool suppliersFirst = false) : this()
     {
@@ -50,7 +54,7 @@ internal sealed partial class PurchaseWorkspace : CrimsonForm
         _mode.SelectedIndex = suppliersFirst && _canManage ? _supplierMode : 0;
         _search.Properties.NullValuePrompt = "Sipariş, firma veya SKU";
         filters.Controls.AddRange([_mode, _state, _search]);
-        AddButton(filters, "Ara / Filtrele", async () => { _page = 1; await LoadAsync(); });
+        CrimsonTheme.WithButton(AddButton(filters, "Ara / Filtrele", async () => { _page = 1; await LoadAsync(); }), icon: "search");
         _search.KeyDown += async (_, e) =>
         {
             if (e.KeyCode != Keys.Enter) return;
@@ -135,7 +139,21 @@ internal sealed partial class PurchaseWorkspace : CrimsonForm
         {
             var col = _rows.Columns.AddVisible(field, label);
             col.Tag = sort;
-            col.Width = field is "Number" or "Company" or "Supplier" ? 210 : 125;
+            col.Width = CrimsonTheme.Pixels(grid, field switch
+            {
+                "Number" or "Company" or "Supplier" => 168, "Date" or "Expected" or "Warehouse" => 122,
+                "Total" or "Remaining" => 100, _ => 125
+            });
+            if (field is "Date" or "Expected")
+            {
+                col.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
+                col.DisplayFormat.FormatString = "dd.MM.yyyy";
+            }
+            else if (field == "Total")
+            {
+                col.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+                col.DisplayFormat.FormatString = "N2";
+            }
             col.OptionsColumn.AllowSort = sort is null ? DevExpress.Utils.DefaultBoolean.False : DevExpress.Utils.DefaultBoolean.True;
         }
     }

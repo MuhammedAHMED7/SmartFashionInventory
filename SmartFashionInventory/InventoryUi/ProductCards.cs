@@ -22,6 +22,8 @@ internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct>
     private int _shown;
     private int _generation;
     private bool _loading;
+    private bool _loadQueued;
+    private readonly ToolTip _description = new();
 
     internal void Bind(CatalogProduct[] rows, int? site)
     {
@@ -65,32 +67,46 @@ internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct>
     protected override void OnScroll(ScrollEventArgs se)
     {
         base.OnScroll(se);
-        BeginInvoke((Action)LoadVisible);
+        QueueVisible();
     }
 
     protected override void OnSizeChanged(EventArgs e)
     {
         base.OnSizeChanged(e);
-        if (IsHandleCreated) BeginInvoke((Action)LoadVisible);
+        QueueVisible();
+    }
+
+    private void QueueVisible()
+    {
+        if (_loadQueued || IsDisposed || !IsHandleCreated) return;
+        _loadQueued = true;
+        BeginInvoke(() =>
+        {
+            _loadQueued = false;
+            LoadVisible();
+        });
     }
 
     private ProductTile CreateTile(CatalogProduct row)
     {
-        var frame = new Panel { Size = new Size(CrimsonTheme.Pixels(this, 224), CrimsonTheme.Pixels(this, 286)),
-            Padding = new Padding(12), Margin = new Padding(0, 4, 12, 10), AccessibleName = row.Name };
-        CrimsonTheme.WithSurface(frame, Surface.Card);
+        var frame = new Panel { Size = new Size(CrimsonTheme.Pixels(this, 228), CrimsonTheme.Pixels(this, 320)),
+            Padding = new Padding(CrimsonTheme.SectionGap - CrimsonTheme.Unit), Margin = new Padding(0, 4, 12, 10), AccessibleName = row.Name };
+        CrimsonTheme.WithCard(frame);
         var fields = StaffUi.Layout(frame);
         fields.AutoScroll = false;
         fields.Padding = Padding.Empty;
-        var cover = new Panel { Height = CrimsonTheme.Pixels(this, 88), AccessibleName = "Ürün fotoğrafı" };
+        var cover = new Panel { Height = CrimsonTheme.Pixels(this, 106), AccessibleName = "Ürün fotoğrafı" };
         CrimsonTheme.WithSurface(cover, Surface.Raised);
         var image = new PictureEdit { Dock = DockStyle.Fill, AccessibleName = row.Name + " görseli", TabStop = false };
         image.Properties.SizeMode = DevExpress.XtraEditors.Controls.PictureSizeMode.Zoom;
         image.Properties.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
         image.Properties.ReadOnly = true;
         image.Properties.ShowMenu = false;
-        var placeholder = new SimpleButton { Dock = DockStyle.Fill, Text = "Görsel yok", TabStop = false, Enabled = false };
-        CrimsonTheme.WithButton(placeholder, icon: "brand");
+        var placeholder = CrimsonTheme.Label("Görsel yok", CrimsonTheme.Caption, muted: true);
+        placeholder.Dock = DockStyle.Fill;
+        placeholder.AutoSizeMode = LabelAutoSizeMode.None;
+        placeholder.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
+        placeholder.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
         cover.Controls.Add(image);
         cover.Controls.Add(placeholder);
         image.Hide();
@@ -100,8 +116,14 @@ internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct>
         title.Height = CrimsonTheme.Pixels(this, 24);
         title.Appearance.TextOptions.Trimming = DevExpress.Utils.Trimming.EllipsisCharacter;
         fields.Add(title);
-        fields.Add(CrimsonTheme.Label($"{row.Sku} · {row.Brand}", CrimsonTheme.Caption, muted: true));
-        fields.Add(CrimsonTheme.Label($"{row.Size} / {row.Color}   ·   {(row.SalePriceKurus / 100m).ToString("N2", Turkish)} ₺", CrimsonTheme.Caption));
+        _description.SetToolTip(title, row.Name);
+        var variant = CrimsonTheme.Label($"{row.Size} / {row.Color}  ·  {row.Sku}", CrimsonTheme.Caption, muted: true);
+        variant.Appearance.TextOptions.Trimming = DevExpress.Utils.Trimming.EllipsisCharacter;
+        variant.AutoSizeMode = LabelAutoSizeMode.None;
+        variant.Height = CrimsonTheme.Pixels(this, 20);
+        _description.SetToolTip(variant, $"{row.Brand} · {row.Sku} · {row.Size} / {row.Color}");
+        fields.Add(variant);
+        fields.Add(CrimsonTheme.Label($"{(row.SalePriceKurus / 100m).ToString("N2", Turkish)} ₺", CrimsonTheme.Section));
         var availability = CrimsonTheme.Label(row.Active ? "Aktif · Stok için konum seçin" : "Pasif", CrimsonTheme.Caption, muted: true);
         if (row.Active && row.AvailableAtLocation is int available)
             DesktopLayout.Status(availability, available > 0 ? $"Aktif · Kullanılabilir {available}" : "Aktif · Stok yok",
@@ -160,7 +182,7 @@ internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct>
         finally
         {
             _loading = false;
-            if (version != _generation && !IsDisposed && IsHandleCreated) BeginInvoke((Action)LoadVisible);
+            if (version != _generation) QueueVisible();
         }
     }
 
@@ -171,11 +193,12 @@ internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct>
             foreach (var image in _thumbnails.Values) image.Dispose();
             _thumbnails.Clear();
             _thumbnailOrder.Clear();
+            _description.Dispose();
         }
         base.Dispose(disposing);
     }
 
-    private sealed record ProductTile(CatalogProduct Row, Panel Frame, PictureEdit Image, SimpleButton Placeholder)
+    private sealed record ProductTile(CatalogProduct Row, Panel Frame, PictureEdit Image, LabelControl Placeholder)
     {
         internal bool Read { get; set; }
     }

@@ -20,17 +20,18 @@ internal static class DesktopLayout
         var identity = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
         CrimsonTheme.WithSurface(identity, Surface.Sidebar);
         var brand = StaffUi.Layout(identity);
-        brand.Padding = new Padding(CrimsonTheme.Gutter + CrimsonTheme.Gap, 44, CrimsonTheme.Gutter, CrimsonTheme.Gutter);
-        var mark = new BrandMark(68, CrimsonTheme.Champagne) { Dock = DockStyle.None, Anchor = AnchorStyles.Left };
+        brand.Padding = new Padding(CrimsonTheme.Gutter + CrimsonTheme.Unit, 40, CrimsonTheme.SectionGap, CrimsonTheme.Gutter);
+        var mark = new BrandMark(60, CrimsonTheme.Champagne) { Anchor = AnchorStyles.Left };
         brand.Add(mark);
         mark.Dock = DockStyle.None;
         static string EntryName(string name) => name == DesktopPreferences.ApplicationName ? "SmartFashion\nInventory" : name;
-        var name = CrimsonTheme.Label(EntryName(DesktopAppearance.Current.StoreName), CrimsonTheme.Title);
+        var name = CrimsonTheme.Label(EntryName(DesktopAppearance.Current.StoreName), CrimsonTheme.Brand);
         brand.Add(name);
         brand.Add(CrimsonTheme.Label("Mağaza ve stok yönetimi", CrimsonTheme.Body, muted: true));
         void UpdateBrand()
         {
             name.Text = EntryName(DesktopAppearance.Current.StoreName);
+            name.AccessibleName = DesktopAppearance.Current.StoreName;
             mark.Reload();
         }
         var settings = DesktopAppearance.Current;
@@ -41,11 +42,48 @@ internal static class DesktopLayout
         var content = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
         CrimsonTheme.WithSurface(content, Surface.Card);
         var fields = StaffUi.Layout(content);
-        fields.Padding = new Padding(30, 26, 30, CrimsonTheme.Gutter);
+        fields.Padding = new Padding(28, 24, 28, CrimsonTheme.Gutter);
         fields.Add(CrimsonTheme.Label(title, CrimsonTheme.Title));
         fields.Add(CrimsonTheme.Label(detail, CrimsonTheme.Body, muted: true));
+        fields.Add(Rule());
         split.Controls.Add(content, 1, 0);
         return fields;
+    }
+
+    internal static void StyleToolbar(FlowLayoutPanel bar)
+    {
+        bar.Padding = new Padding(CrimsonTheme.Gap, CrimsonTheme.Unit, CrimsonTheme.Unit, CrimsonTheme.Unit);
+        bar.Margin = new Padding(0, 0, 0, CrimsonTheme.Gap);
+        bar.WrapContents = true;
+        CrimsonTheme.WithSurface(bar, Surface.Raised);
+    }
+
+    internal static Panel Rule(Surface surface = Surface.Divider, int height = 1)
+    {
+        var rule = new Panel { Height = height, Dock = DockStyle.Top, TabStop = false };
+        CrimsonTheme.WithSurface(rule, surface);
+        return rule;
+    }
+
+    internal static void BindThemeButton(SimpleButton button, Control owner, ToolTip? tooltip = null)
+    {
+        void Update()
+        {
+            var title = CrimsonTheme.IsDark ? "Açık temaya geç" : "Koyu temaya geç";
+            button.Text = tooltip is null ? title : string.Empty;
+            button.AccessibleName = title;
+            tooltip?.SetToolTip(button, title);
+            CrimsonTheme.WithButton(button, icon: CrimsonTheme.IsDark ? "sun" : "moon");
+        }
+        button.Click += (_, _) =>
+        {
+            try { DesktopAppearance.Current.SetDark(!CrimsonTheme.IsDark); }
+            catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException)
+            { StaffUi.Note(owner, "Tema tercihi kaydedilemedi."); }
+        };
+        CrimsonTheme.Changed += Update;
+        button.Disposed += (_, _) => CrimsonTheme.Changed -= Update;
+        Update();
     }
 
     internal static Control DocumentSummary(string number, string state, string detail, string? total = null)
@@ -54,7 +92,7 @@ internal static class DesktopLayout
             Margin = new Padding(0, 0, 0, CrimsonTheme.Gap), Padding = new Padding(14, 8, 12, 7) };
         shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         if (total is not null) shell.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        CrimsonTheme.WithSurface(shell, Surface.Card);
+        CrimsonTheme.WithCard(shell);
         var info = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 1 };
         info.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         info.Add(DocumentReference(number));
@@ -150,7 +188,7 @@ internal sealed class AppearanceForm : CrimsonForm
         StartPosition = FormStartPosition.CenterParent;
         var layout = StaffUi.Layout(this);
         StaffUi.Heading(layout, Text);
-        var dark = new CheckEdit { Text = "Koyu Tema", AccessibleName = "Koyu Tema", Checked = CrimsonTheme.IsDark };
+        var dark = new CheckEdit { Text = "Premium koyu tema", AccessibleName = "Premium koyu tema", Checked = CrimsonTheme.IsDark };
         layout.Add(dark);
         layout.Add(CrimsonTheme.Label("Bu tercih yalnızca bu bilgisayarda saklanır.", muted: true));
         var status = CrimsonTheme.Label("");

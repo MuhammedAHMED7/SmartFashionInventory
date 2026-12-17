@@ -17,7 +17,6 @@ internal sealed class NewStockRequestForm : CrimsonForm
     internal NewStockRequestForm(StaffApiClient client, TransferOptions options)
     {
         Text = "Stok Talebi Oluştur";
-        AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(760, 700);
         MinimumSize = new Size(620, 530);
         StartPosition = FormStartPosition.CenterParent;

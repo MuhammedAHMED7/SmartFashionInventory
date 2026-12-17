@@ -85,7 +85,7 @@ internal sealed partial class CatalogWorkspace
         (nameof(StockRow.Sku), "SKU", "sku"), (nameof(StockRow.Product), "Ürün Adı", null),
         (nameof(StockRow.Location), "Konum", "location"), (nameof(StockRow.OnHand), "Mevcut Stok", "onHand"),
         (nameof(StockRow.Reserved), "Rezerve Stok", null), (nameof(StockRow.Available), "Kullanılabilir Stok", "available"),
-        (nameof(StockRow.LowStockThreshold), "Kritik Stok Limiti", null), (nameof(StockRow.LowStock), "Kritik Stok", null));
+        (nameof(StockRow.LowStockThreshold), "Kritik Stok Limiti", null), (nameof(StockRow.LowStock), "Stok Durumu", null));
 
     private void AddMovements()
     {

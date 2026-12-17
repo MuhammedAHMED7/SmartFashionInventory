@@ -46,8 +46,7 @@ internal static class StaffUi
         var edit = new TextEdit { AccessibleName = label };
         edit.Properties.MaxLength = max;
         edit.Properties.UseSystemPasswordChar = password;
-        layout.Add(CrimsonTheme.Label(label, CrimsonTheme.Strong));
-        layout.Add(edit);
+        AddField(layout, label, edit);
         return edit;
     }
 
@@ -55,9 +54,17 @@ internal static class StaffUi
     {
         var input = new ComboBoxEdit { AccessibleName = label };
         input.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
-        layout.Add(CrimsonTheme.Label(label, CrimsonTheme.Strong));
-        layout.Add(input);
+        AddField(layout, label, input);
         return input;
+    }
+
+    private static void AddField(TableLayoutPanel layout, string caption, BaseEdit editor)
+    {
+        var label = CrimsonTheme.Label(caption, CrimsonTheme.Strong);
+        layout.Add(label);
+        label.Margin = new Padding(0, CrimsonTheme.Unit, 0, 0);
+        layout.Add(editor);
+        editor.Margin = new Padding(0, CrimsonTheme.Unit / 2, 0, CrimsonTheme.Gap);
     }
 
     internal static void Fill(ComboBoxEdit input, IEnumerable<string> values)

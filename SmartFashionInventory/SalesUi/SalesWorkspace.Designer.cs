@@ -42,7 +42,6 @@ internal sealed partial class SalesWorkspace
         layout.Controls.Add(buttons, 0, 2);
         layout.Controls.Add(status, 0, 3);
         Controls.Add(layout);
-        AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(1100, 650);
         MinimumSize = new Size(730, 440);
         StartPosition = FormStartPosition.CenterParent;

@@ -75,8 +75,8 @@ internal sealed class SizeGuideForm : CrimsonForm
         panes.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 53));
         var formPanel = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, 0, CrimsonTheme.Gap, 0) };
         var guidePanel = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
-        CrimsonTheme.WithSurface(formPanel, Surface.Card);
-        CrimsonTheme.WithSurface(guidePanel, Surface.Card);
+        CrimsonTheme.WithCard(formPanel);
+        CrimsonTheme.WithCard(guidePanel);
         panes.Controls.Add(formPanel, 0, 0);
         panes.Controls.Add(guidePanel, 1, 0);
         outer.Controls.Add(panes, 0, 1);

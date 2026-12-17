@@ -21,7 +21,6 @@ internal sealed class SaleCartForm : CrimsonForm
     internal SaleCartForm(StaffApiClient client, WorkLocation[] sites, SaleRequestDetail? detail, SizeGuideSelection? recommendation = null)
     {
         Text = detail is null ? "Yeni Satış Talebi" : "Sepeti Düzenle";
-        AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(1040, 655);
         MinimumSize = new Size(760, 492);
         StartPosition = FormStartPosition.CenterParent;
@@ -31,7 +30,7 @@ internal sealed class SaleCartForm : CrimsonForm
         split.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         Controls.Add(split);
         var searchPanel = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, 0, CrimsonTheme.Gap, 0) };
-        CrimsonTheme.WithSurface(searchPanel, Surface.Card);
+        CrimsonTheme.WithCard(searchPanel);
         split.Controls.Add(searchPanel, 0, 0);
         var layout = StaffUi.Layout(searchPanel);
         StaffUi.Heading(layout, "Ürün Ara");
@@ -58,13 +57,13 @@ internal sealed class SaleCartForm : CrimsonForm
         cart.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         cart.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         cart.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        CrimsonTheme.WithSurface(cart, Surface.Card);
+        CrimsonTheme.WithCard(cart);
         split.Controls.Add(cart, 1, 0);
         cart.Controls.Add(DesktopLayout.Section("Sepet"), 0, 0);
         var grid = new GridControl { Dock = DockStyle.Fill, AccessibleName = "Sepet" };
         var view = new GridView();
         StockRequestsForm.ConfigureGrid(grid, view, ("Sku", "SKU"), ("Name", "Ürün"), ("Size", "Beden"), ("Color", "Renk"),
-            ("Quantity", "Miktar"), ("UnitPrice", "Birim Fiyat (TL)"), ("Total", "Satır Toplamı (TL)"));
+            ("Quantity", "Adet"), ("UnitPrice", "Birim Fiyat ₺"), ("Total", "Toplam ₺"));
         view.OptionsView.ColumnAutoWidth = true;
         view.Columns["Name"].Width = 125;
         view.Columns["Size"].Width = 43;

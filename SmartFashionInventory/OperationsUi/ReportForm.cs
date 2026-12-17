@@ -48,7 +48,6 @@ internal sealed class ReportForm : CrimsonForm
         Text = "Raporlar";
         ClientSize = new Size(1120, 670);
         MinimumSize = new Size(760, 470);
-        AutoScaleMode = AutoScaleMode.Font;
         StartPosition = FormStartPosition.CenterParent;
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 1, RowCount = 4 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -56,6 +55,7 @@ internal sealed class ReportForm : CrimsonForm
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        DesktopLayout.StyleToolbar(_filters);
         layout.Controls.Add(_filters, 0, 0);
         _dataTab.Controls.Add(_grid);
         _view.TabPages.AddRange([_dataTab, _chartTab]);
@@ -78,6 +78,7 @@ internal sealed class ReportForm : CrimsonForm
         Button(_actions, "Önceki", async () => { if (_page > 1) { _page--; await LoadAsync(); } });
         Button(_actions, "Sonraki", async () => { if (_page * 50 < _total) { _page++; await LoadAsync(); } });
         _draw = Button(_actions, "Grafiği Aç", ChartAsync);
+        CrimsonTheme.WithButton(_draw, icon: "reports");
         Button(_actions, "CSV", () => ExportAsync("csv"));
         Button(_actions, "Excel", () => ExportAsync("xlsx"));
         Button(_actions, "PDF", () => ExportAsync("pdf"));

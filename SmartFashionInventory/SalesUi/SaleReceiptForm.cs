@@ -24,7 +24,6 @@ internal sealed class SaleReceiptForm : CrimsonForm
         _header = $"{receipt.StoreName}\nSatış Fişi · {receipt.Number}\n{receipt.SoldAt.ToLocalTime():g} · {receipt.Location}\n" +
             $"Satıcı: {receipt.Seller} · Kasiyer: {receipt.Cashier}";
         Text = "Satış Fişi";
-        AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(1030, 590);
         MinimumSize = new Size(730, 430);
         StartPosition = FormStartPosition.CenterParent;

@@ -36,7 +36,6 @@ internal sealed class NoticeForm : CrimsonForm
         Text = "Bildirim Merkezi";
         ClientSize = new Size(1000, 590);
         MinimumSize = new Size(690, 430);
-        AutoScaleMode = AutoScaleMode.Font;
         StartPosition = FormStartPosition.CenterParent;
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(CrimsonTheme.Gutter), ColumnCount = 1, RowCount = 4 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -44,13 +43,14 @@ internal sealed class NoticeForm : CrimsonForm
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        DesktopLayout.StyleToolbar(_top);
         layout.Controls.Add(_top, 0, 0);
         var split = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
         split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 70));
         split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
         split.Controls.Add(_grid, 0, 0);
         var preview = new Panel { Dock = DockStyle.Fill, MinimumSize = new Size(0, 0), Margin = new Padding(10, 0, 0, 0) };
-        CrimsonTheme.WithSurface(preview, Surface.Card);
+        CrimsonTheme.WithCard(preview);
         var details = StaffUi.Layout(preview);
         details.Add(_detailTitle);
         details.Add(_detailBody);
@@ -68,7 +68,7 @@ internal sealed class NoticeForm : CrimsonForm
         StaffUi.Fill(_mode, ["Tüm Bildirimler", "Okunmamış Bildirimler", "Okunmuş Bildirimler"]);
         _mode.SelectedIndex = 0;
         _search.Properties.NullValuePrompt = "Başlık veya içerik";
-        _kind.Properties.NullValuePrompt = "Tür kodu";
+        _kind.Properties.NullValuePrompt = "Bildirim türü";
         _top.Controls.AddRange([_mode, _search, _kind, _from, _to]);
         Button(_top, "Ara / Filtrele", async () => { _page = 1; await LoadPageAsync(); });
         StockRequestsForm.ConfigureGrid(_grid, _view, ("Title", "Bildirim"), ("Kind", "Tür"), ("Level", "Önem"),

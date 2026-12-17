@@ -146,7 +146,7 @@ public sealed partial class StaffWinFormsTests
         }
         await db.SaveChangesAsync();
 
-        await using var api = await TestApi.StartAsync("Development", runtimeDatabase);
+        await using var api = await TestApi.StartAsync("Development", runtimeDatabase, settings: ["--Gemini:ApiKey="]);
         var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(25));
         var run = Guid.NewGuid().ToString("N")[..9];
         var managerName = $"Crimson.Owner.{run}";
@@ -170,7 +170,7 @@ public sealed partial class StaffWinFormsTests
             await db.SaveChangesAsync();
         }
         var applicants = choices.Roles.Select(role => (
-            Username: $"Crimson.Role{role.Id}.{run}", Role: role, Location: role.Id == 6 ? warehouse : department)).ToArray();
+            Username: $"Crimson.Role{role.Id}.{run}", Role: role, Location: role.Id is 6 or 7 ? warehouse : department)).ToArray();
         using var publicHttp = api.CreateClient();
         var registrar = new StaffApiClient(publicHttp);
         foreach (var account in applicants)
@@ -183,6 +183,41 @@ public sealed partial class StaffWinFormsTests
 
         Console.WriteLine("Crimson: opening real WinForms in STA");
         var evidence = Environment.GetEnvironmentVariable("SFI_V3_CRIMSON_EVIDENCE");
+        var premiumEvidence = Environment.GetEnvironmentVariable("SFI_V4_CREAM_EVIDENCE");
+        if (premiumEvidence is not null)
+        {
+            var buyerName = applicants.Single(a => a.Role.Id == 7).Username;
+            var buyer = await db.Set<User>().SingleAsync(u => u.Username == buyerName);
+            var now = DateTimeOffset.UtcNow;
+            var supplier = new Supplier { Code = "DEMO-TED", Company = "Örnek Tekstil",
+                CompanyKey = "ORNEK TEKSTIL", Contact = "Deneme Temsilcisi", CreatedAt = now, UpdatedAt = now };
+            db.Add(supplier);
+            await db.SaveChangesAsync();
+            var order = new PurchaseOrder { Number = "DEMO-PO-15", CreatedBy = buyer.Id, CreatedAt = now };
+            var today = DateOnly.FromDateTime(now.LocalDateTime);
+            order.SetDraft(supplier.Id, warehouse.Id, today, today.AddDays(5), null);
+            var line = new PurchaseOrderLine { ProductId = sellerItem.ProductId };
+            line.SetDraft(12, 14900);
+            order.Lines.Add(line);
+            order.Record(PurchaseEventKind.Create, buyer.Id, now);
+            db.Add(order);
+            await db.SaveChangesAsync();
+        }
+        async Task CaptureAsync(string slug, Form form)
+        {
+            await EvidenceAsync(evidence, slug, form);
+            if (premiumEvidence is null) return;
+            var previous = CrimsonTheme.IsDark;
+            try
+            {
+                foreach (var dark in new[] { false, true })
+                {
+                    CrimsonTheme.Apply(dark);
+                    await EvidenceAsync(Path.Combine(premiumEvidence, dark ? "dark" : "light"), slug, form);
+                }
+            }
+            finally { CrimsonTheme.Apply(previous); }
+        }
         var local = Path.Combine(Path.GetTempPath(), "sfi-theme-" + run);
         await RunOnDesktopAsync(async () =>
         {
@@ -197,8 +232,15 @@ public sealed partial class StaffWinFormsTests
             connection.Size = connection.MinimumSize;
             await Task.Delay(80);
             AssertButtonsFit(connection);
-            await EvidenceAsync(evidence, "server-connection", connection);
+            await CaptureAsync("server-connection", connection);
             connection.Hide();
+            if (premiumEvidence is not null)
+            {
+                using var setup = new StoreSetupForm(registrar);
+                setup.Show();
+                Assert.True(Field<TextEdit>(setup, "Kurulum Kodu").Properties.UseSystemPasswordChar);
+                await CaptureAsync("first-run", setup);
+            }
 
             using (var entry = new StaffLoginForm(registrar, false))
             {
@@ -207,8 +249,11 @@ public sealed partial class StaffWinFormsTests
                 var toggle = Field<CheckEdit>(entry, "Şifreyi göster");
                 Assert.True(hidden.Properties.UseSystemPasswordChar);
                 toggle.Checked = true;
+                await Task.Yield();
                 Assert.False(hidden.Properties.UseSystemPasswordChar);
                 toggle.Checked = false;
+                await Task.Yield();
+                Assert.True(hidden.Properties.UseSystemPasswordChar);
                 Click(entry, "Giriş Yap");
                 Assert.Contains(Elements(entry), c => c.Text == "Kullanıcı adınızı ve şifrenizi girin.");
                 entry.Close();
@@ -217,14 +262,14 @@ public sealed partial class StaffWinFormsTests
             {
                 entry.Show();
                 Assert.True(Field<TextEdit>(entry, "Kullanıcı Adı").ContainsFocus);
-                await EvidenceAsync(evidence, "personnel-login", entry);
+                await CaptureAsync("personnel-login", entry);
                 entry.Close();
             }
             using (var management = new StaffLoginForm(registrar, true))
             {
                 management.Show();
                 Assert.DoesNotContain(Elements(management), c => c.Text == "Kaydol");
-                await EvidenceAsync(evidence, "management-login", management);
+                await CaptureAsync("management-login", management);
                 management.Close();
             }
             using (var registration = new StaffRegistrationForm(registrar, choices))
@@ -235,7 +280,7 @@ public sealed partial class StaffWinFormsTests
                 Assert.DoesNotContain(role.Properties.Items.Cast<string>(), x => x == "Mağaza Yöneticisi");
                 role.SelectedIndex = 2;
                 Assert.NotEmpty(Field<ComboBoxEdit>(registration, "Reyon / Çalışma Konumu").Properties.Items);
-                await EvidenceAsync(evidence, "registration", registration);
+                await CaptureAsync("registration", registration);
                 registration.Close();
             }
 
@@ -251,7 +296,7 @@ public sealed partial class StaffWinFormsTests
                 bool SitesShown() => Elements(shell).Any(control => control.Visible && control.AccessibleName == "Konumlara göre grafik" &&
                     Elements(control).OfType<LabelControl>().Count(label => label.Visible && choices.Locations.Any(site => site.Name == label.Text)) >= 2);
                 await EventuallyAsync(SitesShown, "stock location names shown");
-                await EvidenceAsync(evidence, "manager-light-expanded", shell);
+                await CaptureAsync("manager-light-expanded", shell);
                 var original = shell.ActivePage;
                 shell.Size = new Size(1366, 768);
                 await Task.Yield();
@@ -274,7 +319,7 @@ public sealed partial class StaffWinFormsTests
                 Assert.True(CrimsonTheme.IsDark);
                 Assert.Equal(original, shell.ActivePage);
                 await EventuallyAsync(SitesShown, "stock location names shown in dark mode");
-                await EvidenceAsync(evidence, "manager-dark-collapsed", shell);
+                await CaptureAsync("manager-dark-collapsed", shell);
                 KeyButton(shell, "Menüyü genişlet").PerformClick();
                 KeyButton(shell, "Açık temaya geç").PerformClick();
                 Assert.False(CrimsonTheme.IsDark);
@@ -289,13 +334,13 @@ public sealed partial class StaffWinFormsTests
                 await EventuallyAsync(() => cards.Visible && Elements(cards).OfType<PictureEdit>().Any(p => p.Visible && p.Image is not null), "visible thumbnail");
                 await EventuallyAsync(() => Elements(cards).OfType<PictureEdit>().Count(p => p.Visible && p.Image is not null) >= 3,
                     "varied synthetic product thumbnails");
-                await EvidenceAsync(evidence, "products-cards", shell);
+                await CaptureAsync("products-cards", shell);
                 Field<SimpleButton>(catalog, "Ürün görünümünü değiştir").PerformClick();
                 await EventuallyAsync(() => !cards.Visible, "grid toggle");
                 NavigateRail(shell, "Stok Yönetimi");
                 var stock = await VisibleWorkspaceAsync<CatalogWorkspace>(shell);
                 await EventuallyAsync(() => Elements(stock).OfType<GridControl>().Any(g => g.Visible && g.DataSource is StockRow[] { Length: > 0 }), "stock data");
-                await EvidenceAsync(evidence, "stock", shell);
+                await CaptureAsync("stock", shell);
                 NavigateRail(shell, "Raporlar");
                 var reports = await VisibleWorkspaceAsync<ReportForm>(shell);
                 await EventuallyAsync(() => Elements(reports).OfType<GridControl>().Any(g => g.DataSource is not null), "report rows");
@@ -306,14 +351,26 @@ public sealed partial class StaffWinFormsTests
                 await EventuallyAsync(() => Button(reports, "Grafiği Aç").Enabled && Button(reports, "Uygula").Enabled, "authorized chart action");
                 Click(reports, "Grafiği Aç");
                 await EventuallyAsync(() => Elements(reports).OfType<ChartControl>().Any(c => c.Visible && c.Series.Count > 0), "report chart");
-                await EvidenceAsync(evidence, "reports-chart", shell);
+                await CaptureAsync("reports-chart", shell);
                 NavigateRail(shell, "Bildirimler");
                 var notices = await VisibleWorkspaceAsync<NoticeForm>(shell);
                 await EventuallyAsync(() => Grid(notices).DataSource is not null, "notice rows");
                 Assert.True(Assert.IsType<GridView>(Grid(notices).MainView).RowCount > 0);
-                await EvidenceAsync(evidence, "notification-center", shell);
+                await CaptureAsync("notification-center", shell);
                 KeyButton(shell, "Önceki sayfa (Alt+Sol)").PerformClick();
                 Assert.Equal("Raporlar", shell.ActivePage);
+                if (premiumEvidence is not null)
+                {
+                    NavigateRail(shell, "Çalışanlar");
+                    var staff = await VisibleWorkspaceAsync<StaffManagementForm>(shell);
+                    await EventuallyAsync(() => Elements(staff).OfType<DevExpress.XtraTab.XtraTabControl>().Single().Enabled &&
+                        Elements(staff).OfType<GridControl>().Any(g => g.Visible && g.DataSource is not null), "staff workspace ready");
+                    await CaptureAsync("staff-management", shell);
+                    NavigateRail(shell, "Mağaza Ayarları");
+                    var settings = await VisibleWorkspaceAsync<StoreSettingsForm>(shell);
+                    await EventuallyAsync(() => Button(settings, "Kaydet").Enabled, "store settings");
+                    await CaptureAsync("store-settings", shell);
+                }
                 shell.Close();
             }
 
@@ -328,12 +385,21 @@ public sealed partial class StaffWinFormsTests
                 await HomeReadyAsync(shell);
                 Assert.DoesNotContain(Elements(shell), c => c.Text is "Net Satış" or "Brüt Satış");
                 Assert.Equal(account.Role.Id == 2, Elements(shell).OfType<SimpleButton>().Any(b => Equals(b.Tag, "Çalışanlar")));
-                await EvidenceAsync(evidence, slugs[account.Role.Id - 2], shell);
+                await CaptureAsync(slugs[account.Role.Id - 2], shell);
                 if (account.Role.Id == 4)
                 {
                     Assert.DoesNotContain(Elements(shell).OfType<SimpleButton>(), b => Equals(b.Tag, "Kasa"));
                     var seller = await VisibleSellerAsync(shell);
                     await EventuallyAsync(() => Grid(seller).DataSource is not null, "seller sales");
+                    await CaptureAsync("sales", shell);
+                    if (premiumEvidence is not null)
+                    {
+                        using var guide = new SizeGuideForm(client, profile.Locations, null);
+                        guide.Show();
+                        await EventuallyAsync(() => Field<ComboBoxEdit>(guide, "Kategori").Properties.Items.Count > 0,
+                            "size guide catalog options ready");
+                        await CaptureAsync("size-guide", guide);
+                    }
                     var sku = sellerItem.Sku;
                     using var cart = new SaleCartForm(client, profile.Locations, null);
                     cart.Show();
@@ -345,7 +411,7 @@ public sealed partial class StaffWinFormsTests
                     Assert.Equal(1, Assert.IsType<GridView>(Grid(cart).MainView).RowCount);
                     await EventuallyAsync(() => Elements(cart).OfType<PictureBox>().Any(p => p.Visible && p.Image is not null), "seller thumbnail");
                     Field<TextEdit>(cart, "Barkod, SKU veya Ürün Adı").SelectionLength = 0;
-                    await EvidenceAsync(evidence, "seller-cart", cart);
+                    await CaptureAsync("seller-cart", cart);
                     Click(cart, "Taslağı Kaydet");
                     var draft = await client.CommandAsync<SaleResult>(HttpMethod.Post, "/sales/requests", cart.Result!, Guid.NewGuid());
                     var sent = await client.CommandAsync<SaleResult>(HttpMethod.Post, $"/sales/requests/{draft.RequestId}/send",
@@ -359,14 +425,44 @@ public sealed partial class StaffWinFormsTests
                     var cashier = await VisibleWorkspaceAsync<SalesWorkspace>(shell);
                     await EventuallyAsync(() => Grid(cashier).MainView is GridView { RowCount: > 0 } &&
                         Elements(cashier).Any(c => c.Text.Contains("×", StringComparison.Ordinal) && c.Text.Contains("·", StringComparison.Ordinal)), "cash queue and line preview");
-                    await EvidenceAsync(evidence, "cashier-queue", shell);
+                    await CaptureAsync("cashier-queue", shell);
+                    if (premiumEvidence is not null)
+                    {
+                        shell.Size = new Size(880, 620);
+                        var summary = Field<Panel>(cashier, "Seçili satış özeti");
+                        await EventuallyAsync(() => shell.SidebarCollapsed && summary.Top >= Grid(cashier).Bottom,
+                            "compact rail and stacked cashier summary on narrow work area");
+                        var total = Elements(summary).OfType<LabelControl>().Single(label => label.Text.EndsWith(" ₺", StringComparison.Ordinal)
+                            && !label.Text.Contains('\n'));
+                        Assert.True(summary.RectangleToScreen(summary.ClientRectangle).Contains(total.RectangleToScreen(total.ClientRectangle)));
+                        AssertButtonsFit(shell);
+                        await CaptureAsync("cashier-compact", shell);
+                    }
+                }
+                else if (premiumEvidence is not null && account.Role.Id == 6)
+                {
+                    NavigateRail(shell, "Stok Talepleri");
+                    var requests = await VisibleWorkspaceAsync<TransferUi.StockRequestsForm>(shell);
+                    await EventuallyAsync(() => Grid(requests).DataSource is not null, "warehouse transfer queue");
+                    await CaptureAsync("warehouse-requests", shell);
+                }
+                else if (premiumEvidence is not null && account.Role.Id == 7)
+                {
+                    NavigateRail(shell, "Satın Alma");
+                    var purchases = await VisibleWorkspaceAsync<PurchaseUi.PurchaseWorkspace>(shell);
+                    await EventuallyAsync(() => Grid(purchases).MainView is GridView { RowCount: 1 }, "purchase list");
+                    await CaptureAsync("purchasing", shell);
+                    NavigateRail(shell, "Tedarikçiler");
+                    var suppliers = await VisibleWorkspaceAsync<PurchaseUi.PurchaseWorkspace>(shell);
+                    await EventuallyAsync(() => Grid(suppliers).MainView is GridView { RowCount: 1 }, "supplier list");
+                    await CaptureAsync("suppliers", shell);
                 }
                 await client.SignOutAsync();
                 shell.Close();
             }
             var display = Screen.PrimaryScreen!.Bounds;
             Console.WriteLine($"Crimson: real display {display.Width}x{display.Height}; {connection.DeviceDpi} DPI; {Screen.AllScreens.Length} display(s)");
-        }, TimeSpan.FromMinutes(2));
+        }, TimeSpan.FromMinutes(3));
         Assert.Equal(936, await db.Stocks.SumAsync(x => x.OnHand));
         File.Delete(Path.Combine(local, "appearance.json"));
         if (Directory.Exists(local)) Directory.Delete(local);

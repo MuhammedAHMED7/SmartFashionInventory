@@ -53,12 +53,13 @@ internal sealed class WorkspaceHome : Panel
         dashboard.Controls.Add(_shortcuts, 0, 1);
         _metricViewport.Controls.Add(_cards);
         _metricViewport.SizeChanged += (_, _) => FitMetricRows();
+        SizeChanged += (_, _) => FitMetricRows();
         dashboard.Controls.Add(_metricViewport, 0, 2);
 
         var card = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(CrimsonTheme.Gap * 2) };
         card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         card.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        CrimsonTheme.WithSurface(card, Surface.Card);
+        CrimsonTheme.WithCard(card);
         var filters = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = true };
         var chartTitle = DesktopLayout.Section("Operasyon görünümü");
         chartTitle.AutoSizeMode = LabelAutoSizeMode.Default;
@@ -68,6 +69,7 @@ internal sealed class WorkspaceHome : Panel
         _chartOptions.SelectedIndexChanged += async (_, _) => await LoadChartAsync();
         filters.Controls.Add(_chartOptions);
         var reload = StaffUi.Button("Yenile");
+        CrimsonTheme.WithButton(reload, icon: "refresh");
         reload.Click += async (_, _) => await LoadAsync();
         filters.Controls.Add(reload);
         card.Controls.Add(filters, 0, 0);
@@ -148,7 +150,7 @@ internal sealed class WorkspaceHome : Panel
         var tile = _cards.Controls[0];
         var across = Math.Max(1, (_metricViewport.ClientSize.Width - SystemInformation.VerticalScrollBarWidth) /
             (tile.Width + tile.Margin.Horizontal));
-        var rows = Math.Min(2, (_cards.Controls.Count + across - 1) / across);
+        var rows = Math.Min(Height < CrimsonTheme.Pixels(this, 495) ? 1 : 2, (_cards.Controls.Count + across - 1) / across);
         var height = rows * (tile.Height + tile.Margin.Vertical);
         if (_metricViewport.Height != height) _metricViewport.Height = height;
     }
@@ -157,11 +159,11 @@ internal sealed class WorkspaceHome : Panel
     {
         var card = new TableLayoutPanel
         {
-            Size = new Size(CrimsonTheme.Pixels(this, 182), CrimsonTheme.Pixels(this, 80)),
+            Size = new Size(CrimsonTheme.Pixels(this, 186), CrimsonTheme.Pixels(this, 84)),
             Margin = new Padding(0, 3, CrimsonTheme.Gap, CrimsonTheme.Gap), Padding = new Padding(12, 8, 10, 4),
             ColumnCount = 1, RowCount = 2, AccessibleName = metric.Label
         };
-        CrimsonTheme.WithSurface(card, Surface.Card);
+        CrimsonTheme.WithCard(card);
         card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         card.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         var value = metric.Money ? (metric.Value / 100m).ToString("N2", Turkish) + " ₺" : metric.Value.ToString("N0", Turkish);
@@ -189,7 +191,10 @@ internal static class OperationsChart
         if (values.Length == 0) return CrimsonTheme.Label("Grafik için veri bulunamadı.", muted: true);
         var timeSeries = kind.Code is "net-sales" or "sales-daily" or "sales-weekly" or "sales-monthly" or "purchase-trend" or "return-trend";
         var chart = new ChartControl { Dock = DockStyle.Fill, AccessibleName = kind.Label, CrosshairEnabled = DevExpress.Utils.DefaultBoolean.True };
-        var series = new Series(kind.Financial ? "TRY" : "Adet", timeSeries && values.Length >= 4 ? ViewType.Line : ViewType.Bar);
+        var series = new Series(kind.Financial ? "TRY" : "Adet", timeSeries && values.Length >= 4 ? ViewType.Line : ViewType.Bar)
+        {
+            CrosshairLabelPattern = kind.Financial ? "{A}: {V:N2} ₺" : "{A}: {V:N0} adet"
+        };
         var sorted = timeSeries ? values.Reverse() : values.AsEnumerable();
         foreach (var value in sorted)
             series.Points.Add(new SeriesPoint(value.Label, kind.Financial ? (double)(value.Value / 100m) : value.Value));

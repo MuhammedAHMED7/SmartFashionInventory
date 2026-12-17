@@ -27,7 +27,6 @@ internal sealed partial class CatalogWorkspace
         layout.Controls.Add(actions, 0, 2);
         layout.Controls.Add(status, 0, 3);
         Controls.Add(layout);
-        AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(1100, 650);
         MinimumSize = new Size(720, 440);
         StartPosition = FormStartPosition.CenterParent;
