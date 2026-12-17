@@ -181,6 +181,12 @@ GRANT INSERT ON sfi_v3."Notifications", sfi_v3."NotificationRecipients" TO sfi_v
 GRANT UPDATE ("NextAttemptAt","Attempts","ErrorCode","MaterializedAt","CompletedAt") ON sfi_v3."NoticeOutbox" TO sfi_v3_runtime;
 GRANT UPDATE ("ReadAt") ON sfi_v3."NotificationRecipients" TO sfi_v3_runtime;
 GRANT USAGE ON SEQUENCE sfi_v3."Notifications_Id_seq" TO sfi_v3_runtime;
+
+-- Apply after StoreSetupAndAdministrationV4.
+GRANT SELECT, INSERT ON sfi_v3."StoreSetupGrant", sfi_v3."StoreSettings" TO sfi_v3_runtime;
+GRANT UPDATE ("CodeHash","ExpiresAt","ConsumedAt") ON sfi_v3."StoreSetupGrant" TO sfi_v3_runtime;
+GRANT UPDATE ("Name","Phone","Email","Address","Logo","Version") ON sfi_v3."StoreSettings" TO sfi_v3_runtime;
+GRANT EXECUTE ON FUNCTION sfi_v3.repair_pending_staff_notices(integer) TO sfi_v3_runtime;
 COMMIT;
 ~~~
 

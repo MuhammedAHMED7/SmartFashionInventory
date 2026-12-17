@@ -2188,6 +2188,72 @@ namespace SmartFashionInventory.Api.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StoreSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<byte[]>("Logo")
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("character varying(48)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StoreSettings", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_StoreSettings_Logo", " \"Logo\" IS NULL OR octet_length(\"Logo\") BETWEEN 45 AND 1048576 ");
+
+                            t.HasCheckConstraint("CK_StoreSettings_Name", " btrim(\"Name\") <> '' AND \"Version\" > 0 ");
+
+                            t.HasCheckConstraint("CK_StoreSettings_Singleton", " \"Id\" = 1 ");
+                        });
+                });
+
+            modelBuilder.Entity("SmartFashionInventory.Core.Domain.StoreSetupGrant", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CodeHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset?>("ConsumedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StoreSetupGrant", "sfi_v3", t =>
+                        {
+                            t.HasCheckConstraint("CK_StoreSetupGrant_Singleton", " \"Id\" = 1 ");
+
+                            t.HasCheckConstraint("CK_StoreSetupGrant_State", "(\"CodeHash\" IS NULL AND \"ExpiresAt\" IS NULL AND \"ConsumedAt\" IS NOT NULL)\nOR (length(\"CodeHash\") = 64 AND \"CodeHash\" IS NOT NULL AND \"ExpiresAt\" IS NOT NULL AND \"ConsumedAt\" IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("SmartFashionInventory.Core.Domain.Supplier", b =>
                 {
                     b.Property<int>("Id")

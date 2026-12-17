@@ -26,6 +26,7 @@ internal sealed partial class StaffIdentity
 
     public async Task<RegistrationOptions> OptionsAsync(CancellationToken stop)
     {
+        await DemandRegistrationReadyAsync(stop);
         var roles = StoreRoles.All.Where(item => item.Id != StaffRules.Manager).Select(item => StaffRules.Role(item.Id)).ToArray();
         var locations = await _db.Set<InventoryLocation>().AsNoTracking().OrderBy(item => item.Name).ToListAsync(stop);
         return new RegistrationOptions(roles, locations.Select(StaffRules.Location).ToArray());
@@ -33,17 +34,17 @@ internal sealed partial class StaffIdentity
 
     public async Task RegisterAsync(RegisterEmployee input, CancellationToken stop)
     {
-        var normalized = IdentityInput.NormalizeUsername(input.Username);
-        if (normalized is null || !IdentityInput.ValidName(input.DisplayName) || !IdentityInput.ValidEmail(input.WorkEmail))
-            throw StaffFailure.Invalid("Ad soyad, kullanıcı adı veya iş e-postası geçersiz.");
-
-        ValidateNewPassword(input.Password, input.PasswordConfirmation);
-        if (!StaffRules.IsEmployeeRole(input.RequestedRoleId))
-            throw StaffFailure.Invalid("Geçerli bir personel görevi seçin.");
-
-        var user = NewUser(input.DisplayName, input.Username, normalized, input.WorkEmail, input.Password);
         await WriteAsync(async () =>
         {
+            await DemandRegistrationReadyAsync(stop);
+            var normalized = IdentityInput.NormalizeUsername(input.Username);
+            if (normalized is null || !IdentityInput.ValidName(input.DisplayName) || !IdentityInput.ValidEmail(input.WorkEmail))
+                throw StaffFailure.Invalid("Ad soyad, kullanıcı adı veya iş e-postası geçersiz.");
+
+            ValidateNewPassword(input.Password, input.PasswordConfirmation);
+            if (!StaffRules.IsEmployeeRole(input.RequestedRoleId))
+                throw StaffFailure.Invalid("Geçerli bir personel görevi seçin.");
+            var user = NewUser(input.DisplayName, input.Username, normalized, input.WorkEmail, input.Password);
             await RequireLocationsAsync(input.RequestedRoleId, [input.RequestedLocationId], stop);
             await RequireUniqueUsernameAsync(normalized, stop);
             _db.Add(user);

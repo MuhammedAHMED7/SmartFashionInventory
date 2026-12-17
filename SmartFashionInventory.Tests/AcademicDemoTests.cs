@@ -34,7 +34,7 @@ public sealed partial class StaffWinFormsTests
         var config = new DbContextOptionsBuilder<InventoryDbContext>();
         InventoryDatabaseOptions.Configure(config, ownerConnection.ConnectionString);
         await using var db = new InventoryDbContext(config.Options);
-        Assert.Equal(7, (await db.Database.GetAppliedMigrationsAsync()).Count());
+        Assert.Contains("20261214091959_NotificationsReportsV3", await db.Database.GetAppliedMigrationsAsync());
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
         Assert.False(await db.Set<User>().AnyAsync());
         Assert.Equal(936, await db.Stocks.SumAsync(x => x.OnHand));

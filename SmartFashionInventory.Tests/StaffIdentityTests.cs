@@ -48,6 +48,14 @@ public sealed class StaffIdentityTests
         var logs = new CapturedLogs();
         await using var api = await TestApi.StartAsync("Development", connection, clock, logs);
         using var anonymous = api.CreateClient();
+        await ShouldReturnAsync(anonymous, HttpMethod.Get, "/auth/registration-options", null, HttpStatusCode.Conflict);
+
+        var password = FixturePassword();
+        var operators = await Task.WhenAll(BootstrapAsync(api, "YöneticiA", password), BootstrapAsync(api, "YöneticiB", password));
+        var established = Assert.Single(operators, row => row.Recovery is not null);
+        Assert.Single(operators, row => row.Conflict);
+        var recovery = established.Recovery!;
+
         var optionsReply = await ReadAsync<RegistrationOptions>(anonymous, "/auth/registration-options");
         Assert.Equal(6, optionsReply.Roles.Length);
         Assert.DoesNotContain(optionsReply.Roles, role => role.Id == StoreRoles.PrimaryManager);
@@ -55,11 +63,6 @@ public sealed class StaffIdentityTests
         var storage = Assert.Single(optionsReply.Locations, location => location.Kind == 1).Id;
         Assert.Equal(3, reyon.Length);
 
-        var password = FixturePassword();
-        var operators = await Task.WhenAll(BootstrapAsync(api, "YöneticiA", password), BootstrapAsync(api, "YöneticiB", password));
-        var established = Assert.Single(operators, row => row.Recovery is not null);
-        Assert.Single(operators, row => row.Conflict);
-        var recovery = established.Recovery!;
         using var owner = api.CreateClient();
         var ownerSession = await SignInAsync(owner, established.Name, password, management: true);
         Assert.Equal("manager", ownerSession.Profile.Role.Code);

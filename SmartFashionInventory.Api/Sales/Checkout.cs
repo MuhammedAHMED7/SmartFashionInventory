@@ -87,11 +87,11 @@ internal sealed partial class SalesService
         await db.SaveChangesAsync(stop);
         var seller = await db.Set<User>().AsNoTracking().Where(u => u.Id == order.SellerId).Select(u => u.DisplayName).SingleAsync(stop);
         var location = await db.Set<InventoryLocation>().AsNoTracking().Where(l => l.Id == order.LocationId).Select(l => l.Name).SingleAsync(stop);
-        var store = configuration["StoreBranding:DisplayName"]?.Trim();
+        var store = await db.Set<StoreSettings>().AsNoTracking().Select(row => row.Name).SingleOrDefaultAsync(stop);
         var slip = new SaleSlip
         {
             SaleId = sale.Id, Number = $"SF-{sale.Id:D10}", Seller = seller, Cashier = actor.User.DisplayName, Location = location,
-            StoreName = string.IsNullOrEmpty(store) || store.Length > 160 ? "SmartFashionInventory" : store
+            StoreName = store ?? StoreSettings.DefaultName
         };
         db.Add(slip);
         return (sale, slip);

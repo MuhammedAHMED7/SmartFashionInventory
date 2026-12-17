@@ -39,6 +39,8 @@ internal static class StaffEndpoints
 
         var admin = api.MapGroup("/staff").RequireAuthorization();
         admin.MapGet("/requests", (int? offset, HttpContext http, StaffIdentity staff, CancellationToken ct) => staff.RequestsAsync(Hash(http), offset ?? 0, ct));
+        admin.MapGet("/requests/{id:int}", (int id, HttpContext http, StaffIdentity staff, CancellationToken ct) =>
+            staff.RequestAsync(Hash(http), id, ct));
         admin.MapPost("/requests/{id:int}/recommendation", async (int id, RecommendAccount input, HttpContext http, StaffIdentity staff, CancellationToken ct) =>
         {
             await staff.RecommendAsync(Hash(http), id, input, ct);

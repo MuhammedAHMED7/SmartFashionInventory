@@ -80,6 +80,7 @@ public static class ApiHost
             AddStaffLimit(options, "staff-options", 60);
             AddStaffLimit(options, "staff-login", 20);
             AddStaffLimit(options, "staff-registration", 20);
+            AddStaffLimit(options, "store-setup", 8);
             AddStaffLimit(options, "staff-refresh", 60);
             AddStaffLimit(options, "staff-sensitive", 10);
             AddStaffLimit(options, "assistant-read", 90);
@@ -127,6 +128,7 @@ public static class ApiHost
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapStaffIdentity();
+        app.MapStoreSetup();
         app.MapCatalogInventory();
         app.MapStockRequests();
         app.MapPurchasing();

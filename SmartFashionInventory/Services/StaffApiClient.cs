@@ -30,6 +30,18 @@ internal sealed class StaffApiClient(HttpClient http, HttpClient? assistantHttp 
         await RequestAsync<RegistrationOptions>(HttpMethod.Get, "/auth/registration-options", null, null)
         ?? throw new InvalidOperationException("Kayıt seçenekleri alınamadı.");
 
+    internal async Task<StoreStatus> StoreStatusAsync(CancellationToken stop) =>
+        await RequestAsync<StoreStatus>(HttpMethod.Get, "/store/status", null, null, stop: stop)
+        ?? throw new InvalidOperationException("Mağaza durumu alınamadı.");
+
+    internal async Task<StoreBrand> StoreBrandAsync(CancellationToken stop) =>
+        await RequestAsync<StoreBrand>(HttpMethod.Get, "/store/brand", null, null, stop: stop)
+        ?? throw new InvalidOperationException("Mağaza bilgisi alınamadı.");
+
+    internal async Task<ManagerRecovery> CompleteStoreAsync(CompleteStoreSetup setup) =>
+        await RequestAsync<ManagerRecovery>(HttpMethod.Post, "/store/setup", setup, null)
+        ?? throw new InvalidOperationException("Kurulum sonucu alınamadı.");
+
     public async Task RegisterAsync(RegisterEmployee input) =>
         await RequestAsync<object>(HttpMethod.Post, "/auth/registrations", input, null);
 
@@ -192,6 +204,8 @@ internal sealed class StaffApiClient(HttpClient http, HttpClient? assistantHttp 
             if (response.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.Accepted)
                 return null;
 
+            if (typeof(T) == typeof(StoreBrand) || typeof(T) == typeof(StoreDetails))
+                await response.Content.LoadIntoBufferAsync(1_500_000, deadline.Token);
             return await response.Content.ReadFromJsonAsync<T>(deadline.Token);
         }
         catch (HttpRequestException)

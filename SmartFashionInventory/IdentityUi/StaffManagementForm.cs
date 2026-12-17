@@ -17,6 +17,7 @@ internal sealed class StaffManagementForm : CrimsonForm
     private readonly XtraTabControl _tabs = new() { Dock = DockStyle.Fill };
     private readonly List<Func<Task>> _reload = [];
     private RegistrationOptions? _options;
+    private int? _targetRequest;
 
     public StaffManagementForm()
     {
@@ -32,10 +33,11 @@ internal sealed class StaffManagementForm : CrimsonForm
         Controls.Add(workspace);
     }
 
-    public StaffManagementForm(StaffApiClient client, StaffProfile profile) : this()
+    public StaffManagementForm(StaffApiClient client, StaffProfile profile, int? target = null) : this()
     {
         _client = client;
         _profile = profile;
+        _targetRequest = target;
         if (Has(StaffPermissions.Review)) AddRequestPage();
         if (Has(StaffPermissions.Employees)) AddEmployeePage();
         if (Has(StaffPermissions.Delegate)) AddDelegationPages();
@@ -69,7 +71,11 @@ internal sealed class StaffManagementForm : CrimsonForm
             page.AddButton("Onayla", () => DecideAsync(page.Selected(), true));
             page.AddButton("Reddet", () => DecideAsync(page.Selected(), false));
         }
-        BindPage(page, "/staff/requests");
+        if (_targetRequest is not null)
+            page.AddButton("Tüm Başvurular", () => { _targetRequest = null; return Task.CompletedTask; });
+        _reload.Add(async () =>
+            page.Data.DataSource = _targetRequest is int key ? new[] { await _client.GetAsync<StaffRequest>($"/staff/requests/{key}") }
+                : await _client.GetAsync<StaffRequest[]>("/staff/requests"));
     }
 
     private void AddEmployeePage()

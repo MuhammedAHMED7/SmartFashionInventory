@@ -193,3 +193,11 @@ For each later phase record the date, branch/base commit, changed files, decisio
 - Prepared Turkish DOCX/PDF and a 12-slide PPTX with actual Windows captures, 19 ER/UML diagrams in SVG and Mermaid, academic compliance, role guides, Gemini setup in Turkish and Arabic, demo and defense material.
 - Passed fresh synthetic PostgreSQL setup, role workflows and all seven actual WinForms panels under HTTPS, standalone startup and shutdown, and a separate encrypted backup restore. Development inventory remained 36 SKU, 72 balances, 72 opening moves, 936 pieces, 4 sites and 7 roles, with the same Phase 11 fingerprint.
 - Phase 11 remains at 30/0/0. Phase 12 selective V3-T28 is 1/0/0. The academic delivery is ready for student review within the stated scope. Live Gemini, physical peripherals, two-device LAN and local service verification are pending. The separate commercial gate remains open. [Phase 12 report](PHASE_12_REPORT.md).
+
+## 2026-12-17 · MVP V4 / Phase 13
+
+بدأت Phase 13 بتفويض المالك وعلى أساس `fb262f1`. راجع [MVP V4](MVP_V4.md) و[المراحل التجارية](COMMERCIAL_PHASES.md). تظل نتائج Phases 00–12 مرجع النسخة الأكاديمية. سجل التحقق الخاص بالمرحلة في [تقرير Phase 13](PHASE_13_REPORT.md).
+
+- **النتيجة** Phase 13 مكتملة ضمن نطاق التحقق المحلي وبانتظار اعتماد المالك. نجح Build بصفر أخطاء، مع تحذير `DX1000`. اجتازت حالتا Phase 13 الجديدتان و5 حالات انحدار انتقائية. مجموعة الانحدار الشاملة مؤجلة إلى Phase 17.
+- **قاعدة التطوير** رُحّلت بعد النسخ المشفر والتحقق من الاستعادة ومطابقة 452 بصمة سابقة. بقي الطلب المعلق السابق والحساب المعلق. مصدر الحالة حالياً `setup-required`.
+- **تشغيل حقيقي** تحقق F5 وHTTPS، ثم جُرّب الرفض خارج المصحح وأعاد HTTP `409`. فُتح معالج التهيئة في العميل الفعلي. ينتظر إعداد المدير رمزاً يصدره مالك الخادم ويستخدمه محلياً، دون إنشاء حساب دائم أثناء التحقق.

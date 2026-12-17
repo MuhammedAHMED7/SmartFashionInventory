@@ -561,6 +561,10 @@ public sealed partial class StaffWinFormsTests
               sfi_v3."EmployeeRequestReviews", sfi_v3."StoreAuthority", sfi_v3."InventoryLocations", sfi_v3."StaffSessions",
               sfi_v3."StaffSessionRefreshes", sfi_v3."AuthorityTransfers", sfi_v3."AuditLogs", sfi_v3."Products",
               sfi_v3."__EFMigrationsHistory" TO {role};
+            GRANT SELECT, INSERT ON sfi_v3."StoreSetupGrant",sfi_v3."StoreSettings" TO {role};
+            GRANT UPDATE ("CodeHash","ExpiresAt","ConsumedAt") ON sfi_v3."StoreSetupGrant" TO {role};
+            GRANT UPDATE ("Name","Phone","Email","Address","Logo","Version") ON sfi_v3."StoreSettings" TO {role};
+            GRANT EXECUTE ON FUNCTION sfi_v3.repair_pending_staff_notices(integer) TO {role};
             GRANT INSERT ON sfi_v3."Users", sfi_v3."UserPermissions", sfi_v3."UserLocationAssignments",
               sfi_v3."EmployeeRequests", sfi_v3."EmployeeRequestReviews", sfi_v3."StoreAuthority",
               sfi_v3."StaffSessions", sfi_v3."StaffSessionRefreshes", sfi_v3."AuthorityTransfers", sfi_v3."AuditLogs" TO {role};

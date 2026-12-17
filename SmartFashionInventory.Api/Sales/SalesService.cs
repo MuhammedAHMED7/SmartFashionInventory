@@ -9,7 +9,7 @@ using SmartFashionInventory.Core.Domain;
 
 namespace SmartFashionInventory.Api.Sales;
 
-internal sealed partial class SalesService(InventoryDbContext db, StaffIdentity identity, TimeProvider clock, IConfiguration configuration)
+internal sealed partial class SalesService(InventoryDbContext db, StaffIdentity identity, TimeProvider clock)
 {
     private const int PageSize = 25;
     private DateTimeOffset Now => clock.GetUtcNow();

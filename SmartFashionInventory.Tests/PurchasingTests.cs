@@ -38,6 +38,7 @@ public sealed class PurchasingTests
         await db.Database.ExecuteSqlRawAsync("""
             GRANT USAGE ON SCHEMA sfi_v3 TO sfi_v3_runtime;
             GRANT SELECT ON ALL TABLES IN SCHEMA sfi_v3 TO sfi_v3_runtime;
+            GRANT EXECUTE ON FUNCTION sfi_v3.repair_pending_staff_notices(integer) TO sfi_v3_runtime;
             GRANT INSERT ON sfi_v3."Users",sfi_v3."EmployeeRequests",sfi_v3."StoreAuthority",sfi_v3."AuditLogs",
                 sfi_v3."StaffSessions",sfi_v3."StaffSessionRefreshes",sfi_v3."UserLocationAssignments",sfi_v3."UserPermissions",
                 sfi_v3."Suppliers",sfi_v3."PurchaseOrders",sfi_v3."PurchaseOrderLines",sfi_v3."PurchaseReceipts",

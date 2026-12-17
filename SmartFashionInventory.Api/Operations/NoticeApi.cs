@@ -94,7 +94,14 @@ internal sealed class NoticeService(InventoryDbContext db, StaffIdentity identit
         var actor = await identity.InventoryActorAsync(hash, stop);
         var notice = await Scoped(actor).Where(x => x.NoticeId == id).Select(x => x.Notice).SingleOrDefaultAsync(stop)
             ?? throw StaffFailure.Missing();
-        return new NoticeDocument(notice.Title, notice.Reference, notice.Body, notice.Path);
+        var path = notice.Path;
+        if (path == "/staff/requests" && notice.OwnerId is int applicant)
+        {
+            var request = await db.Set<EmployeeRequest>().AsNoTracking().Where(r => r.ApplicantUserId == applicant)
+                .Select(r => (int?)r.Id).SingleOrDefaultAsync(stop);
+            path = request is null ? null : $"/staff/requests/{request}";
+        }
+        return new NoticeDocument(notice.Title, notice.Reference, notice.Body, path);
     }
 
     private IQueryable<NoticeRecipient> Scoped(StaffActor actor)

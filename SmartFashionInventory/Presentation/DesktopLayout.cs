@@ -25,12 +25,12 @@ internal static class DesktopLayout
         brand.Add(mark);
         mark.Dock = DockStyle.None;
         static string EntryName(string name) => name == DesktopPreferences.ApplicationName ? "SmartFashion\nInventory" : name;
-        var name = CrimsonTheme.Label(EntryName(DesktopAppearance.Current.Preferences.StoreName), CrimsonTheme.Brand);
+        var name = CrimsonTheme.Label(EntryName(DesktopAppearance.Current.StoreName), CrimsonTheme.Brand);
         brand.Add(name);
         brand.Add(CrimsonTheme.Label("Mağaza ve stok yönetimi", CrimsonTheme.Body, muted: true));
         void UpdateBrand()
         {
-            name.Text = EntryName(DesktopAppearance.Current.Preferences.StoreName);
+            name.Text = EntryName(DesktopAppearance.Current.StoreName);
             mark.Reload();
         }
         var settings = DesktopAppearance.Current;
@@ -145,44 +145,26 @@ internal sealed class AppearanceForm : CrimsonForm
 {
     internal AppearanceForm()
     {
-        Text = "Görünüm ve Mağaza";
-        ClientSize = new Size(485, 322);
+        Text = "Görünüm";
+        ClientSize = new Size(470, 250);
         StartPosition = FormStartPosition.CenterParent;
         var layout = StaffUi.Layout(this);
         StaffUi.Heading(layout, Text);
-        var settings = DesktopAppearance.Current;
-        var name = StaffUi.Field(layout, "Mağaza adı", max: 48);
-        name.Text = settings.Preferences.StoreName;
-        var logoStatus = CrimsonTheme.Label(settings.HasLogo ? "Mağaza logosu kullanılıyor." : "Uygulama simgesi kullanılıyor.", muted: true);
-        layout.Add(logoStatus);
-        var chooser = StaffUi.Actions(layout);
-        string? selected = null;
-        var remove = false;
-        var choose = StaffUi.Button("Logo Seç");
-        choose.Click += (_, _) =>
-        {
-            using var dialog = new OpenFileDialog { Filter = "PNG / JPEG|*.png;*.jpg;*.jpeg", CheckFileExists = true };
-            if (dialog.ShowDialog(this) != DialogResult.OK) return;
-            selected = dialog.FileName;
-            remove = false;
-            logoStatus.Text = "Yeni logo seçildi.";
-        };
-        var reset = StaffUi.Button("Varsayılan Logo");
-        reset.Click += (_, _) => { selected = null; remove = true; logoStatus.Text = "Uygulama simgesi kullanılacak."; };
-        chooser.Controls.AddRange([choose, reset]);
-        var status = CrimsonTheme.Label("", muted: true);
+        var dark = new CheckEdit { Text = "Koyu Tema", AccessibleName = "Koyu Tema", Checked = CrimsonTheme.IsDark };
+        layout.Add(dark);
+        layout.Add(CrimsonTheme.Label("Bu tercih yalnızca bu bilgisayarda saklanır.", muted: true));
+        var status = CrimsonTheme.Label("");
         layout.Add(status);
-        var buttons = StaffUi.Actions(layout);
+        var actions = StaffUi.Actions(layout);
         var save = StaffUi.Button("Kaydet", primary: true);
         save.Click += (_, _) =>
         {
-            try { settings.SetBrand(name.Text, selected, remove); DialogResult = DialogResult.OK; }
-            catch (ArgumentException error) { DesktopLayout.Status(status, error.Message, Tone.Warning); }
-            catch (Exception) { DesktopLayout.Status(status, "Görünüm ayarları kaydedilemedi.", Tone.Danger); }
+            try { DesktopAppearance.Current.SetDark(dark.Checked); DialogResult = DialogResult.OK; }
+            catch (Exception) { DesktopLayout.Status(status, "Görünüm ayarı kaydedilemedi.", Tone.Danger); }
         };
         var cancel = StaffUi.Button("Vazgeç");
         cancel.DialogResult = DialogResult.Cancel;
-        buttons.Controls.AddRange([save, cancel]);
+        actions.Controls.AddRange([save, cancel]);
         AcceptButton = save;
         CancelButton = cancel;
     }

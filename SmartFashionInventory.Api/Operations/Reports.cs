@@ -44,7 +44,7 @@ internal static class ReportEndpoints
             {
                 "csv" => Results.File(ReportExport.Csv(data), "text/csv; charset=utf-8", report + ".csv"),
                 "xlsx" => Results.File(ReportExport.Excel(data), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", report + ".xlsx"),
-                _ => Results.Ok(data)
+                _ => Results.Ok(data with { Brand = await svc.ExportBrandAsync(stop) })
             };
         });
     }
@@ -52,6 +52,8 @@ internal static class ReportEndpoints
 
 internal sealed partial class ReportService(InventoryDbContext db, StaffIdentity identity, TimeProvider clock)
 {
+    internal Task<StoreBrand> ExportBrandAsync(CancellationToken stop) => identity.ShopBrandAsync(stop);
+
     private const int Size = 50;
     private const int ExportSize = 1000;
     private static readonly TimeZoneInfo Istanbul = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");

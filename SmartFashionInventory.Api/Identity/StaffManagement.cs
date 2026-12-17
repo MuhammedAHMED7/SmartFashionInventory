@@ -6,13 +6,20 @@ namespace SmartFashionInventory.Api.Identity;
 
 internal sealed partial class StaffIdentity
 {
-    public async Task<StaffRequest[]> RequestsAsync(string hash, int offset, CancellationToken stop)
+    public Task<StaffRequest[]> RequestsAsync(string hash, int offset, CancellationToken stop) =>
+        ReadRequestsAsync(hash, null, offset, stop);
+
+    public async Task<StaffRequest> RequestAsync(string hash, int id, CancellationToken stop) =>
+        (await ReadRequestsAsync(hash, id, 0, stop)).SingleOrDefault() ?? throw StaffFailure.Missing();
+
+    private async Task<StaffRequest[]> ReadRequestsAsync(string hash, int? id, int offset, CancellationToken stop)
     {
         var (_, actor) = await RequireSessionAsync(hash, stop);
         var scope = actor.Scope(StaffPermissions.Review);
         var requests = await (from request in _db.Set<EmployeeRequest>().AsNoTracking()
                               join applicant in _db.Set<User>() on request.ApplicantUserId equals applicant.Id
-                              where actor.IsOwner || (request.RequestedLocationId != null && scope.Contains(request.RequestedLocationId.Value))
+                              where (id == null || request.Id == id) &&
+                                (actor.IsOwner || (request.RequestedLocationId != null && scope.Contains(request.RequestedLocationId.Value)))
                               orderby request.Status, request.RequestedAt descending, request.Id descending
                               select new { request, applicant.DisplayName, applicant.Username, applicant.WorkEmail }).Skip(Math.Max(0, offset)).Take(100).ToListAsync(stop);
 

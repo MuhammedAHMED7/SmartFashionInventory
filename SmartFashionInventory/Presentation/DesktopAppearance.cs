@@ -3,6 +3,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Text.Json;
 using DevExpress.XtraEditors;
+using SmartFashionInventory.Contracts;
 
 namespace SmartFashionInventory.Presentation;
 
@@ -20,7 +21,17 @@ internal sealed class DesktopAppearance(string directory)
     internal static DesktopAppearance Current { get; private set; } = new(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), DesktopPreferences.ApplicationName, "desktop"));
     internal DesktopPreferences Preferences { get; private set; } = DesktopPreferences.Default;
-    internal bool HasLogo => File.Exists(_logo);
+    private StoreBrand? _central;
+    internal string StoreName => _central?.Name ?? Preferences.StoreName;
+    internal bool HasLogo => _central is { } brand ? brand.Logo is not null : File.Exists(_logo);
+
+    internal void SetCentralBrand(StoreBrand brand)
+    {
+        if (_central?.Name == brand.Name && (_central.Logo ?? []).AsSpan().SequenceEqual(brand.Logo ?? []))
+            return;
+        _central = brand;
+        BrandingChanged?.Invoke();
+    }
     internal event Action? BrandingChanged;
 
     internal void Load()
@@ -69,9 +80,30 @@ internal sealed class DesktopAppearance(string directory)
 
     internal Bitmap? OpenLogo()
     {
+        if (_central is { } brand) return OpenRemoteLogo(brand.Logo);
         try { return HasLogo ? CreateLogo(_logo) : null; }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
         { return null; }
+    }
+
+    internal static Bitmap? OpenRemoteLogo(byte[]? bytes)
+    {
+        if (bytes is null) return null;
+        try
+        {
+            using var stream = new MemoryStream(bytes, writable: false);
+            using var source = Image.FromStream(stream, false, true);
+            return new Bitmap(source);
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return null; }
+    }
+
+    internal static byte[] PrepareLogo(string path)
+    {
+        using var image = CreateLogo(path);
+        using var output = new MemoryStream();
+        image.Save(output, ImageFormat.Png);
+        return output.ToArray();
     }
 
     private void Save(DesktopPreferences preferences)

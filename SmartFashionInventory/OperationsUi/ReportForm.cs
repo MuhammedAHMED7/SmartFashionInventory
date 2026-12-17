@@ -194,12 +194,12 @@ internal sealed class ReportForm : CrimsonForm
         rows.OptionsPrint.AutoWidth = true;
         using var print = new PrintingSystem();
         using var link = new PrintableComponentLink(print) { Component = exportGrid, Landscape = true };
-        using var logo = DesktopAppearance.Current.OpenLogo();
+        using var logo = page.Brand is { } brand ? DesktopAppearance.OpenRemoteLogo(brand.Logo) : DesktopAppearance.Current.OpenLogo();
         link.CreateReportHeaderArea += (_, e) =>
         {
             var inset = logo is null ? 0 : 48;
             if (logo is not null) e.Graph.DrawImage(logo, new RectangleF(0, 0, 40, 40), BorderSide.None, Color.Transparent);
-            e.Graph.DrawString(DesktopAppearance.Current.Preferences.StoreName + "\n" + title + (page.Truncated ? " · İlk 1000 satır" : ""),
+            e.Graph.DrawString((page.Brand?.Name ?? DesktopAppearance.Current.StoreName) + "\n" + title + (page.Truncated ? " · İlk 1000 satır" : ""),
                 Color.Black, new RectangleF(inset, 0, e.Graph.ClientPageSize.Width - inset, 48), BorderSide.None);
         };
         link.CreateDocument();

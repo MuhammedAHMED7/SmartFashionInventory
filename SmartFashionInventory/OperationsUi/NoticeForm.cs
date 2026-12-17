@@ -174,13 +174,12 @@ internal sealed class NoticeForm : CrimsonForm
             var doc = await Client.GetAsync<StockRow>(path);
             StaffUi.Note(this, $"{doc.Sku} · {doc.Product}\n{doc.Location} · Mevcut {doc.OnHand}, Rezerve {doc.Reserved}, Kullanılabilir {doc.Available}");
         }
-        else if (path == "/staff/requests")
+        else if (path.StartsWith("/staff/requests/", StringComparison.Ordinal) &&
+                 int.TryParse(path.AsSpan("/staff/requests/".Length), out var target))
         {
-            var allowed = await Client.GetAsync<StaffRequest[]>(path);
-            var prefix = detail.Reference.LastIndexOf('#');
-            var target = prefix >= 0 && int.TryParse(detail.Reference[(prefix + 1)..], out var user) ? user : 0;
-            var request = allowed.FirstOrDefault(x => x.ApplicantId == target);
-            StaffUi.Note(this, request is null ? "Başvuru artık gösterilemiyor." : $"{request.DisplayName} · {request.RequestedRole.Name}");
+            var profile = await Client.GetAsync<StaffProfile>("/me");
+            using var requests = new StaffManagementForm(Client, profile, target);
+            requests.ShowDialog(DialogOwner);
         }
     }
 

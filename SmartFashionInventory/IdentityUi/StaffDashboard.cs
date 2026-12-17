@@ -149,6 +149,8 @@ internal sealed class StaffDashboard : CrimsonForm
         if (Has(StaffPermissions.Review, StaffPermissions.Employees, StaffPermissions.History, StaffPermissions.Delegate))
             Add("Çalışanlar", "staff", () => new StaffManagementForm(client, profile));
         Add("Raporlar", "reports", () => new ReportForm(client));
+        if (profile.Role.Code == "manager")
+            Add("Mağaza Ayarları", "settings", () => new StoreSettingsForm(client));
         var checking = false;
         NoticeForm? noticeView = null;
         var notifications = Add("Bildirimler", "bell", () => noticeView = new NoticeForm(client, Refresh));
@@ -229,7 +231,7 @@ internal sealed class StaffDashboard : CrimsonForm
 
     private void UpdateBrand()
     {
-        _brand.Text = DesktopAppearance.Current.Preferences.StoreName;
+        _brand.Text = DesktopAppearance.Current.StoreName;
         _tips.SetToolTip(_brand, _brand.Text);
         _mark.Reload();
     }

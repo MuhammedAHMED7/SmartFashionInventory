@@ -16,8 +16,10 @@ internal sealed class NoticeFactory(InventoryDbContext db)
         {
             if (!LastId(reference, out var user)) return null;
             var review = action is "account-requested" or "request-approval-recommended" or "request-rejection-recommended";
-            return Make(review ? NoticeAudience.Staff : NoticeAudience.Account, user, user, item.SiteId, null,
-                review ? "/staff/requests" : null, review ? $"Personel başvurusu #{user}" : "Hesap işlemi");
+            if (!review) return Make(NoticeAudience.Account, user, user, item.SiteId, null, null, "Hesap işlemi");
+            var request = await db.Set<EmployeeRequest>().AsNoTracking().SingleOrDefaultAsync(x => x.ApplicantUserId == user, stop);
+            return request is null ? null : Make(NoticeAudience.Staff, request.Id, user, item.SiteId, null,
+                $"/staff/requests/{request.Id}", $"Personel başvurusu #{request.Id}");
         }
         if (action.StartsWith("inventory-", StringComparison.Ordinal))
         {
@@ -70,7 +72,8 @@ internal sealed class NoticeFactory(InventoryDbContext db)
             {
                 OutboxId = item.Id, Audience = audience, DocumentId = document, OwnerId = owner, PrimarySite = site,
                 SecondarySite = other, Path = path, Reference = label, CreatedAt = item.CreatedAt,
-                Kind = action, Title = title, Body = $"{title}. Belge: {label}.", Level = (int)importance
+                Kind = action, Title = title, Body = action == "account-requested"
+                    ? "Yeni bir personel başvurusu onayınızı bekliyor." : $"{title}. Belge: {label}.", Level = (int)importance
             };
         }
     }
@@ -79,7 +82,7 @@ internal sealed class NoticeFactory(InventoryDbContext db)
 
     private static (string, NoticeLevel) Message(string action) => action switch
     {
-        "account-requested" => ("Yeni personel başvurusu", NoticeLevel.ActionRequired),
+        "account-requested" => ("Yeni Personel Başvurusu", NoticeLevel.ActionRequired),
         "request-approval-recommended" or "request-rejection-recommended" => ("Personel başvurusu için öneri", NoticeLevel.Information),
         "request-approved" => ("Personel hesabı onaylandı", NoticeLevel.Success),
         "request-rejected" => ("Personel hesabı reddedildi", NoticeLevel.Warning),

@@ -11,7 +11,7 @@ public sealed record ReportOptions(ReportType[] Reports, WorkLocation[] Location
 public sealed record ReportChoice(int Id, string Name);
 public sealed record ReportRow(int Id, DateTimeOffset? At, string? Reference, string? Name, string? Sku, string? Location, string? Status,
     long Quantity, long Reserved, long? Available, long? GrossKurus, long? ReturnedKurus, long? NetKurus);
-public sealed record ReportPage(ReportRow[] Rows, int Total, int Page, int PageSize, bool Financial, bool Truncated = false);
+public sealed record ReportPage(ReportRow[] Rows, int Total, int Page, int PageSize, bool Financial, bool Truncated = false, StoreBrand? Brand = null);
 public sealed record ReportMetric(string Label, long Value, bool Money = false);
 public sealed record TrendPoint(string Label, long Value);
 public sealed record OperationsDashboard(ReportMetric[] Metrics, ReportType[] Charts);

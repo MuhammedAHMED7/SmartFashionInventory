@@ -7,30 +7,34 @@ namespace SmartFashionInventory.Api.Identity;
 
 internal sealed partial class StaffIdentity
 {
-    public async Task<ManagerRecovery> BootstrapAsync(string name, string username, string password, string confirmation, CancellationToken stop)
+    public Task<ManagerRecovery> BootstrapAsync(string name, string username, string password, string confirmation, CancellationToken stop) =>
+        WriteAsync(async () =>
+        {
+            await DemandUninitializedAsync(stop);
+            var grant = await _db.Set<StoreSetupGrant>().FindAsync([StoreSetupGrant.SingletonId], stop);
+            grant?.Consume(Now);
+            return await CreateManagerAsync(name, username, password, confirmation, stop);
+        }, stop);
+
+    private async Task<ManagerRecovery> CreateManagerAsync(string name, string username, string password, string confirmation, CancellationToken stop)
     {
         if (!IdentityInput.ValidName(name) || IdentityInput.NormalizeUsername(username) is not string normalized)
             throw StaffFailure.Invalid("Ad soyad veya kullanıcı adı geçersiz.");
         ValidateNewPassword(password, confirmation);
 
-        return await WriteAsync(async () =>
-        {
-            if (await _db.Set<StoreAuthority>().AnyAsync(stop) ||
-                await _db.Set<User>().AnyAsync(u => u.RoleId == StaffRules.Manager, stop))
-                throw StaffFailure.Conflict("Mağaza yöneticisi zaten oluşturuldu.");
-
-            await RequireUniqueUsernameAsync(normalized, stop);
-            var owner = NewUser(name, username, normalized, null, password);
-            owner.AssignRole(StaffRules.Manager);
-            owner.SetStatus(AccountStatus.Active);
-            _db.Add(owner);
-            await _db.SaveChangesAsync(stop);
-            var authority = new StoreAuthority();
-            _db.Add(authority);
-            var recovery = SetRecovery(authority, owner.Id);
-            Audit("manager-established-by-operator", null, owner.Id);
-            return recovery;
-        }, stop);
+        await RequireUniqueUsernameAsync(normalized, stop);
+        var owner = NewUser(name, username, normalized, null, password);
+        owner.AssignRole(StaffRules.Manager);
+        owner.SetStatus(AccountStatus.Active);
+        _db.Add(owner);
+        await _db.SaveChangesAsync(stop);
+        var authority = new StoreAuthority();
+        _db.Add(authority);
+        var recovery = SetRecovery(authority, owner.Id);
+        Audit("manager-established-by-operator", null, owner.Id);
+        await _db.SaveChangesAsync(stop);
+        await _db.Database.ExecuteSqlInterpolatedAsync($"SELECT sfi_v3.repair_pending_staff_notices({owner.Id})", stop);
+        return recovery;
     }
 
     public async Task<ManagerRecovery> RecoverAsync(string username, string code, string password, string confirmation, CancellationToken stop)
@@ -128,6 +132,8 @@ internal sealed partial class StaffIdentity
             await _db.Set<UserPermission>().Where(grant => grant.RevokedAt == null)
                 .ExecuteUpdateAsync(update => update.SetProperty(grant => grant.RevokedAt, now), stop);
             Audit("manager-transferred", actor.User.Id, oldOwner.Id);
+            await _db.SaveChangesAsync(stop);
+            await _db.Database.ExecuteSqlInterpolatedAsync($"SELECT sfi_v3.repair_pending_staff_notices({actor.User.Id})", stop);
             return recovery;
         }, stop);
     }

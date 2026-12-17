@@ -18,6 +18,7 @@ internal static class Program
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
 
         DesktopAppearance.Current.Load();
+        DesktopAppearance.Current.SetCentralBrand(new(DesktopPreferences.ApplicationName, null));
 
         try
         {

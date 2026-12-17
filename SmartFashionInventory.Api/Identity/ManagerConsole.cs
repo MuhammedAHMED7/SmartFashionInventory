@@ -7,10 +7,10 @@ internal static class ManagerConsole
 {
     public static async Task<int> RunAsync(string[] args)
     {
-        if (args.Length != 2 || args[1] is not ("bootstrap" or "recover" or "rotate-recovery")
+        if (args.Length != 2 || args[1] is not ("bootstrap" or "recover" or "rotate-recovery" or "issue-setup-code")
             || Console.IsInputRedirected || Console.IsOutputRedirected)
         {
-            Console.Error.WriteLine("Use an interactive server console: auth-admin bootstrap | recover | rotate-recovery.");
+            Console.Error.WriteLine("Use an interactive server console: auth-admin issue-setup-code | bootstrap | recover | rotate-recovery.");
             return 2;
         }
 
@@ -22,6 +22,15 @@ internal static class ManagerConsole
                 throw StaffFailure.Invalid("Sunucu veritabanı ayarı eksik veya geçersiz.");
 
             var identity = scope.ServiceProvider.GetRequiredService<StaffIdentity>();
+            if (args[1] == "issue-setup-code")
+            {
+                var grant = await identity.IssueSetupGrantAsync(CancellationToken.None);
+                Console.WriteLine("Bu kodu yalnızca İlk Kurulum ekranında kullanın. Önceki kurulum kodu geçersizdir.");
+                Console.WriteLine(grant.Code);
+                Console.WriteLine($"Son kullanım (UTC): {grant.Expires:yyyy-MM-dd HH:mm}");
+                return 0;
+            }
+
             Console.Write("Yönetici kullanıcı adı: ");
             var username = Console.ReadLine() ?? throw new OperationCanceledException();
             ManagerRecovery recovery;
