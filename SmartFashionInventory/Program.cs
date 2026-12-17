@@ -10,7 +10,7 @@ namespace SmartFashionInventory;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
         CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.DefaultThreadCurrentCulture;
@@ -22,7 +22,7 @@ internal static class Program
 
         try
         {
-            var address = AppSettings.GetApiBaseAddress();
+            var address = AppSettings.GetApiBaseAddress(args.Contains("--managed", StringComparer.Ordinal));
             using var transport = new HttpClientHandler { AllowAutoRedirect = false };
             using var httpClient = new HttpClient(transport, disposeHandler: false)
             {
@@ -36,7 +36,10 @@ internal static class Program
                 Timeout = TimeSpan.FromSeconds(25),
                 MaxResponseContentBufferSize = 16_384
             };
-            Application.Run(new ServerConnectionForm(new DesktopApiClient(httpClient), new StaffApiClient(httpClient, assistantHttp)));
+            using var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            using var desktop = new ServerConnectionForm(new DesktopApiClient(httpClient), new StaffApiClient(httpClient, assistantHttp));
+            if (icon is not null) desktop.Icon = icon;
+            Application.Run(desktop);
         }
         catch (AppConfigurationException ex)
         {

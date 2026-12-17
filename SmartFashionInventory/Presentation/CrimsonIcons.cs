@@ -26,6 +26,7 @@ internal static class CrimsonIcons
             "bell" => "M12 2a6 6 0 0 0-6 6v4l-3 4v2h18v-2l-3-4V8a6 6 0 0 0-6-6Zm0 2a4 4 0 0 1 4 4v4.7l2.3 3.3H5.7L8 12.7V8a4 4 0 0 1 4-4Zm-3 15h6a3 3 0 0 1-6 0Z",
             "settings" => "M3 5h18v2H3Zm0 6h18v2H3Zm0 6h18v2H3ZM7 3h3v6H7Zm8 6h3v6h-3Zm-7 6h3v6H8Z",
             "menu" => "M3 5h18v2H3Zm0 6h18v2H3Zm0 6h18v2H3Z",
+            "refresh" => "M20 4v6h-6l2.4-2.4A6 6 0 0 0 6.2 10H4.1a8 8 0 0 1 13.7-3.8L20 4Zm-16 16v-6h6l-2.4 2.4a6 6 0 0 0 10.2-2.4h2.1a8 8 0 0 1-13.7 3.8L4 20Z",
             "back" => "m10 4 1.5 1.5L6 11h15v2H6l5.5 5.5L10 20l-8-8Z",
             "moon" => "M13 2a10 10 0 1 0 9 13A9 9 0 0 1 13 2Zm-3 3a11 11 0 0 0 8.8 12A8 8 0 1 1 10 5Z",
             "sun" => "M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM11 1h2v3h-2Zm0 19h2v3h-2ZM1 11h3v2H1Zm19 0h3v2h-3Z",

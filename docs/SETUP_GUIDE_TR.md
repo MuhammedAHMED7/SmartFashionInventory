@@ -1,5 +1,9 @@
 # Kurulum ve Çalıştırma Kılavuzu
 
+## Kurulu mağaza istemcisi
+
+Günlük kullanımda **SmartFashionInventory Pro** masaüstü kısayolunu açın. İlk bağlantı, yeniden deneme ve yönetici kurulumu uygulama içinden yönetilir. Yönetilen Windows istemcisi merkezi API'yi kullanır. Merkezi hizmet ve istemci kurulumu, sertifika, güncelleme ve kaldırma [masaüstü dağıtım kılavuzunda](DESKTOP_DEPLOYMENT.md) açıklanır.
+
 ## Akademik gösterim
 
 Windows 10/11, Visual Studio 2026 (.NET masaüstü ve ASP.NET geliştirme), .NET 10 SDK ve Desktop Runtime, DevExpress WinForms 26.1.7 için yetkili NuGet erişimi, Git, PowerShell 7 ve Docker Desktop gerekir. Demo PostgreSQL 16 imajı kullanır. Kayıt, lisans ve özel paket erişimini DevExpress hesabınızdan sağlayın. [DevExpress lisansı](https://docs.devexpress.com/GeneralInformation/405494/trial-register/set-up-your-dev-express-license-key)

@@ -111,7 +111,7 @@ public sealed partial class StaffWinFormsTests
             using var local = DesktopAppearance.UseForTest(new DesktopAppearance(scratch));
             using var unready = new ServerConnectionForm(new DesktopApiClient(unreadyHttp), new StaffApiClient(unreadyHttp));
             unready.Show();
-            await EventuallyAsync(() => Elements(unready).Any(c => c.Text.Contains("veritabanı henüz hazır değil", StringComparison.Ordinal)),
+            await EventuallyAsync(() => Elements(unready).Any(c => c.Text == "Mağaza sistemi henüz hazır değil."),
                 "unavailable database is not setup");
             Assert.False(Button(unready, "İlk Kurulum").Visible);
             unready.Hide();
@@ -147,8 +147,11 @@ public sealed partial class StaffWinFormsTests
             Assert.True(pin.Properties.UseSystemPasswordChar);
             var show = Field<CheckEdit>(wizard, "Şifreyi göster");
             show.Checked = true;
+            await Task.Yield();
             Assert.False(pin.Properties.UseSystemPasswordChar);
             show.Checked = false;
+            await Task.Yield();
+            Assert.True(pin.Properties.UseSystemPasswordChar);
             await EvidenceAsync(evidence, "03-yonetici-hesabi", wizard);
             pin.Text = password;
             Field<TextEdit>(wizard, "Şifre Tekrar").Text = password;

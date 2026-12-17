@@ -182,7 +182,7 @@ internal sealed class StaffDashboard : CrimsonForm
                 if (IsDisposed) return;
                 _inbox.Text = count.Unread == 0 ? "Bildirimler" : $"Bildirimler ({count.Unread})";
                 _inbox.AccessibleName = count.Unread == 0 ? "Bildirimler" : $"{count.Unread} okunmamış bildirim";
-                DesktopLayout.Status(_online, "Sunucu bağlı • HTTPS", Tone.Success);
+                DesktopLayout.Status(_online, "Mağaza bağlantısı hazır", Tone.Success);
                 if (noticeView is { Visible: true } inbox) inbox.RefreshFromSignal();
             }
             catch (StaffApiException ex)

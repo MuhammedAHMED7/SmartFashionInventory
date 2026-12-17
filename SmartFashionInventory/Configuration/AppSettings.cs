@@ -1,42 +1,50 @@
 using System.IO;
 using System.Text.Json;
+using Microsoft.Win32;
 
 namespace SmartFashionInventory.Configuration;
 
 internal static class AppSettings
 {
-    public static Uri GetApiBaseAddress()
-    {
-        var configuredAddress = Environment.GetEnvironmentVariable("SFI_API_BASE_URL");
-        if (!string.IsNullOrWhiteSpace(configuredAddress))
-        {
-            return CreateAddress(configuredAddress);
-        }
+    internal const string MachineKey = @"SOFTWARE\SmartFashionInventory\Desktop";
 
-        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "SmartFashionInventory", "client.settings.local.json");
+    public static Uri GetApiBaseAddress(bool managed = false)
+    {
         try
         {
+            using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+            using var key = machine.OpenSubKey(MachineKey, writable: false);
+            var configured = key?.GetValue("ApiBaseUrl");
+            if (configured is not null || managed)
+                return CreateAddress(configured as string);
+
+            var developmentAddress = Environment.GetEnvironmentVariable("SFI_API_BASE_URL");
+            if (!string.IsNullOrWhiteSpace(developmentAddress))
+                return CreateAddress(developmentAddress);
+
+            var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "SmartFashionInventory", "client.settings.local.json");
             using var file = File.OpenRead(path);
-            var settings = JsonSerializer.Deserialize<ClientSettings>(file);
-            return CreateAddress(settings?.ApiBaseUrl);
+            if (file.Length > 4096) throw new AppConfigurationException();
+            return CreateAddress(JsonSerializer.Deserialize<ClientSettings>(file)?.ApiBaseUrl);
         }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        catch (Exception ex) when (!managed && ex is FileNotFoundException or DirectoryNotFoundException)
         {
             return CreateAddress("https://localhost:7147");
         }
-        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
-            throw new AppConfigurationException("Sunucu ayarı okunamadı. İstemci ayar dosyasını kontrol edin.");
+            throw new AppConfigurationException();
         }
     }
 
     private static Uri CreateAddress(string? address) =>
         Services.DesktopApiClient.TryParseBaseAddress(address, out var uri)
             ? uri
-            : throw new AppConfigurationException("Geçerli bir HTTPS sunucu adresi belirtin.");
+            : throw new AppConfigurationException();
 
     private sealed record ClientSettings(string ApiBaseUrl);
 }
 
-internal sealed class AppConfigurationException(string message) : Exception(message);
+internal sealed class AppConfigurationException() :
+    Exception("Mağaza bağlantısı bu cihazda yapılandırılamadı. Yetkili yöneticinize başvurun.");

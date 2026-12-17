@@ -7,6 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ForceDesignerDpiUnaware>true</ForceDesignerDpiUnaware>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets/SmartFashionInventory.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

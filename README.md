@@ -36,7 +36,11 @@ C# · .NET 10 · Visual Studio 2026 · WinForms · DevExpress 26.1.7 · ASP.NET 
 | `SmartFashionInventory.Contracts` | Paylaşılan DTO ve durum sözleşmeleri |
 | `SmartFashionInventory.Tests` | Birim, PostgreSQL, HTTPS, Windows UI ve seçici kabul |
 
-## Çalıştırma ve doğrulama
+## Masaüstünde günlük kullanım
+
+Kurulu **SmartFashionInventory Pro** kısayoluna çift tıklayın. Uygulama mağaza bağlantısını denetler ve bağlantı kesildiğinde otomatik yeniden dener. Yeni mağazanın sahibi **İlk Kurulum**, çalışanlar **Personel Girişi**, ana yönetici **Yönetim Girişi** ile devam eder. Merkezi Windows hizmeti, istemci kurulumu, güncelleme ve kaldırma [masaüstü dağıtım kılavuzunda](docs/DESKTOP_DEPLOYMENT.md) açıklanır.
+
+## Geliştirme ve akademik doğrulama
 
 1. Windows ve Visual Studio 2026'da .NET masaüstü ve ASP.NET iş yüklerini kurun. .NET 10 SDK/Desktop Runtime, DevExpress 26.1.7 kurulum ve yetkili NuGet kaynağı gerekir. Sentetik demo için PowerShell 7, Docker Desktop ve `postgres:16` imajı kullanılır. [DevExpress lisans kurulumu](https://docs.devexpress.com/GeneralInformation/405494/trial-register/set-up-your-dev-express-license-key)
 2. `dotnet restore SmartFashionInventory.slnx`, `dotnet dev-certs https --trust` ve `dotnet build SmartFashionInventory.slnx --no-restore` çalıştırın. Geliştirmede ayrı bir PostgreSQL sağlayın, şema rolüyle migration ve seed çalıştırın, API çalışma rolünü *Manage User Secrets* içinde `ConnectionStrings:InventoryV3` ile bağlayın. [PostgreSQL adımları](docs/POSTGRESQL_SETUP.md)
@@ -51,6 +55,7 @@ Phase 11 yerel doğrulaması öğrenci tarafından onaylandı: **30 PASS / 0 FAI
 
 ## Belge dizini
 
+- [MVP V4](docs/MVP_V4.md) · [Ticari aşamalar](docs/COMMERCIAL_PHASES.md) · [Phase 14 raporu](docs/PHASE_14_REPORT.md) · [Masaüstü dağıtımı](docs/DESKTOP_DEPLOYMENT.md)
 - [MVP V3](docs/MVP_V3_DRAFT.md) · [Aşamalar](docs/PHASES.md) · [İlerleme](docs/PROGRESS.md) · [Akademik teslim](docs/DELIVERY.md)
 - [Kullanım kılavuzu](docs/USER_GUIDE_TR.md) · [Kurulum](docs/SETUP_GUIDE_TR.md) · [Ders uygunluğu](docs/ACADEMIC_REQUIREMENTS_TR.md) · [Canlı gösterim](docs/DEMO_SCRIPT_TR.md) · [Savunma soruları](docs/DEFENSE_QA_TR.md)
 - [Mimari](docs/ARCHITECTURE.md) · [API](docs/API_DESIGN.md) · [Güvenlik](docs/SECURITY.md) · [ER ve UML](docs/diagrams/phase12/README.md)

@@ -25,7 +25,7 @@ internal static class DesktopLayout
         brand.Add(mark);
         mark.Dock = DockStyle.None;
         static string EntryName(string name) => name == DesktopPreferences.ApplicationName ? "SmartFashion\nInventory" : name;
-        var name = CrimsonTheme.Label(EntryName(DesktopAppearance.Current.StoreName), CrimsonTheme.Brand);
+        var name = CrimsonTheme.Label(EntryName(DesktopAppearance.Current.StoreName), CrimsonTheme.Title);
         brand.Add(name);
         brand.Add(CrimsonTheme.Label("Mağaza ve stok yönetimi", CrimsonTheme.Body, muted: true));
         void UpdateBrand()
@@ -126,7 +126,7 @@ internal static class DesktopLayout
     internal static void Status(LabelControl label, string text, Tone tone = Tone.Neutral)
     {
         label.Text = text;
-        label.AccessibleDescription = text;
+        label.AccessibleName = text;
         CrimsonTheme.SetTone(label, tone);
     }
 
