@@ -1,15 +1,17 @@
-# Gemini yerel kurulum · إعداد Gemini محلياً
+# Gemini · Kurulum ve تشغيل المساعد
 
 ## Türkçe
 
-1. Yetkili Google AI Studio hesabınızla bir Gemini API anahtarı oluşturun. Kurumunuz izin veriyorsa kapsamını Gemini API ile sınırlandırın. Ücretli kota veya faturalandırmayı etkinleştirmeden önce ayrıca karar verin. [Google API anahtarı rehberi](https://aistudio.google.com/docs/api-key)
-2. Visual Studio'da **SmartFashionInventory.Api → Manage User Secrets** açın. `Gemini:ApiKey` alanına anahtarı doğrudan kendi yerel pencerenizde girin. Model için varsayılanı koruyun veya sunucuda `Gemini:Model` ayarlayın. Mevcut PostgreSQL ayarlarını koruyarak JSON düzenleyin. Yetkili dağıtımda aynı anahtarı sunucunun gizli değer deposundan `Gemini__ApiKey` olarak bağlayın. User Secrets geliştirmede Git dışındadır ve disk şifreleme aracı değildir.
-3. API'yi yeniden başlatın. Satıcı hesabıyla **Satışlar → Yapay Zekâ Beden Rehberi** ekranını açın. Sentetik beden profili ve yapay ürün bilgisi ile tek istekte öneri alın. Sonuç yapısal olarak okunmalı. Dönen SKU seçili konumdaki stok adaylarından olmalı ve satılabilir miktarı pozitif olmalı. Başarılı bir canlı istek gözlemlenene dek durum **NOT RUN** kalır.
-4. Anahtarı istemciye, projeye, komut geçmişine, Git'e, ekran görüntüsüne veya sohbet mesajına eklemeyin. Demo hazırlama betiği canlı Gemini çağrıları yapmaz. [Uygulama ve HTTP simülasyonu](PHASE_10_REPORT.md)
+1. **Yapay Zekâ Asistanı** yerel PostgreSQL raporlarını anahtarsız çalıştırır. Gemini ile öneri sıralamasını açmak için yetkili sunucuda bir **Gemini Developer API** projesi ve anahtarı kullanın. Ücretli kotayı yalnız mağaza sahibi onaylarsa açın. Ücretsiz katmanın veri kullanım koşullarını inceleyin. [Anahtar rehberi](https://aistudio.google.com/docs/api-key) · [Kota, ücret ve veri koşulları](https://aistudio.google.com/docs/pricing)
+2. Visual Studio'da **SmartFashionInventory.Api → Manage User Secrets** alanına `Gemini:ApiKey` değerini özel olarak girin. Rapor önerilerinin sıralanması için `Gemini:EnableRetailProvider` değerini yetkili ortamda `true` yapın. Sunucu dağıtımında bu ayarları korumalı sır deposundan, örneğin `Gemini__ApiKey` ve `Gemini__EnableRetailProvider` ile sağlayın. User Secrets bir şifreleme kasası değildir. Bağlantı ayarlarını koruyun ve anahtarı Git, ekran görüntüsü, sohbet, istemci dosyası veya komut geçmişine koymayın.
+3. `Gemini:Model` varsayılanı `gemini-3.5-flash-lite`. Sunucuyu yeniden başlatın. Yetkili bir test çalışanıyla sentetik veride bir rapor sorun ve **Gemini ile önerileri sırala** seçeneğini kullanın. Kaynak ve toplamlar PostgreSQL'den gelir. Konsol veya ekran paylaşımında anahtar göstermeyin. Canlı çağrı sonucu ayrı kaydedilir. [Model](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite) · [Yapılandırılmış çıktı](https://aistudio.google.com/docs/structured-output)
 
 ## العربية
 
-1. أنشئ مفتاح Gemini من حساب مخوّل في Google AI Studio. قيّد استعماله بخدمة Gemini عند توفر هذا الخيار. يحتاج تفعيل الفوترة إلى قرار منفصل. [دليل مفاتيح Google](https://aistudio.google.com/docs/api-key)
-2. افتح **Manage User Secrets** لمشروع **SmartFashionInventory.Api** وأدخل القيمة محلياً في الحقل `Gemini:ApiKey` مع الحفاظ على إعدادات PostgreSQL الحالية. يمكن ضبط الطراز عبر `Gemini:Model`. في النشر يُحقن المفتاح في الخادم عبر مخزن أسرار بإعداد `Gemini__ApiKey`. يحفظ User Secrets القيم خارج Git في التطوير، ويلزم تأمين الجهاز والتخزين.
-3. أعد تشغيل API واستعمل حساب بائع في بيانات معزولة. افتح **Satışlar → Yapay Zekâ Beden Rehberi** ونفّذ طلباً واحداً ببيانات مقاس اصطناعية. تحقق من بنية الرد، ومن أن SKU المقترح مسموح في موقع البائع وله كمية متاحة. تظل النتيجة **NOT RUN** إلى أن يُنفّذ الاختبار فعلياً.
-4. احتفظ بالمفتاح على الخادم. تجنّب وضعه في المحادثة أو Git أو لقطات الشاشة أو إعدادات تطبيق الموظف أو سجل أوامر الطرفية.
+1. التقارير المحلية تعمل دون مفتاح. يحفظ المشغّل مفتاح **Gemini Developer API** على المضيف فقط في `Gemini:ApiKey` عبر **Manage User Secrets** للتطوير أو مخزن أسرار النشر. تفعيل الفوترة أو تجاوز الحصة المجانية يحتاج موافقة المالك وشروط استخدام مقبولة. [المفاتيح](https://aistudio.google.com/docs/api-key) · [التسعير وشروط البيانات](https://aistudio.google.com/docs/pricing)
+2. تشغيل ترتيب اقتراحات التقارير اختياري. يضبط المشغّل `Gemini:EnableRetailProvider=true`، ويختار الموظف **Gemini ile önerileri sırala** عند الاستعلام. إعادة تشغيل API تطبق إعداد المضيف. إذا لم يُهيأ المفتاح أو تعذّر المزود، تظهر نتيجة محلية مؤيدة بالبيانات. يظل دليل المقاسات خاضعاً لموافقة الإرسال الخاصة به.
+3. اختبار الاتصال الحي يحتاج تفويضاً وإعداد حصة معتمدين. استخدم حساباً وبيانات اصطناعية، وطلباً واحداً، وسجّل نتيجته مستقلة عن محاكاة HTTP. يظهر رمز **Yapay Zekâ Asistanı** في قائمة الدور بعد تحديث العميل والخادم.
+
+## Boyut tabloları · جداول قياسات المنتجات
+
+يمكن للمشغّل إضافة نطاقات جسم موثقة لكل SKU على الخادم في `Gemini:SizeCharts:<SKU>`. يدعم كل سجل `Height` و`Chest` و`Waist` و`Hip` بالسنتيمتر. يقابل كل نطاق `Min` و`Max`. استخدم جدولاً موثقاً لنفس المتغير، ويدخل العميل القياسات اللازمة لتطابق النطاقات المتاحة. عند المطابقة يتخذ الخادم قراره محلياً بين الأصناف المتاحة ويعرض مصدر القياس. عند غياب المطابقة يستشير Gemini بعد الموافقة بنطاقات مقربة ورموز مؤقتة. تبقى التوصية تقديرية. لا تُحفظ قياسات الزبون. [تقرير المرحلة](PHASE_16_REPORT.md)

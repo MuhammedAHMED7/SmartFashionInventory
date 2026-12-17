@@ -86,6 +86,12 @@ internal sealed class StaffApiClient(HttpClient http, HttpClient? assistantHttp 
 
     internal async Task<string?> NotificationTokenAsync() => await AccessTokenAsync(default).ConfigureAwait(false);
 
+    internal Task<RetailOptions> RetailOptionsAsync(CancellationToken stop) =>
+        AssistantRequestAsync<RetailOptions>(HttpMethod.Get, "/assistant/retail/options", null, stop);
+
+    internal Task<RetailAnswer> RetailReportAsync(RetailQuestion input, bool export, CancellationToken stop) =>
+        AssistantRequestAsync<RetailAnswer>(HttpMethod.Post, export ? "/assistant/retail/export" : "/assistant/retail/report", input, stop);
+
     internal Task<SizeGuideFilter[]> SizeGuideOptionsAsync(int site, CancellationToken stop) =>
         AssistantRequestAsync<SizeGuideFilter[]>(HttpMethod.Get, $"/assistant/size-guide/options?locationId={site}", null, stop);
 
@@ -97,7 +103,7 @@ internal sealed class StaffApiClient(HttpClient http, HttpClient? assistantHttp 
         var token = await AccessTokenAsync(stop).ConfigureAwait(false);
         // Release the session gate before waiting for the external model through the central API.
         return await RequestAsync<T>(method, path, input, token, stop: stop, client: assistantHttp ?? http).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("Beden rehberi yanıtı eksik.");
+            ?? throw new InvalidOperationException("Asistan yanıtı eksik.");
     }
 
     private async Task<string> AccessTokenAsync(CancellationToken stop)
@@ -204,7 +210,7 @@ internal sealed class StaffApiClient(HttpClient http, HttpClient? assistantHttp 
             if (response.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.Accepted)
                 return null;
 
-            if (typeof(T) == typeof(StoreBrand) || typeof(T) == typeof(StoreDetails))
+            if (typeof(T) == typeof(StoreBrand) || typeof(T) == typeof(StoreDetails) || typeof(T) == typeof(RetailAnswer))
                 await response.Content.LoadIntoBufferAsync(1_500_000, deadline.Token);
             return await response.Content.ReadFromJsonAsync<T>(deadline.Token);
         }

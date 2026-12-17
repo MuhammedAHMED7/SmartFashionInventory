@@ -11,6 +11,8 @@ internal sealed class GeminiOptions
     public const string DefaultModel = "gemini-3.5-flash-lite";
     public string Model { get; set; } = DefaultModel;
     public string? ApiKey { get; set; }
+    public bool EnableRetailProvider { get; set; }
+    public Dictionary<string, ProductSizeChart> SizeCharts { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public int TimeoutSeconds { get; set; } = 12;
     public int RequestsPerUserPerMinute { get; set; } = 5;
     public int RequestsPerMinute { get; set; } = 30;
@@ -24,6 +26,7 @@ internal sealed record ProviderChoice(string Variant, string Size, string Color,
 internal interface IGeminiClient
 {
     Task<ProviderChoice[]> RankAsync(FitInput input, ProviderVariant[] options, CancellationToken stop);
+    Task<int[]> SelectAdviceAsync(string topic, string signal, int options, CancellationToken stop);
 }
 
 internal sealed class GeminiClient(HttpClient http, IOptionsMonitor<GeminiOptions> configuration) : IGeminiClient
@@ -51,7 +54,38 @@ internal sealed class GeminiClient(HttpClient http, IOptionsMonitor<GeminiOption
         }}
         """);
 
-    public async Task<ProviderChoice[]> RankAsync(FitInput input, ProviderVariant[] options, CancellationToken stop)
+    public Task<ProviderChoice[]> RankAsync(FitInput input, ProviderVariant[] options, CancellationToken stop) =>
+        SendAsync(Instruction, Schema, new { input, options }, 600, ParseChoices, stop);
+
+    private static readonly JsonElement RetailSchema = JsonSerializer.Deserialize<JsonElement>("""
+        {"type":"object","additionalProperties":false,"required":["advice"],"properties":{
+          "advice":{"type":"array","minItems":1,"maxItems":2,"items":{"type":"integer","minimum":1,"maximum":2}}
+        }}
+        """);
+
+    public Task<int[]> SelectAdviceAsync(string topic, string signal, int options, CancellationToken stop) =>
+        SendAsync("Select and order one or two provided numbered Turkish retail advice templates. Template 1 reviews the primary evidence. " +
+            "Template 2 adds a scope or methodology check. Use the topic and sample signal to prioritize. Return option numbers only. " +
+            "Do not invent any option, fact, number, tool call or action.",
+            RetailSchema, new { topic, signal, allowed = Enumerable.Range(1, options).ToArray() }, 256,
+            root => ParseAdvice(root, options), stop);
+
+    private static int[] ParseAdvice(JsonElement root, int options)
+    {
+        if (!HasFields(root, "advice") || root.GetProperty("advice").ValueKind != JsonValueKind.Array ||
+            root.GetProperty("advice").GetArrayLength() is < 1 or > 2) throw InvalidReply();
+        var values = new List<int>(2);
+        foreach (var element in root.GetProperty("advice").EnumerateArray())
+        {
+            if (element.ValueKind != JsonValueKind.Number || !element.TryGetInt32(out var id) ||
+                id < 1 || id > options || values.Contains(id)) throw InvalidReply();
+            values.Add(id);
+        }
+        return values.ToArray();
+    }
+
+    private async Task<T> SendAsync<T>(string instruction, JsonElement schema, object data, int tokenBudget,
+        Func<JsonElement, T> read, CancellationToken stop)
     {
         var config = configuration.CurrentValue;
         var credential = config.ApiKey?.Trim();
@@ -71,9 +105,9 @@ internal sealed class GeminiClient(HttpClient http, IOptionsMonitor<GeminiOption
         request.Headers.Add("x-goog-api-key", credential);
         request.Content = JsonContent.Create(new
         {
-            systemInstruction = new { parts = new[] { new { text = Instruction } } },
-            contents = new[] { new { role = "user", parts = new[] { new { text = JsonSerializer.Serialize(new { input, options }) } } } },
-            generationConfig = new { responseMimeType = "application/json", responseJsonSchema = Schema, maxOutputTokens = 600 }
+            systemInstruction = new { parts = new[] { new { text = instruction } } },
+            contents = new[] { new { role = "user", parts = new[] { new { text = JsonSerializer.Serialize(data) } } } },
+            generationConfig = new { responseMimeType = "application/json", responseJsonSchema = schema, maxOutputTokens = tokenBudget }
         });
 
         try
@@ -95,7 +129,8 @@ internal sealed class GeminiClient(HttpClient http, IOptionsMonitor<GeminiOption
             }
 
             using var envelope = JsonDocument.Parse(await ReadBoundedAsync(response.Content, deadline.Token));
-            return ParseResponse(envelope.RootElement);
+            using var document = JsonDocument.Parse(ExtractReply(envelope.RootElement));
+            return read(document.RootElement);
         }
         catch (OperationCanceledException) when (!stop.IsCancellationRequested) { throw Timeout(); }
         catch (HttpRequestException) { throw NetworkUnavailable(); }
@@ -133,7 +168,7 @@ internal sealed class GeminiClient(HttpClient http, IOptionsMonitor<GeminiOption
         return output.ToArray();
     }
 
-    private static ProviderChoice[] ParseResponse(JsonElement envelope)
+    private static string ExtractReply(JsonElement envelope)
     {
         if (envelope.ValueKind != JsonValueKind.Object || !envelope.TryGetProperty("candidates", out var candidates) ||
             candidates.ValueKind != JsonValueKind.Array || candidates.GetArrayLength() != 1)
@@ -149,8 +184,11 @@ internal sealed class GeminiClient(HttpClient http, IOptionsMonitor<GeminiOption
             (!p.TryGetProperty("thought", out var thought) || thought.ValueKind != JsonValueKind.True)).ToArray();
         if (replies.Length != 1 || replies[0].TryGetProperty("functionCall", out _) || replies[0].TryGetProperty("executableCode", out _))
             throw InvalidReply();
-        using var document = JsonDocument.Parse(ReadText(replies[0], "text", StructuredTextLimit));
-        var root = document.RootElement;
+        return ReadText(replies[0], "text", StructuredTextLimit);
+    }
+
+    private static ProviderChoice[] ParseChoices(JsonElement root)
+    {
         if (!HasFields(root, "choices") || root.GetProperty("choices").ValueKind != JsonValueKind.Array ||
             root.GetProperty("choices").GetArrayLength() > 3)
             throw InvalidReply();

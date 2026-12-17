@@ -22,4 +22,4 @@ public sealed record SizeGuideFilter(int CategoryId, string Category, string Pro
 public sealed record SizeGuideProduct(int ProductId, string Sku, string Name, string Size, string Color,
     long PriceKurus, int Available, bool HasImage);
 public sealed record SizeGuideResponse(int LocationId, SizeGuideFit Fit, SizeGuideProduct? Recommendation,
-    SizeGuideProduct[] Alternatives, string Explanation);
+    SizeGuideProduct[] Alternatives, string Explanation, string Evidence = "estimate");

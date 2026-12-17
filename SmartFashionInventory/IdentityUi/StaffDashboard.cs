@@ -144,13 +144,21 @@ internal sealed class StaffDashboard : CrimsonForm
             Add("Satın Alma", "purchase", () => new PurchaseWorkspace(client, profile));
         if (Has(PurchasePermissions.Manage))
             Add("Tedarikçiler", "purchase", () => new PurchaseWorkspace(client, profile, suppliersFirst: true));
+        Page? sales = null;
         if (Has(SalesPermissions.Sell, SalesPermissions.Checkout, SalesPermissions.Review, SalesPermissions.DecideReturn))
-            Add(Has(SalesPermissions.Checkout) ? "Kasa" : "Satışlar", "sale", () => new SalesWorkspace(client, profile));
+            sales = Add(Has(SalesPermissions.Checkout) ? "Kasa" : "Satışlar", "sale", () => new SalesWorkspace(client, profile));
         if (!Has(SalesPermissions.Sell) && Has(SalesPermissions.Checkout, SalesPermissions.Review, SalesPermissions.DecideReturn))
             Add("İade İşlemleri", "back", () => new SalesWorkspace(client, profile, returnsFirst: true));
         if (Has(StaffPermissions.Review, StaffPermissions.Employees, StaffPermissions.History, StaffPermissions.Delegate))
             Add("Çalışanlar", "staff", () => new StaffManagementForm(client, profile));
         Add("Raporlar", "reports", () => new ReportForm(client));
+        Func<Task>? openSizeGuide = AssistantCapabilities.CanUseSizeGuide(profile) && sales is { } sellerPage
+            ? async () =>
+            {
+                Navigate(sellerPage);
+                if (sellerPage.View is SalesWorkspace workspace) await workspace.OpenSizeGuideAsync();
+            } : null;
+        Add("Yapay Zekâ Asistanı", "assistant", () => new RetailAssistantForm(client, profile, openSizeGuide));
         if (profile.Role.Code == "manager")
             Add("Mağaza Ayarları", "settings", () => new StoreSettingsForm(client));
         var checking = false;

@@ -62,6 +62,9 @@ public static class ApiHost
         builder.Services.AddSingleton<GeminiBudget>();
         builder.Services.AddScoped<SizeGuideCatalog>();
         builder.Services.AddScoped<SizeGuideService>();
+        builder.Services.AddScoped<RetailAssistant>();
+        builder.Services.AddSingleton<RetailSelectionCache>();
+        builder.Services.AddSingleton<RetailReadBudget>();
         builder.Services.AddOptions<GeminiOptions>().BindConfiguration("Gemini");
         builder.Services.AddHttpClient(GeminiClient.ClientName, http =>
         {
@@ -85,6 +88,7 @@ public static class ApiHost
             AddStaffLimit(options, "staff-refresh", 60);
             AddStaffLimit(options, "staff-sensitive", 10);
             AddStaffLimit(options, "assistant-read", 90);
+            AddStaffLimit(options, "assistant-report", 90);
         });
         builder.Services.AddAuthorizationBuilder().SetFallbackPolicy(
             new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());

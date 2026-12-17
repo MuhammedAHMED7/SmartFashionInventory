@@ -62,7 +62,7 @@ internal sealed class GeminiBudget : IDisposable
         throw Limit();
     }
 
-    private static StaffFailure Limit() => new(429, "ai_rate_limit", "Beden rehberi istek sınırına ulaşıldı. Biraz bekleyip yeniden deneyin.");
+    private static StaffFailure Limit() => new(429, "ai_rate_limit", "Yapay zekâ istek sınırına ulaşıldı. Biraz bekleyip yeniden deneyin.");
 
     public void Dispose()
     {
@@ -73,7 +73,7 @@ internal sealed class GeminiBudget : IDisposable
 }
 
 internal sealed class SizeGuideService(StaffIdentity identity, AssistantRegistry registry, SizeGuideCatalog catalog,
-    IGeminiClient gemini, GeminiBudget budget)
+    IGeminiClient gemini, GeminiBudget budget, IOptionsMonitor<GeminiOptions> settings)
 {
     internal async Task<string[]> CapabilitiesAsync(string hash, CancellationToken stop) =>
         registry.Available(await identity.InventoryActorAsync(hash, stop));
@@ -88,6 +88,22 @@ internal sealed class SizeGuideService(StaffIdentity identity, AssistantRegistry
     {
         var actor = await AuthorizeAsync(hash, request.LocationId, stop);
         SizeGuideInput.Validate(request);
+        var charts = settings.CurrentValue.SizeCharts;
+        var matchingSkus = charts.Where(chart => chart.Value is not null && chart.Value.Matches(request))
+            .Take(256).Select(chart => chart.Key.Trim().ToUpperInvariant()).ToArray();
+        if (matchingSkus.Length > 0)
+        {
+            var charted = await catalog.WithChartsAsync(request, matchingSkus, stop);
+            if (charted.Length > 0)
+            {
+                var preferred = SizeGuideInput.SizeToken(request.PreferredSize);
+                var matches = charted.OrderByDescending(p => preferred is not null && SizeGuideInput.SizeToken(p.Size) == preferred)
+                    .ThenByDescending(p => p.Available).ThenBy(p => p.ProductId).Take(3).ToArray();
+                await AuthorizeAsync(hash, request.LocationId, stop);
+                return new(request.LocationId, request.Fit, matches[0], matches[1..],
+                    "Girilen ölçüler mağazanın SKU ölçü tablosundaki aralıklara uyuyor. Kalıp tercihini ürünü deneyerek doğrulayın.", "chart");
+            }
+        }
         var variants = await catalog.ShortlistAsync(request, stop);
         if (variants.Length == 0) return Empty(request, "Seçilen reyonda bu ürün türü için uygun stok bulunamadı.");
 

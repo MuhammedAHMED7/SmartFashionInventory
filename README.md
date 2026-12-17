@@ -46,7 +46,7 @@ Kurulu **SmartFashionInventory Pro** kısayoluna çift tıklayın. Uygulama mağ
 2. `dotnet restore SmartFashionInventory.slnx`, `dotnet dev-certs https --trust` ve `dotnet build SmartFashionInventory.slnx --no-restore` çalıştırın. Geliştirmede ayrı bir PostgreSQL sağlayın, şema rolüyle migration ve seed çalıştırın, API çalışma rolünü *Manage User Secrets* içinde `ConnectionStrings:InventoryV3` ile bağlayın. [PostgreSQL adımları](docs/POSTGRESQL_SETUP.md)
 3. Visual Studio'da `SmartFashionInventory.slnx` ve **Phase 03 - HTTPS and WinForms** profiliyle F5 kullanın. `https://localhost:7147/health/live` ve `/health/ready` kontrolünde hazır olduğunda **Sunucu Bağlantısı** üzerinden giriş ekranını açın. Kurulum ve yerel güven yönetimi [çalıştırma kılavuzunda](docs/SETUP_GUIDE_TR.md).
 4. Akademik demo için `./tools/Prepare-AcademicDemo.ps1` ve `./tools/Start-AcademicDemo.ps1` kullanın. Ayrı PostgreSQL fixture, test ve hazırlığı üretir. API adresi varsayılan `https://localhost:7247`. Test kanıtı `dotnet test ... --filter 'Phase=12'` ile fixture hazırlama sırasında elde edilir. Diğer seçici kapsamlar [test matrisinde](docs/TESTING.md) açıklanır.
-5. API sırları sunucudadır. Gemini yalnız `Gemini:ApiKey` sunucu ayarından okunur. Satıcı **Satışlar → Yapay Zekâ Beden Rehberi** ekranında öneri alır. Phase 10 örneği yerel kontrollü HTTP yanıtıdır. [Gemini kurulumu](docs/GEMINI_SETUP_TR_AR.md)
+5. **Yapay Zekâ Asistanı** her role yetkili konumlarındaki PostgreSQL raporlarını gösterir. Satıcı aynı ekrandan **Beden Rehberi** açabilir. İsteğe bağlı Gemini öneri sıralamasının anahtarı yalnız sunucuda tutulur. [Gemini kurulumu](docs/GEMINI_SETUP_TR_AR.md)
 6. `pg_dump -Fc` yedeğini korumalı dizinde saklayın. `pg_restore --exit-on-error` ile ayrı bir hedefe geri yükleyin, veri ve şema kontrolü yapın. [Geri yükleme kanıtı](docs/PHASE_11_REPORT.md) · [PostgreSQL pg_restore](https://www.postgresql.org/docs/16/app-pgrestore.html)
 
 ## Durum
@@ -55,7 +55,7 @@ Phase 11 yerel doğrulaması öğrenci tarafından onaylandı: **30 PASS / 0 FAI
 
 ## Belge dizini
 
-- [MVP V4](docs/MVP_V4.md) · [Ticari aşamalar](docs/COMMERCIAL_PHASES.md) · [Phase 14 raporu](docs/PHASE_14_REPORT.md) · [Masaüstü dağıtımı](docs/DESKTOP_DEPLOYMENT.md) · [Phase 15 raporu](docs/PHASE_15_REPORT.md) · [Cream ve Noir ekranları](docs/screenshots/phase15/README.md)
+- [MVP V4](docs/MVP_V4.md) · [Ticari aşamalar](docs/COMMERCIAL_PHASES.md) · [Phase 14 raporu](docs/PHASE_14_REPORT.md) · [Masaüstü dağıtımı](docs/DESKTOP_DEPLOYMENT.md) · [Phase 15 raporu](docs/PHASE_15_REPORT.md) · [Cream ve Noir ekranları](docs/screenshots/phase15/README.md) · [Phase 16 raporu](docs/PHASE_16_REPORT.md)
 - [MVP V3](docs/MVP_V3_DRAFT.md) · [Aşamalar](docs/PHASES.md) · [İlerleme](docs/PROGRESS.md) · [Akademik teslim](docs/DELIVERY.md)
 - [Kullanım kılavuzu](docs/USER_GUIDE_TR.md) · [Kurulum](docs/SETUP_GUIDE_TR.md) · [Ders uygunluğu](docs/ACADEMIC_REQUIREMENTS_TR.md) · [Canlı gösterim](docs/DEMO_SCRIPT_TR.md) · [Savunma soruları](docs/DEFENSE_QA_TR.md)
 - [Mimari](docs/ARCHITECTURE.md) · [API](docs/API_DESIGN.md) · [Güvenlik](docs/SECURITY.md) · [ER ve UML](docs/diagrams/phase12/README.md)

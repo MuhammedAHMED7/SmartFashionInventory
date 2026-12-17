@@ -52,9 +52,15 @@ internal static class StaffUi
 
     internal static ComboBoxEdit Choice(TableLayoutPanel layout, string label)
     {
+        var input = ChoiceEditor(label);
+        AddField(layout, label, input);
+        return input;
+    }
+
+    internal static ComboBoxEdit ChoiceEditor(string label)
+    {
         var input = new ComboBoxEdit { AccessibleName = label };
         input.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
-        AddField(layout, label, input);
         return input;
     }
 

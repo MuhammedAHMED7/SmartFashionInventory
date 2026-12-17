@@ -190,7 +190,7 @@ internal sealed class ReportForm : CrimsonForm
         using var rows = new GridView(exportGrid);
         exportGrid.MainView = rows;
         exportGrid.ViewCollection.Add(rows);
-        FillGrid(exportGrid, rows, page);
+        FillGrid(exportGrid, rows, page, compact: page.PageSize == 25);
         exportGrid.ForceInitialize();
         rows.OptionsPrint.AutoWidth = true;
         using var print = new PrintingSystem();
@@ -200,26 +200,44 @@ internal sealed class ReportForm : CrimsonForm
         {
             var inset = logo is null ? 0 : 48;
             if (logo is not null) e.Graph.DrawImage(logo, new RectangleF(0, 0, 40, 40), BorderSide.None, Color.Transparent);
-            e.Graph.DrawString((page.Brand?.Name ?? DesktopAppearance.Current.StoreName) + "\n" + title + (page.Truncated ? " · İlk 1000 satır" : ""),
+            e.Graph.DrawString((page.Brand?.Name ?? DesktopAppearance.Current.StoreName) + "\n" + title + (page.Truncated ? $" · İlk {page.PageSize} satır" : ""),
                 Color.Black, new RectangleF(inset, 0, e.Graph.ClientPageSize.Width - inset, 48), BorderSide.None);
         };
         link.CreateDocument();
         link.ExportToPdf(output);
     }
 
-    private static void FillGrid(GridControl grid, GridView view, ReportPage data)
+    internal static void FillGrid(GridControl grid, GridView view, ReportPage data, bool compact = false)
     {
         view.Columns.Clear();
         foreach (var (field, label) in new (string, string)[]
         {
             ("At","Tarih"), ("Reference","Belge"), ("Name","Ad"), ("Sku","SKU"), ("Location","Konum"),
             ("Status","Durum"), ("Quantity","Miktar"), ("Reserved","Rezerve"), ("Available","Kullanılabilir")
-        }) view.Columns.AddVisible(field, label).Width = field == "Name" ? 180 : 100;
+        })
+        {
+            if (compact && !data.Rows.Any(row => field switch
+                {
+                    "At" => row.At.HasValue, "Reference" => row.Reference is not null, "Name" => row.Name is not null,
+                    "Sku" => row.Sku is not null, "Location" => row.Location is not null, "Status" => row.Status is not null,
+                    "Reserved" => row.Available.HasValue, "Available" => row.Available.HasValue, _ => true
+                })) continue;
+            view.Columns.AddVisible(field, label).Width = field switch
+            {
+                "Name" => 180,
+                "At" when compact => 130,
+                "Status" when compact && data.Rows.Any(row => row.Status?.Length > 16) => 180,
+                _ => 100
+            };
+        }
         if (data.Financial)
         {
-            view.Columns.AddVisible("Gross", "Satış / Alım (TRY)").Width = 125;
-            view.Columns.AddVisible("Returned", "İade (TRY)").Width = 120;
-            view.Columns.AddVisible("Net", "Net (TRY)").Width = 120;
+            if (!compact || data.Rows.Any(row => row.GrossKurus.HasValue))
+                view.Columns.AddVisible("Gross", "Satış / Alım (TRY)").Width = 125;
+            if (!compact || data.Rows.Any(row => row.ReturnedKurus.HasValue))
+                view.Columns.AddVisible("Returned", "İade (TRY)").Width = 120;
+            if (!compact || data.Rows.Any(row => row.NetKurus.HasValue))
+                view.Columns.AddVisible("Net", "Net (TRY)").Width = 120;
         }
         grid.DataSource = data.Rows.Select(x => new
         {

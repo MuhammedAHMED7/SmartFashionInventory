@@ -1,0 +1,161 @@
+using System.Threading.RateLimiting;
+using Microsoft.Extensions.Caching.Memory;
+using SmartFashionInventory.Api.Infrastructure;
+using Microsoft.Extensions.Options;
+using SmartFashionInventory.Api.Identity;
+using SmartFashionInventory.Api.Operations;
+using SmartFashionInventory.Contracts;
+
+namespace SmartFashionInventory.Api.Assistant;
+
+internal sealed class RetailSelectionCache : IDisposable
+{
+    private readonly MemoryCache _items = new(new MemoryCacheOptions { SizeLimit = 256 });
+    internal bool TryGet(object key, out int[]? value) => _items.TryGetValue(key, out value);
+    internal void Set(object key, int[] value) => _items.Set(key, value,
+        new MemoryCacheEntryOptions().SetSize(1).SetAbsoluteExpiration(TimeSpan.FromSeconds(45)));
+    public void Dispose() => _items.Dispose();
+}
+
+internal sealed class RetailReadBudget : IDisposable
+{
+    private readonly PartitionedRateLimiter<int> _users = PartitionedRateLimiter.Create<int, int>(id =>
+        RateLimitPartition.GetFixedWindowLimiter(id, _ => new FixedWindowRateLimiterOptions
+        {
+            Window = TimeSpan.FromMinutes(1), PermitLimit = 20, QueueLimit = 0
+        }));
+
+    internal void Take(int user)
+    {
+        using var permit = _users.AttemptAcquire(user);
+        if (!permit.IsAcquired) throw new StaffFailure(429, "assistant_rate_limit", "Rapor istek sınırına ulaşıldı. Biraz bekleyip yeniden deneyin.");
+    }
+
+    public void Dispose() => _users.Dispose();
+}
+
+internal sealed class RetailAssistant(StaffIdentity identity, ReportService reports, IGeminiClient gemini,
+    GeminiBudget budget, RetailReadBudget reads, RetailSelectionCache cache, IOptionsMonitor<GeminiOptions> settings,
+    InventoryDbContext db, TimeProvider clock)
+{
+    private static readonly TimeZoneInfo Istanbul = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+
+    internal async Task<RetailOptions> OptionsAsync(string hash, CancellationToken stop)
+    {
+        var actor = await identity.InventoryActorAsync(hash, stop);
+        var topics = RetailTopics.Catalog.Select(topic => new RetailTopic(topic.Code, topic.Title, topic.Question,
+            topic.Snapshot, RetailTopics.Locations(actor, topic))).Where(t => t.Code == "help" || t.Locations.Length > 0);
+        return new(topics.ToArray(), AssistantRegistry.SizeGuideLocations(actor), ProviderEnabled);
+    }
+
+    internal async Task<RetailAnswer> AskAsync(string hash, RetailQuestion request, bool export, CancellationToken stop)
+    {
+        var actor = await identity.InventoryActorAsync(hash, stop);
+        reads.Take(actor.User.Id);
+        if (request.Question is { Length: > 400 } || request.Question?.Any(char.IsControl) == true ||
+            request.Topic is { Length: > 24 } || request.LocationId is <= 0)
+            throw StaffFailure.Invalid("En fazla 400 karakterlik tek bir soru yazın.");
+
+        var topic = request.Topic is null ? RetailTopics.Match(request.Question) :
+            RetailTopics.Catalog.FirstOrDefault(t => t.Code == request.Topic);
+        if (topic is null)
+        {
+            if (request.Topic is not null) throw StaffFailure.Invalid("Geçerli bir rapor konusu seçin.");
+            return new("unknown", "Soru önerileri", "Bu soru bir raporla eşleşmedi. Önerilen sorulardan birini seçin.",
+                "Uygulama rehberi", actor.Profile.Role.Name, null, null, clock.GetUtcNow(), [], null, [], "local");
+        }
+
+        var locations = RetailTopics.Locations(actor, topic);
+        if (topic.Code == "help")
+        {
+            if (request.LocationId.HasValue) throw StaffFailure.Denied();
+            return Guidance(actor, topic, Help(actor.Profile.Role.Code));
+        }
+        if (locations.Length == 0 || request.LocationId is int target && !locations.Any(l => l.Id == target))
+            throw StaffFailure.Denied();
+        if (topic.Code == "guide")
+            return Guidance(actor, topic, "Beden Rehberi’ni açın. Ölçüleri ve kalıp tercihini girin. Öneriyi inceledikten sonra mevcut satış sepetine ekleyebilirsiniz.");
+
+        var effective = locations.Where(l => request.LocationId is null || l.Id == request.LocationId).ToArray();
+        var scope = NoticePolicy.SessionScope(actor);
+        var text = RetailTopics.Normalize(request.Question);
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), Istanbul).DateTime);
+        var defaultStart = topic.Code switch
+        {
+            "daily" => today,
+            "weekly" => today.AddDays(-(((int)today.DayOfWeek + 6) % 7) - 21),
+            "monthly" => new DateOnly(today.Year, 1, 1),
+            "demand" => today.AddDays(-55),
+            _ when text.Contains("bugün") || text.Contains("günlük") => today,
+            _ when text.Contains("hafta") => today.AddDays(-(((int)today.DayOfWeek + 6) % 7)),
+            _ => new DateOnly(today.Year, today.Month, 1)
+        };
+        var start = request.From ?? defaultStart;
+        var end = request.To ?? today;
+        if (!topic.Snapshot && (start > end || end > today || start < new DateOnly(2017, 1, 1) || end.DayNumber - start.DayNumber > 365))
+            throw StaffFailure.Invalid("Geçerli bir tarih aralığı seçin. Aralık en çok 366 gün olabilir.");
+        var group = topic.Code is "monthly" || text.Contains("aylık") ? "month" :
+            topic.Code is "weekly" || text.Contains("haftalık") ? "week" : "day";
+        var evidence = await reports.RetailAsync(actor, topic, effective.Select(l => l.Id).ToArray(),
+            new ReportQuery { From = topic.Snapshot ? null : start, To = topic.Snapshot ? null : end }, group, stop);
+        var advice = evidence.Advice;
+        var mode = "local";
+        string? notice = null;
+        if (!export && request.UseGemini && advice.Length > 0)
+        {
+            if (!ProviderEnabled) notice = "Gemini kapalı veya yapılandırılmamış. Yerel rapor gösteriliyor.";
+            else
+            {
+                // Only generated flags leave the server, never the question, period, labels, or rows.
+                var evidenceCount = evidence.Page?.Total ?? 0;
+                var signal = evidenceCount == 0 ? "summary" : evidenceCount <= 5 ? "small_sample" : "multiple_rows";
+                var key = (actor.User.Id, scope, topic.Code, request.LocationId, start, end, group, signal, advice.Length);
+                try
+                {
+                    if (!cache.TryGet(key, out var choices))
+                    {
+                        using (budget.Begin(actor.User.Id))
+                            choices = await gemini.SelectAdviceAsync(topic.Code, signal, advice.Length, stop);
+                        cache.Set(key, choices);
+                    }
+                    advice = choices!.Select(id => advice[id - 1]).ToArray();
+                    mode = "gemini";
+                }
+                catch (StaffFailure)
+                {
+                    notice = "Gemini yanıtı kullanılamadı. Kaynak veriler ve yerel öneriler gösteriliyor.";
+                }
+            }
+        }
+
+        stop.ThrowIfCancellationRequested();
+        db.ChangeTracker.Clear();
+        var current = await identity.InventoryActorAsync(hash, stop);
+        if (NoticePolicy.SessionScope(current) != scope) throw StaffFailure.Denied();
+        var page = evidence.Page;
+        if (export && page is not null)
+            page = page with { Brand = await reports.ExportBrandAsync(stop) };
+        var scopeLabel = effective.Length == 1 ? effective[0].Name : $"Yetkili {effective.Length} konum";
+        return new(topic.Code, topic.Title, evidence.Summary, evidence.Source, scopeLabel,
+            topic.Snapshot ? null : start, topic.Snapshot ? null : end, clock.GetUtcNow(),
+            evidence.Metrics, page, advice, mode, notice);
+    }
+
+    private bool ProviderEnabled => settings.CurrentValue.EnableRetailProvider &&
+        !string.IsNullOrWhiteSpace(settings.CurrentValue.ApiKey);
+
+    private RetailAnswer Guidance(StaffActor actor, RetailTopicDefinition topic, string text) =>
+        new(topic.Code, topic.Title, text, "SmartFashionInventory Pro · Uygulama rehberi", actor.Profile.Role.Name,
+            null, null, clock.GetUtcNow(), [], null, [], "local");
+
+    private static string Help(string role) => role switch
+    {
+        "manager" => "Göstergeleri dönem ve konuma göre inceleyin. Onaylar ve fiyat değişiklikleri ilgili yönetim ekranından yapılır.",
+        "assistant-manager" => "Çalışanlar ve Stok Talepleri ekranında yetkinize açık kayıtları inceleyin. Yöneticiye öneri bırakabilirsiniz.",
+        "department-supervisor" => "Stok Yönetimi’nde reyonunuzu filtreleyin. Gerekirse Stok Talepleri üzerinden tedarik isteği hazırlayın.",
+        "salesperson" => "Satışlar’dan sepeti hazırlayın ve kasaya gönderin. Beden Rehberi, ölçüler ve mevcut çeşitlerle yardımcı olur.",
+        "cashier" => "Kasa kuyruğunda talebi seçin ve kalemleri gözden geçirin. Satış veya iade işlemini ilgili pencereden onaylayın.",
+        "warehouse-supervisor" => "Stok Talepleri’nde hazırlama ve sevkiyat kayıtlarını inceleyin. Satın Alma’dan mal kabul işlemlerine ulaşın.",
+        _ => "Satın Alma ekranında siparişleri ve tedarikçileri inceleyin. Maliyetleri aynı SKU ve konumda karşılaştırın."
+    };
+}

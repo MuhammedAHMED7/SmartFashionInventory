@@ -4,6 +4,8 @@
 
 Masaüstündeki **SmartFashionInventory Pro** kısayoluna çift tıklayın. Bağlantı hazır olduğunda **Personel Girişi** ve **Yönetim Girişi** açılır. Yeni çalışan başvurusu **Personel Girişi** ekranındaki **Kaydol** seçeneğindedir. İlk açılışta yönetici henüz kurulmadıysa **İlk Kurulum** görünür. Bağlantı kesilirse uygulama kendiliğinden yeniden dener. **Bağlantıyı Kontrol Et** ile hemen tekrar deneyebilirsiniz. Kurulu istemcide bağlantı adresi, port ve teknik hata ayrıntıları son kullanıcıya gösterilmez.
 
+**Yapay Zekâ Asistanı** çalışması için Phase 16 istemcisiyle uyumlu merkezi API paketini kullanın. Kurulumdan sonra rol panelinden asistanı açın. Yerel raporlar Gemini anahtarı olmadan çalışır. [Gemini ve asistan kurulumu](GEMINI_SETUP_TR_AR.md)
+
 Çalışan bilgisayarlarında Visual Studio, Docker ve PostgreSQL gerekmez. Cihazların her biri aynı mağaza sunucusuna HTTPS üzerinden bağlanır. PostgreSQL ve Gemini bilgileri yalnız sunucuda kalır. Hesap, rol ve konum denetimleri API tarafından uygulanır.
 
 ## Dağıtım önkoşulları

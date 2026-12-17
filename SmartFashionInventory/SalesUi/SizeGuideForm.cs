@@ -28,7 +28,11 @@ internal sealed class SizeGuideForm : CrimsonForm
     private readonly ComboBoxEdit _fit;
     private readonly CheckEdit _consent = new() { Text = "Gemini’ye gönderimi onaylıyorum", AccessibleName = "Gemini gönderim onayı" };
     private readonly LabelControl _status = CrimsonTheme.Label("", muted: true);
-    private readonly MarqueeProgressBarControl _progress = new() { Visible = false, Height = 16, AccessibleName = "Beden rehberi yükleniyor" };
+    private readonly System.Windows.Forms.ProgressBar _progress = new()
+    {
+        Style = ProgressBarStyle.Marquee, TabStop = false, Visible = false, Height = 16,
+        AccessibleName = "Beden rehberi yükleniyor"
+    };
     private readonly SimpleButton _recommend = StaffUi.Button("Beden Önerisi Al", primary: true);
     private readonly SimpleButton _retryOptions = StaffUi.Button("Seçenekleri Yenile");
     private readonly SimpleButton _cancelRequest = StaffUi.Button("İsteği İptal Et");
@@ -104,7 +108,7 @@ internal sealed class SizeGuideForm : CrimsonForm
         _fit.SelectedIndex = 1;
         var footer = Stack();
         outer.Controls.Add(footer, 0, 2);
-        footer.Add(CrimsonTheme.Label("Yaklaşık ölçü aralıkları ve sınırlı ürün bilgisi Google Gemini’ye gönderilir.", CrimsonTheme.Caption, muted: true));
+        footer.Add(CrimsonTheme.Label("Mağazanın ölçü tablosu eşleşmezse yaklaşık ölçü aralıkları Google Gemini’ye gönderilir.", CrimsonTheme.Caption, muted: true));
         footer.Add(_consent);
         footer.Add(_progress);
         footer.Add(_status);
@@ -227,7 +231,7 @@ internal sealed class SizeGuideForm : CrimsonForm
         _fields.Enabled = _consent.Enabled = _recommend.Enabled = false;
         _progress.Visible = _cancelRequest.Visible = true;
         RenderEmpty("Öneri hazırlanıyor", "Yetkili stok ve beden seçenekleri denetleniyor…");
-        ShowStatus("Gemini yanıtı bekleniyor…", Tone.Info);
+        ShowStatus("Ölçü ve stok bilgileri denetleniyor…", Tone.Info);
         try
         {
             var result = await _client.SizeGuideAsync(input, request.Token);
@@ -279,7 +283,9 @@ internal sealed class SizeGuideForm : CrimsonForm
         var card = ProductCard(result.LocationId, primary, $"Önerilen kalıp tercihi: {Fits[(int)result.Fit - 1]}", photo);
         _result.Add(card);
         _result.Add(CrimsonTheme.Label(result.Explanation));
-        _result.Add(CrimsonTheme.Label("Öneri tahminidir. Marka veya ürüne özel ölçü tablosu kullanılmadı. Uygunluğu ürünü deneyerek kontrol edin.",
+        _result.Add(CrimsonTheme.Label(result.Evidence == "chart"
+                ? "Kaynak: Mağazanın ürüne özel ölçü tablosu. Deneme önerilir."
+                : "Belirsizlik yüksek: Ürüne özel ölçü tablosu kullanılmadı. Uygunluğu ürünü deneyerek kontrol edin.",
             CrimsonTheme.Caption, muted: true));
         if (result.Alternatives.Length != 0)
         {

@@ -18,6 +18,11 @@
 | Phase 11 — Testing & Optimization | Approved (local scope) | Final xUnit regression **30 PASS / 0 FAIL / 0 SKIP**, PostgreSQL outage recovery, six encrypted restore exercises and Windows UI evidence. Live Gemini, physical second device and isolated Visual Studio F5 are NOT RUN. DX1000 blocks redistribution. [Report](PHASE_11_REPORT.md). |
 | Phase 12 — Final Delivery | Academic package verified locally, awaiting student review | V3-T28 selective xUnit **1 PASS / 0 FAIL / 0 SKIP**. Independent synthetic PostgreSQL fixture, standalone HTTPS and actual seven Windows role panels verified. Live Gemini, two physical devices, Windows Service and physical peripherals remain NOT RUN. DevExpress DX1000 remains open for redistribution. [Report](PHASE_12_REPORT.md). |
 
+| Phase 13 — First Run Setup & Store Administration | Approved (local scope) | [Phase 13 report](PHASE_13_REPORT.md). |
+| Phase 14 — Professional Desktop Experience | Approved (local scope) | [Phase 14 report](PHASE_14_REPORT.md). |
+| Phase 15 — Premium Crimson Noir Cream UI/UX | Approved (local scope) | [Phase 15 report](PHASE_15_REPORT.md). |
+| Phase 16 — Intelligent Retail AI System | Implemented (selective local verification) | **9 PASS / 0 FAIL / 0 SKIP** across the final targeted cases. Live Gemini **NOT RUN**, no authorized test key. [Report](PHASE_16_REPORT.md) · [Seven role screenshots](screenshots/phase16/README.md). |
+
 ## 2026-12-12 · Phase 00
 
 - **Branch and base**. Audited local `main` at `bb6097e11f32d15d1bdbd159f37bfe78ab86c7a7`, corroborated by GitHub. The opened directory is the V2 specification bundle. A second, older local checkout at `f2ec4c0` was identified. Both working trees had local IDE/build changes at entry.
@@ -214,4 +219,12 @@ For each later phase record the date, branch/base commit, changed files, decisio
 اعتمد المالك نتائج Phase 14 المحلية وطلب Phase 15 من أساس `6450cd9`. اكتمل Crimson Noir Cream للواجهات التشغيلية الحالية مع مظهرين محفوظين. نجح Build بصفر أخطاء، وبلغ الاختبار الانتقائي **6 PASS / 0 FAIL / 0 SKIP**. فُتح مصمم الكتالوج في Visual Studio، واختُبرت اللوحات السبعة عبر HTTPS وPostgreSQL اصطناعية. حُدّث اختصار التقييم إلى `4.15.0` مع بقاء `4.14.1`. [التقرير](PHASE_15_REPORT.md) · [صور قبل وبعد والثيمان](screenshots/phase15/README.md)
 
 - **NOT RUN** مصفوفة DPI الفعلية على شاشتين، الانحدار الشامل، التوزيع التجاري وتوقيع الحزمة. ظهرت `DX1000` في بناء العميل المعني.
-- **بوابة المرحلة** اجتازت Phase 15 التحقق الانتقائي المحلي. بدء Phase 16 يحتاج طلباً مستقلاً.
+- **بوابة المرحلة** اعتمد المالك نتائج Phase 15 المحلية وطلب بدء Phase 16.
+
+## 2026-12-18 · MVP V4 / Phase 16
+
+- نُفّذ **Yapay Zekâ Asistanı** للأدوار السبعة. تدعم التقارير بيانات PostgreSQL المقيدة بالموقع والتفويض وتصدير PDF. يستفيد البائع من جدول مقاسات SKU الموثق عند توفره. يعمل ترتيب Gemini الاختياري بقيود ونتيجة محلية عند التعذر. [التقرير](PHASE_16_REPORT.md) · [الإعداد](GEMINI_SETUP_TR_AR.md)
+- **PASS** إعادة البناء بصفر أخطاء، وسبع حالات Phase 16 مع حالتي دليل المقاسات المتأثرتين. التحقق النهائي **9 PASS / 0 FAIL / 0 SKIP**. اختُبرت الشاشات السبعة وحالات التفويض وإبطاله، وعزل المواقع، والدقة المالية والاستجابة المحلية للمهلة وتعذر المزود. [صور WinForms](screenshots/phase16/README.md)
+- **PASS** حزمة العميل المحلية `4.16.0` وحزمة API المطابقة، إقلاع العميل من الاختصار حتى شاشة الاتصال، والتحقق من بقاء حزمة العميل `4.15.0` ببصمتها.
+- **NOT RUN** اتصال Gemini الحقيقي، F5، إعادة نشر الخدمة المضيفة، اختبار DPI الكامل، جهاز Windows مادي ثانٍ والانحدار الشامل. تحذير DevExpress `DX1000` يبقى مفتوحاً للتوزيع.
+- **بوابة المرحلة** أذن المالك برفع Phase 16 بعد اجتياز التحقق الانتقائي. بدء Phase 17 يتطلب طلباً مستقلاً.

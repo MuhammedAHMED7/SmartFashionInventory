@@ -41,6 +41,9 @@ internal sealed class SizeGuideCatalog(InventoryDbContext db)
             .Select(x => new SizeGuideCandidate(x.row, SizeGuideInput.SizeToken(x.row.Size)!)).ToArray();
     }
 
+    internal Task<SizeGuideProduct[]> WithChartsAsync(SizeGuideRequest request, string[] skus, CancellationToken stop) =>
+        Projects(Matching(request).Where(x => skus.Contains(x.Product.Sku)).OrderBy(x => x.ProductId).Take(64)).ToArrayAsync(stop);
+
     internal async Task<SizeGuideCandidate[]> CurrentAsync(SizeGuideRequest request, int[] ids, CancellationToken stop)
     {
         var rows = await Projects(Matching(request).Where(x => ids.Contains(x.ProductId))).ToArrayAsync(stop);
