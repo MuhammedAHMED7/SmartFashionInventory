@@ -249,5 +249,12 @@ For each later phase record the date, branch/base commit, changed files, decisio
 - Phase 00–17 local results are approved by the student. Commercial work is paused; no additional phase was created.
 - 4.17.1 local client and API publications, direct Windows shortcuts and a guarded local launcher were prepared. The previous 4.17.0 package remains preserved.
 - Selective verification: Release Build PASS (0 errors, DX1000), 2 xUnit PASS / 0 FAIL / 0 SKIP, launcher syntax and existing-server reuse PASS, actual updated WinForms connection screen PASS, read-only real-store PostgreSQL state PASS. Phase 17's 43 approved cases were retained without rerun.
-- Live Gemini NOT RUN pending a user-confirmed free project and private server key. Independent cold start of the newly published API NOT RUN (automatic process policy); second physical device NOT RUN. No paid service or redistribution was authorized.
+- Initial live Gemini NOT RUN pending a user-confirmed free project and private server key. Follow-up result below supersedes that pending status. Independent cold start of the newly published API NOT RUN (automatic process policy); second physical device NOT RUN. No paid service or redistribution was authorized.
 - The source ZIP was validated (446 tracked files, five projects, CRC, safe configuration and secret-pattern checks). The academic source package and technical guide are separate from the future coursework report and presentation. [Academic finalization report](ACADEMIC_FINALIZATION_REPORT.md).
+
+### Academic Gemini follow-up
+
+- Private server User Secrets configured. Google AI Studio showed Free tier and No billing account, with available 3.5 Flash Lite text-model quotas.
+- Real Google API model list PASS (HTTP 200), model detail PASS (HTTP 200, generateContent supported), synthetic countTokens PASS (HTTP 200).
+- Same selected live xUnit case: three failed attempts, HTTP 403 confirmed on diagnostic runs. Google AI Studio usage showed 403 Forbidden and zero output tokens. Exact provider-level reason remains unresolved. Further requests stopped. Final test-project build PASS with zero errors. No paid service enabled.
+- Local HTTPS live and ready healthy. Prior 43 cases and two academic API cases retained. Live Gemini content generation remains FAIL pending resolution of Google access. [Academic finalization report](ACADEMIC_FINALIZATION_REPORT.md).

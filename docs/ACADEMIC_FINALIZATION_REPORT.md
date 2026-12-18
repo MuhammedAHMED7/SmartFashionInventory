@@ -6,7 +6,7 @@
 
 - Mevcut WinForms istemcisi ve merkezi ASP.NET Core API korunarak yerel mağaza başlatma betiği eklendi. Hazır API yeniden kullanılır. Gerektiğinde doğrulanmış yerel Docker konteyneri ve API başlatılabilir. Yerel akademik API başlatma seçeneği uzak PostgreSQL adreslerini reddeder. Migration veya seed normal günlük açılışta yapılmaz.
 - 4.17.1 Release masaüstü ve API çıktıları yerel olarak hazırlandı. **SmartFashionInventory Pro** kısayolu güncellendi. **SmartFashionInventory Sunucu** kısayolu doğrudan yerel API EXE'sine bağlandı. Önceki 4.17.0 paketinin dosya sağlama toplamları korundu.
-- Gemini için izinli ücretsiz proje ve sunucu anahtarıyla yalnız bir sentetik sıralama çağrısı yapan seçici canlı test eklendi. Gemini'nin varsayılan kapalı olduğu izole akademik demo, açık ücretsiz proje onayı sonrasında `-UseFreeGemini` seçeneğiyle sağlayıcıyı kullanabilir. Ücretli hizmet etkinleştirilmedi.
+- Gemini için izinli ücretsiz proje ve sunucu anahtarıyla sentetik sıralama çağrısı yapan seçici canlı test eklendi. Sır deposundaki anahtarla gerçek model listesi, model bilgisi ve token sayımı doğrulandı. Canlı sıralama testi HTTP 403 döndürdü. Gemini'nin varsayılan kapalı olduğu izole akademik demo, açık ücretsiz proje onayı sonrasında `-UseFreeGemini` seçeneğiyle sağlayıcıyı kullanabilir. Ücretli hizmet etkinleştirilmedi.
 - Türkçe README, kurulum ve kullanım kılavuzu, Gemini adımları, ders uygunluk matrisi ve teslim kılavuzu güncellendi. Güncel şema, plan ve ilerleme kayıtları eşitlendi. Rol ve Mağaza Ayarları terminolojisi kılavuzlarda düzeltildi. Açılış ekranı Türkçe bağlantı, personel ve yönetim giriş metinleriyle doğrulandı. İş kuralları, rol izinleri ve önceki görünüm tasarımı korunur.
 
 ## Seçici test kanıtları
@@ -23,14 +23,17 @@
 | Güncel WinForms kısayolu | PASS | 4.17.1 gerçek WinForms penceresi Windows UI Automation ile gözlemlendi. Sunucu bağlantısı hazır. Personel Girişi ve Yönetim Girişi etkin, İlk Kurulum düğmesi yok. |
 | PostgreSQL gerçek mağaza | PASS | Salt okunur sorgular; 1 etkin ana yönetici, 1 StoreAuthority, 1 StoreSettings, 1 tüketilmiş kurulum kaydı, 72 stok bakiyesi ve 936 birim. HTTPS ready healthy, mağaza durumu ready. |
 | Yeni yayınlanmış API'nin bağımsız soğuk başlangıcı | NOT RUN | Ayrı geçici HTTPS portunda yayınlanmış EXE'yi başlatıp durdurma komutu otomatik işlem politikası tarafından reddedildi. Mevcut API oturumu korundu. Kısayol hedefi doğrulandı; mevcut hizmeti kullanma testi başarılı. |
-| Canlı Gemini | NOT RUN | Sunucu anahtarı yok ve ücretsiz proje sahibi onayı bekleniyor. Kontrollü sağlayıcı testlerinin sonucu gerçek Google çağrısı olarak sayılmaz. |
+| Gemini anahtarı ve ücretsiz katman | PASS | Google AI Studio'da Free tier, No billing account ve 3.5 Flash Lite metin modeli kotası (0/15 RPM, 0/500 RPD) görüldü. Anahtar yalnız yerel User Secrets deposuna eklendi. |
+| Gerçek Gemini model bilgileri | PASS | `GET /v1beta/models` ve model detayları HTTP 200. Model `generateContent` desteğini bildirdi. |
+| Gerçek Gemini token sayımı | PASS | Sentetik metin için `countTokens` HTTP 200. |
+| Canlı Gemini içerik üretimi | FAIL | Aynı seçici xUnit vakasının 3 ayrı denemesi HTTP 403 / `ai_credentials` ile reddedildi. Google AI Studio kullanım ekranında 403 Forbidden ve 0 çıktı tokenı görüldü. Ayrıntılı sağlayıcı nedeni doğrulanamadı. Test tanılaması HTTP durumunu gizli yanıt içeriğini yazmadan kaydeder. |
 | Akademik kaynak ZIP | PASS | Beş proje ve 446 izlenen dosya, ZIP CRC, kaynak ağacı eşleşmesi, boş örnek bağlantı ayarları, kişisel yol ve anahtar örüntüsü taraması doğrulandı. Kılavuz bağlantıları geçerli. |
 | Fiziksel ikinci Windows cihazı | NOT RUN | İkinci bağımsız cihaz mevcut değil. |
 | Tüm regresyon / yeni role özel iş akışları | NOT RUN | 43 onaylı önceki vaka, değişmeyen işlevler ve seçici test politikası nedeniyle tekrarlanmadı. |
 
 ## Güvenlik, veri ve akademik kapsam
 
-PostgreSQL 16'nın mevcut yerel konteyneri, kalıcı volume, ilk yönetici, mağaza ayarları ve stok durumu korundu. Neon ve diğer Docker projeleri kullanılmadı. Yerel başlatıcı güvenilen HTTPS sertifikasını kullanır. Gerçek Gemini çağrısı için yalnız sentetik ölçüler ve seçenekler hazırlanmıştır. Sunucu anahtarı kullanıcıya özel secret store'da kalacaktır.
+PostgreSQL 16'nın mevcut yerel konteyneri, kalıcı volume, ilk yönetici, mağaza ayarları ve stok durumu korundu. Neon ve diğer Docker projeleri kullanılmadı. Yerel başlatıcı güvenilen HTTPS sertifikasını kullanır. Gerçek Gemini çağrısı için yalnız sentetik ölçüler ve seçenekler hazırlanmıştır. Sunucu anahtarı kullanıcıya özel User Secrets deposuna kaydedildi. Yerel API sağlık kontrolleri healthy. Faturalandırma kapalı kaldı. Üretim isteğinin 403 döndürmesi nedeniyle tekrar durduruldu.
 
 Dönem projesi föyünün dört sayfası karşılaştırıldı. C#, Visual Studio 2026, WinForms / DevExpress, OOP (kapsülleme, kalıtım, arayüz, polymorphism, generics, collections ve exception handling), ilişkisel PostgreSQL, CRUD, girdi doğrulama, GitHub ve yedi rol için mevcut uygulama ve teknik kanıtlar [uygunluk matrisinde](ACADEMIC_REQUIREMENTS_TR.md) belirtilmiştir. Ürün arşivleme geçmiş kayıtları korur. Satış ve satın alma taslak satırlarında fiziksel silme de bulunur. Akademik rapor, sunum, canlı Gemini ve öğretim elemanı erişimi kalan başlıklardır.
 
@@ -47,8 +50,8 @@ DevExpress değerlendirme uyarısı DX1000 devam eder. Üniversite kaynak paketi
 
 Docker Desktop ve mevcut PostgreSQL konteyneri çalışıyorsa API kapalı olduğunda **SmartFashionInventory Sunucu**, ardından **SmartFashionInventory Pro** kısayolu kullanılır. [Kurulum kılavuzu](SETUP_GUIDE_TR.md).
 
-1. [Google AI Studio](https://aistudio.google.com/apikey) içinde ücretsiz proje seçin, faturalandırmayı kapalı tutun, anahtar oluşturun ve API projesinin User Secrets deposuna ekleyin. [Adımlar](GEMINI_SETUP_TR_AR.md). Anahtar değerini paylaşmadan hazır olduğunu belirtin. Böylece tek sınırlı canlı test yapılabilir.
+1. Google hesabı/projesinin Gemini içerik üretimi erişim sorununu [Google hata giderme rehberine](https://aistudio.google.com/docs/troubleshooting) göre çözün. Faturalandırmayı kapalı tutun. Yerel anahtar ayarı tamamlandı. Erişim engeli kalkınca seçici canlı test tekrar çalıştırılır. Soğuk başlangıç gerekiyorsa yerel sunucu normal biçimde yeniden açılabilir.
 2. Öğretim elemanının GitHub erişimini ve proje konu tahsisini doğrulayın.
 3. Örnek raporu ve sunum beklentilerini paylaşın. Dönem raporu ve sunum ayrı çalışma olarak hazırlanacaktır.
 
-Yerel kaynak ve masaüstü teslimi kullanılabilir. Canlı Gemini kabulü henüz tamamlanmamıştır.
+Yerel kaynak ve masaüstü teslimi kullanılabilir. Canlı Gemini içerik üretimi HTTP 403 nedeniyle kabul edilmedi. Gemini sağlayıcısı dışında olan yerel iş akışları mevcut kabul durumlarını korur.
