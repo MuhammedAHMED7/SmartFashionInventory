@@ -115,6 +115,10 @@ internal sealed class GeminiClient(HttpClient http, IOptionsMonitor<GeminiOption
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
             if (!response.IsSuccessStatusCode)
             {
+                if (response.StatusCode == HttpStatusCode.Forbidden &&
+                    await ReportsFreeTierRestrictionAsync(response.Content, deadline.Token))
+                    throw new StaffFailure(503, "ai_free_tier_unavailable",
+                        "Bu Gemini projesinin ücretsiz API erişimi kapalı. Mağaza yöneticinize başvurun.");
                 var credentialError = response.StatusCode == HttpStatusCode.BadRequest &&
                     await ReportsCredentialErrorAsync(response.Content, deadline.Token);
                 throw response.StatusCode switch
@@ -136,6 +140,21 @@ internal sealed class GeminiClient(HttpClient http, IOptionsMonitor<GeminiOption
         catch (HttpRequestException) { throw NetworkUnavailable(); }
         catch (IOException) { throw NetworkUnavailable(); }
         catch (JsonException) { throw InvalidReply(); }
+    }
+
+    private static async Task<bool> ReportsFreeTierRestrictionAsync(HttpContent content, CancellationToken stop)
+    {
+        try
+        {
+            using var error = JsonDocument.Parse(await ReadBoundedAsync(content, stop));
+            return error.RootElement.ValueKind == JsonValueKind.Object &&
+                   error.RootElement.TryGetProperty("error", out var payload) && payload.ValueKind == JsonValueKind.Object &&
+                   payload.TryGetProperty("status", out var status) && status.ValueKind == JsonValueKind.String &&
+                   status.GetString() == "PERMISSION_DENIED" &&
+                   payload.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String &&
+                   message.GetString()!.Contains("Gemini API free tier is not available for this project", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception error) when (error is JsonException or StaffFailure) { return false; }
     }
 
     private static async Task<bool> ReportsCredentialErrorAsync(HttpContent content, CancellationToken stop)

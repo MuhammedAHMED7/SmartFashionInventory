@@ -256,5 +256,11 @@ For each later phase record the date, branch/base commit, changed files, decisio
 
 - Private server User Secrets configured. Google AI Studio showed Free tier and No billing account, with available 3.5 Flash Lite text-model quotas.
 - Real Google API model list PASS (HTTP 200), model detail PASS (HTTP 200, generateContent supported), synthetic countTokens PASS (HTTP 200).
-- Same selected live xUnit case: three failed attempts, HTTP 403 confirmed on diagnostic runs. Google AI Studio usage showed 403 Forbidden and zero output tokens. Exact provider-level reason remains unresolved. Further requests stopped. Final test-project build PASS with zero errors. No paid service enabled.
+- Same selected live xUnit case: three failed attempts, HTTP 403 confirmed on diagnostic runs. Google AI Studio usage showed 403 Forbidden and zero output tokens. Exact provider-level reason was subsequently confirmed as project free-tier unavailability (see follow-up below). Further requests stopped. Final test-project build PASS with zero errors. No paid service enabled.
 - Local HTTPS live and ready healthy. Prior 43 cases and two academic API cases retained. Live Gemini content generation remains FAIL pending resolution of Google access. [Academic finalization report](ACADEMIC_FINALIZATION_REPORT.md).
+
+### Academic Gemini root-cause verification
+
+- Actual sanitized provider response from the original project: HTTP 403 / PERMISSION_DENIED; the Gemini API free tier is unavailable for this project. Google documentation identifies project-level eligibility. A separate dedicated academic project was created without billing and its key was kept only in private User Secrets. The default 3.5 Flash-Lite live test failed with HTTP 403. A separate free 3.1 Flash-Lite call returned the same explicit free-tier restriction. No paid service was enabled.
+- Introduced a safe, Turkish project-eligibility error in GeminiClient and a configurable model in the live test. Existing generic 403 behavior remains covered. Two targeted xUnit tests PASS / 0 FAIL / 0 SKIP. Release build PASS, 0 errors and DX1000. API 4.17.2 publication and direct server shortcut PASS; existing server ready remains healthy. Updated release cold start NOT RUN.
+- The previous approved tests were preserved without rerun. Actual Gemini generation FAIL until a genuinely eligible free project is available. Store data and local credentials remain protected.

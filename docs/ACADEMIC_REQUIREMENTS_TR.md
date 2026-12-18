@@ -11,7 +11,7 @@ Yerel Nesne Tabanlı Programlama dönem projesi föyünün dört sayfası incele
 | CRUD ve ilişkiler | Ürün, kategori, tedarikçi, çalışan ve taslak satırları. Geçmişe bağlı ürün arşivleme ile korunur. Satış ve satın alma taslak satırları fiziksel silinebilir | Yerel karşılanıyor |
 | DevExpress | WinForms 26.1.7, gerçek formlar, gridler ve grafikler; 4.17.1 Build 0 hata, DX1000 değerlendirme uyarısı | Yerel karşılanıyor; lisans koşulları geçerli |
 | Doğrulama, sorgular, raporlama | Rol ve konum doğrulaması, stok ve satış işlemleri, rapor/Excel/PDF, işlem ve denetim kaydı | Yerel karşılanıyor |
-| AI | Gerçek Gemini istemcisi, beden rehberi, rol bazlı öneriler; Phase 16 kontrollü testleri | Anahtar/model/token sayımı PASS; gerçek içerik üretimi HTTP 403 FAIL |
+| AI | Gerçek Gemini istemcisi, beden rehberi, rol bazlı öneriler; Phase 16 kontrollü testleri | Anahtar/model/token sayımı PASS; iki proje ve iki ücretsiz modelde proje uygunluğu HTTP 403 FAIL |
 | GitHub | main tarihçesi, Türkçe README ve teknik belgeler; sırlar Git dışında | Öğretim elemanı erişimi teyit edilmeli |
 | Rapor | Kapak, amaç, teknoloji, ER ve UML, ekranlar, sorunlar/çözümler, sonuç ve bağlantılar | Öğretim elemanının örnek raporu geldiğinde hazırlanacak |
 | Sunum ve canlı gösterim | Ayrı sentetik PostgreSQL demo, yedi rol, gerçek WinForms, HTTPS | Öğrencinin ders sunumu gerekli |

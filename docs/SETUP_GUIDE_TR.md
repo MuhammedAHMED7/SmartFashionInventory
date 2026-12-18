@@ -3,7 +3,7 @@
 ## Kurulu mağaza istemcisi
 
 1. Yerel mağaza bilgisayarında Docker Desktop'ı açın. Mevcut `sfi-v3-dev` konteynerinin çalıştığını kontrol edin ve durmuşsa aynı konteyneri başlatın. Kalıcı volume'u koruyun.
-2. API henüz çalışmıyorsa **SmartFashionInventory Sunucu** kısayolunu açın. Mevcut API hazırsa bu adımı atlayın. Sunucu kısayolu yerel PostgreSQL dışındaki yapılandırmayı reddeder.
+2. API henüz çalışmıyorsa **SmartFashionInventory Sunucu** (yerel API 4.17.2) kısayolunu açın. Mevcut API hazırsa bu adımı atlayın. Sunucu kısayolu yerel PostgreSQL dışındaki yapılandırmayı reddeder.
 3. **SmartFashionInventory Pro** (4.17.1) kısayolunu açın. Bağlantı bekleme ekranı hazır olduğunda giriş yapın. Kurulu mağazada ilk kurulum düğmesi gizli kalır.
 4. Uygulamayı normal şekilde kapatın. Sunucuya ihtiyaç yoksa kendi sunucu konsolunu kapatabilirsiniz. Günlük çalıştırmada Visual Studio gerekli değildir. Her iki kısayol bu bilgisayarda yapılandırılmıştır.
 

@@ -11,7 +11,7 @@
 
 ### HTTP 403 erişim durumu
 
-Akademik son hazırlıkta yerel anahtar ve ücretsiz proje doğrulandı. Model listesi, model detayları ve token sayımı HTTP 200, gerçek içerik üretimi HTTP 403 döndürdü. Google AI Studio kullanım ekranında 403 Forbidden görüldü. Bu durumda faturayı açmadan proje/hesap erişimini kontrol edin ve hata giderildikten sonra seçici testi bir kez çalıştırın. [Google hata giderme](https://aistudio.google.com/docs/troubleshooting). Anahtarın kendisini veya sağlayıcı yanıt gövdelerini paylaşmayın.
+Akademik son hazırlıkta yerel anahtar ve ücretsiz proje doğrulandı. Model listesi, model detayları ve token sayımı HTTP 200, gerçek içerik üretimi HTTP 403 döndürdü. Google AI Studio kullanım ekranında 403 Forbidden görüldü. Ayrıntılı denemelerde Google ücretsiz API katmanına uygunluk reddi bildirdi. Varsayılan ve ayrı akademik projede 3.5 Flash-Lite ile 3.1 Flash-Lite reddedildi. Faturalandırma kapalıyken ücretsiz API'ye uygun bir proje gereklidir. Sunucu bu durumu `ai_free_tier_unavailable` olarak ayrı bildirir. Uygun bir proje anahtarıyla seçici testi bir kez çalıştırın. [Google hata giderme](https://aistudio.google.com/docs/troubleshooting). Anahtarın kendisini veya sağlayıcı yanıt gövdelerini paylaşmayın.
 
 ### Sunucu yapılandırması ve davranış
 

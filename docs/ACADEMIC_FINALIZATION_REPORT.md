@@ -1,6 +1,6 @@
 # SmartFashionInventory Pro · Akademik son hazırlık
 
-**Kapsam:** MVP V4, 4.17.1 yerel değerlendirme. Öğrenci Phase 00–17'nin yerel geliştirme sonuçlarını onayladı. Ticari çalışmalar durduruldu. Yeni aşama açılmadı. Bu belge teknik işlem ve test kaydıdır. Dönem projesi akademik final raporu ve sunumu, öğretim elemanının örneği geldiğinde hazırlanacaktır.
+**Kapsam:** MVP V4, 4.17.1 yerel istemci ve 4.17.2 yerel sunucu değerlendirmesi. Öğrenci Phase 00–17'nin yerel geliştirme sonuçlarını onayladı. Ticari çalışmalar durduruldu. Yeni aşama açılmadı. Bu belge teknik işlem ve test kaydıdır. Dönem projesi akademik final raporu ve sunumu, öğretim elemanının örneği geldiğinde hazırlanacaktır.
 
 ## Uygulanan işlemler
 
@@ -26,7 +26,10 @@
 | Gemini anahtarı ve ücretsiz katman | PASS | Google AI Studio'da Free tier, No billing account ve 3.5 Flash Lite metin modeli kotası (0/15 RPM, 0/500 RPD) görüldü. Anahtar yalnız yerel User Secrets deposuna eklendi. |
 | Gerçek Gemini model bilgileri | PASS | `GET /v1beta/models` ve model detayları HTTP 200. Model `generateContent` desteğini bildirdi. |
 | Gerçek Gemini token sayımı | PASS | Sentetik metin için `countTokens` HTTP 200. |
-| Canlı Gemini içerik üretimi | FAIL | Aynı seçici xUnit vakasının 3 ayrı denemesi HTTP 403 / `ai_credentials` ile reddedildi. Google AI Studio kullanım ekranında 403 Forbidden ve 0 çıktı tokenı görüldü. Ayrıntılı sağlayıcı nedeni doğrulanamadı. Test tanılaması HTTP durumunu gizli yanıt içeriğini yazmadan kaydeder. |
+| Canlı Gemini içerik üretimi | FAIL | Aynı seçici xUnit vakasının 3 ayrı denemesi HTTP 403 / `ai_credentials` ile reddedildi. Google AI Studio kullanım ekranında 403 Forbidden ve 0 çıktı tokenı görüldü. Daha sonraki ayrıntılı sağlayıcı denemesinde `PERMISSION_DENIED` ve proje için ücretsiz API erişiminin kullanılamadığı doğrulandı. Test tanılaması HTTP durumunu kaydeder. |
+| Gemini 403 kök neden doğrulaması | FAIL (canlı erişim) | Varsayılan proje ve özel akademik proje, ücretsiz 3.5 Flash-Lite ve 3.1 Flash-Lite içerik üretimi denemelerinde HTTP 403 ile engellendi. Sağlayıcı, projenin ücretsiz API katmanına uygun olmadığını bildirdi. Fatura hesabı bağlanmadı. |
+| Gemini hata sınıflandırması | PASS | `GeminiDistinguishesProjectFreeTierRestrictionFromCredentialFailure` ve `GeminiRequiresServerCredentialAndRateLimitsAreBounded` seçici xUnit, 2 PASS / 0 FAIL / 0 SKIP. Uygulama Türkçe `ai_free_tier_unavailable` hatası verir; ayrıntılı sağlayıcı mesajı ve anahtar dışarı aktarılmaz. |
+| 4.17.2 yerel API | PASS (yayın ve kısayol) | Release Build 0 hata, DX1000 uyarısı; API yayın dosyaları ve sunucu kısayolu doğrulandı. Mevcut gerçek mağaza API'si healthy. Güncel API'nin bağımsız başlatılması NOT RUN. |
 | Akademik kaynak ZIP | PASS | Beş proje ve 446 izlenen dosya, ZIP CRC, kaynak ağacı eşleşmesi, boş örnek bağlantı ayarları, kişisel yol ve anahtar örüntüsü taraması doğrulandı. Kılavuz bağlantıları geçerli. |
 | Fiziksel ikinci Windows cihazı | NOT RUN | İkinci bağımsız cihaz mevcut değil. |
 | Tüm regresyon / yeni role özel iş akışları | NOT RUN | 43 onaylı önceki vaka, değişmeyen işlevler ve seçici test politikası nedeniyle tekrarlanmadı. |
@@ -50,8 +53,8 @@ DevExpress değerlendirme uyarısı DX1000 devam eder. Üniversite kaynak paketi
 
 Docker Desktop ve mevcut PostgreSQL konteyneri çalışıyorsa API kapalı olduğunda **SmartFashionInventory Sunucu**, ardından **SmartFashionInventory Pro** kısayolu kullanılır. [Kurulum kılavuzu](SETUP_GUIDE_TR.md).
 
-1. Google hesabı/projesinin Gemini içerik üretimi erişim sorununu [Google hata giderme rehberine](https://aistudio.google.com/docs/troubleshooting) göre çözün. Faturalandırmayı kapalı tutun. Yerel anahtar ayarı tamamlandı. Erişim engeli kalkınca seçici canlı test tekrar çalıştırılır. Soğuk başlangıç gerekiyorsa yerel sunucu normal biçimde yeniden açılabilir.
+1. Ücretsiz Gemini API kullanımına uygun bir Google projesi gereklidir. Sağlayıcı iki projede de ücretsiz içerik üretimini reddetti. [Google hata giderme rehberi](https://aistudio.google.com/docs/troubleshooting#free-tier-unavailable). Faturalandırma kapalı kalır. Uygun proje anahtarı elde edildiğinde seçici canlı test tekrar çalıştırılır. Soğuk başlangıç gerekiyorsa yerel sunucu normal biçimde yeniden açılabilir.
 2. Öğretim elemanının GitHub erişimini ve proje konu tahsisini doğrulayın.
 3. Örnek raporu ve sunum beklentilerini paylaşın. Dönem raporu ve sunum ayrı çalışma olarak hazırlanacaktır.
 
-Yerel kaynak ve masaüstü teslimi kullanılabilir. Canlı Gemini içerik üretimi HTTP 403 nedeniyle kabul edilmedi. Gemini sağlayıcısı dışında olan yerel iş akışları mevcut kabul durumlarını korur.
+Yerel kaynak ve masaüstü teslimi kullanılabilir. Canlı Gemini içerik üretimi proje düzeyindeki ücretsiz API uygunluk reddi (HTTP 403) nedeniyle kabul edilmedi. Gemini sağlayıcısı dışında olan yerel iş akışları mevcut kabul durumlarını korur.

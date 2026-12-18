@@ -54,6 +54,27 @@ public sealed partial class StaffWinFormsTests
         Assert.Equal("ai_rate_limit", Assert.Throws<StaffFailure>(() => limit.Begin(3)).Code);
     }
 
+    [Fact]
+    [Trait("Area", "AcademicLive")]
+    public async Task GeminiDistinguishesProjectFreeTierRestrictionFromCredentialFailure()
+    {
+        var host = new GeminiMock();
+        using var http = new HttpClient(host) { BaseAddress = new Uri("https://generativelanguage.googleapis.com/") };
+        var client = new GeminiClient(http, new FixedOptions(new GeminiOptions { ApiKey = "synthetic-test-key" }));
+        var input = new FitInput("top", "Regular", "M", "170–179", "60–74", null, null, null);
+        var variant = new ProviderVariant("v1", "M", "c1");
+        host.Plan = (_, _) => Task.FromResult(GeminiMock.Status(HttpStatusCode.Forbidden,
+            """{"error":{"status":"PERMISSION_DENIED","message":"The Gemini API free tier is not available for this project. synthetic-provider-detail"}}"""));
+        var restriction = await Assert.ThrowsAsync<StaffFailure>(() => client.RankAsync(input, [variant], default));
+        Assert.Equal("ai_free_tier_unavailable", restriction.Code);
+        Assert.DoesNotContain("synthetic-provider-detail", restriction.Message);
+
+        host.Plan = (_, _) => Task.FromResult(GeminiMock.Status(HttpStatusCode.Forbidden,
+            """{"error":{"status":"PERMISSION_DENIED","message":"Permission denied"}}"""));
+        Assert.Equal("ai_credentials", (await Assert.ThrowsAsync<StaffFailure>(() => client.RankAsync(input, [variant], default))).Code);
+        Assert.Equal(2, host.Calls);
+    }
+
     [WinFormsPostgresFact("GEMINI")]
     [Trait("Phase", "10")]
     [Trait("Area", "Assistant Desktop")]
