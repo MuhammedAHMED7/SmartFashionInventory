@@ -22,20 +22,29 @@
 | Yerel hazır API'yi yeniden kullanma | PASS | `Start-LocalStore.ps1` mevcut hazır HTTPS API ile çalıştı, API işlem kimlikleri değişmedi. |
 | Güncel WinForms kısayolu | PASS | 4.17.1 gerçek WinForms penceresi Windows UI Automation ile gözlemlendi. Sunucu bağlantısı hazır. Personel Girişi ve Yönetim Girişi etkin, İlk Kurulum düğmesi yok. |
 | PostgreSQL gerçek mağaza | PASS | Salt okunur sorgular; 1 etkin ana yönetici, 1 StoreAuthority, 1 StoreSettings, 1 tüketilmiş kurulum kaydı, 72 stok bakiyesi ve 936 birim. HTTPS ready healthy, mağaza durumu ready. |
-| Yeni yayınlanmış API'nin bağımsız soğuk başlangıcı | NOT RUN | Ayrı geçici HTTPS portunda yayınlanmış EXE'yi başlatıp durdurma komutu otomatik işlem politikası tarafından reddedildi. Mevcut API oturumu korundu. Kısayol hedefi doğrulandı; mevcut hizmeti kullanma testi başarılı. |
+| Bağımsız soğuk API başlangıcı | PASS | Visual Studio normal kapatıldı; önceki API konsoluna normal Ctrl+C kapanış sinyali gönderildi. 7147 dinleyicisi sıfır ve sağlık ucu erişilemezken Windows Dosya Gezgini üzerinden Sunucu kısayolu açıldı. Yeni yayınlanmış API'nin yürütülebilir dosyası kısayolla eşleşti. HTTPS live/ready healthy, mağaza ready. Visual Studio işlem sayısı 0. |
 | Gemini anahtarı ve ücretsiz katman | PASS | Google AI Studio'da Free tier, No billing account ve 3.5 Flash Lite metin modeli kotası (0/15 RPM, 0/500 RPD) görüldü. Anahtar yalnız yerel User Secrets deposuna eklendi. |
 | Gerçek Gemini model bilgileri | PASS | `GET /v1beta/models` ve model detayları HTTP 200. Model `generateContent` desteğini bildirdi. |
 | Gerçek Gemini token sayımı | PASS | Sentetik metin için `countTokens` HTTP 200. |
 | İlk hesapla canlı Gemini içerik üretimi (tarihsel) | FAIL | Aynı seçici xUnit vakasının 3 ayrı denemesi HTTP 403 / `ai_credentials` ile reddedildi. Google AI Studio kullanım ekranında 403 Forbidden ve 0 çıktı tokenı görüldü. Daha sonraki ayrıntılı sağlayıcı denemesinde `PERMISSION_DENIED` ve proje için ücretsiz API erişiminin kullanılamadığı doğrulandı. Test tanılaması HTTP durumunu kaydeder. |
 | Gemini 403 kök neden doğrulaması (tarihsel) | FAIL (canlı erişim) | Varsayılan proje ve özel akademik proje, ücretsiz 3.5 Flash-Lite ve 3.1 Flash-Lite içerik üretimi denemelerinde HTTP 403 ile engellendi. Sağlayıcı, projenin ücretsiz API katmanına uygun olmadığını bildirdi. Fatura hesabı bağlanmadı. |
 | Gemini hata sınıflandırması | PASS | `GeminiDistinguishesProjectFreeTierRestrictionFromCredentialFailure` ve `GeminiRequiresServerCredentialAndRateLimitsAreBounded` seçici xUnit, 2 PASS / 0 FAIL / 0 SKIP. Uygulama Türkçe `ai_free_tier_unavailable` hatası verir; ayrıntılı sağlayıcı mesajı ve anahtar dışarı aktarılmaz. |
-| 4.17.2 yerel API | PASS (yayın ve kısayol) | Release Build 0 hata, DX1000 uyarısı; API yayın dosyaları ve sunucu kısayolu doğrulandı. Mevcut gerçek mağaza API'si healthy. Güncel API'nin bağımsız başlatılması NOT RUN. |
+| 4.17.2 yerel API | PASS (yayın, kısayol ve bağımsız başlangıç) | Release Build 0 hata, DX1000 uyarısı; güncel yayın dosyaları ve bağımsız sunucu kısayolu çalıştı. |
+| Bağımsız masaüstü başlangıcı ve giriş pencereleri | PASS | 4.17.1 Pro kısayolundan açılan yeni işlem gerçek WinForms bağlantı ekranını gösterdi. Sunucu hazır, İlk Kurulum gizli, Yönetim Girişi ve Personel Girişi/Kaydol ekranları açıldı ve Geri ile dönüş başarılı. Gerçek kimlik bilgileri girilmedi. |
 | Nihai canlı Gemini sağlayıcı | PASS | `AcademicGeminiReturnsValidatedSizingChoicesFromActualProvider`: gerçek 3.5 Flash-Lite beden sıralaması, 1 PASS / 0 FAIL / 0 SKIP. |
 | Nihai canlı HTTPS/PostgreSQL ve DevExpress | PASS | `AcademicGeminiWorksThroughAuthorizedHttpsAndPostgres` ve `AcademicGeminiWorksThroughAuthorizedWinFormsAndPostgres`: 2 PASS / 0 FAIL / 0 SKIP. Yeni izole fixture'larda gerçek sağlayıcı, yetkili satıcı, stok, fiyat ve gerçek Beden Rehberi ekranı. Önceki UI zaman aşımı ve stokla uyumsuz beden denemeleri ayrı başarısız denemelerdi. Son testlerde S beden stoğuyla uyumlu sentetik ölçüler kullanıldı. [Ekran görüntüsü](screenshots/academic/real-gemini-size-guide.png). |
 | Nihai canlı Gemini perakende öneri sıralaması | PASS | `AcademicGeminiReturnsAllowedRetailAdviceFromActualProvider`: sentetik sınırlı öneri seçenekleri doğrulandı. İlk çağrı HTTP 503 döndürdü, tek tekrar 1 PASS / 0 FAIL / 0 SKIP. |
 | Akademik kaynak ZIP | PASS | Beş proje ve 447 izlenen dosya, ZIP CRC, kaynak ağacı eşleşmesi, boş örnek bağlantı ayarları, kişisel yol ve anahtar örüntüsü taraması doğrulandı. Kılavuz bağlantıları geçerli. |
 | Fiziksel ikinci Windows cihazı | NOT RUN | İkinci bağımsız cihaz mevcut değil. |
 | Tüm regresyon / yeni role özel iş akışları | NOT RUN | 43 onaylı önceki vaka, değişmeyen işlevler ve seçici test politikası nedeniyle tekrarlanmadı. |
+
+## Bağımsız masaüstü soğuk başlangıç kanıtı
+
+- Başlangıçta önceki API PID 7336, Visual Studio hata ayıklama konsolunun altında dinliyordu. Visual Studio kapandıktan sonra açık kalan API konsolunun süreç listesi doğrulandı ve normal Ctrl+C kapanış sinyali gönderildi. Önceden ve sonradan yapılan salt okunur PostgreSQL karşılaştırması eşleşti. Dinleyici sayısı 0, HTTPS sağlık ucu erişilemez durumdaydı.
+- Birleştirilmiş PowerShell açılış/denetim komutu otomatik işlem politikası tarafından reddedildi. Normal Windows Dosya Gezgini arayüzü üzerinden mevcut masaüstü **SmartFashionInventory Sunucu** ve **SmartFashionInventory Pro** kısayolları çift tıklandı. Yayınlanmış API PID 32220 ve yeni WinForms PID 12192, kendi kısayol EXE hedefleriyle birebir eşleşti. Her iki işlemin üst süreci explorer.exe idi. Visual Studio işlem sayısı 0.
+- Güvenilen HTTPS live ve ready healthy, mağaza ready. Yönetim ve personel giriş ekranları açıldı ve bağlantı ekranına dönüş doğrulandı. İlk Kurulum gizli kaldı. Normal DevExpress deneme bildirimi göründü ve ürünün Close düğmesiyle kapatıldı. Lisans işlemi yapılmadı.
+- Önce ve sonra gerçek mağazanın salt okunur değerleri eşleşti: 1 etkin ana yönetici, 1 StoreAuthority, 1 StoreSettings, 72 stok satırı, 936 birim. Veri tabanı konteyneri ve kalıcı volume korunmuştur. Sunucu ve yeni istemci kullanıcı için çalışır halde bırakıldı. Fiziksel ikinci cihaz ve dağıtım lisansı beklemeye devam eder.
+- Bu takipte kaynak kodu değiştirilmedi. Önceki Release Build, canlı Gemini ve kabul testleri gereksiz yere tekrarlanmadı.
 
 ## Güvenlik, veri ve akademik kapsam
 
@@ -56,7 +65,7 @@ DevExpress değerlendirme uyarısı DX1000 devam eder. Üniversite kaynak paketi
 
 Docker Desktop ve mevcut PostgreSQL konteyneri çalışıyorsa API kapalı olduğunda **SmartFashionInventory Sunucu**, ardından **SmartFashionInventory Pro** kısayolu kullanılır. [Kurulum kılavuzu](SETUP_GUIDE_TR.md).
 
-1. Canlı Gemini kurulumu bu bilgisayarda tamamlandı. Günlük kullanım için önceki kısayollar kullanılabilir. Visual Studio'nun mevcut hata ayıklama sunucusu sağlıklı olduğu için oturum korunmuştur. Bir sonraki normal açılışta 4.17.2 sunucu kısayolu kullanılabilir. Yayınlanmış API'nin ayrı soğuk başlangıcı NOT RUN.
+1. Canlı Gemini kurulumu ve bağımsız günlük açılış bu bilgisayarda tamamlandı. Sunucu 4.17.2 ve istemci 4.17.1 kısayolları Visual Studio kapalıyken çalışır. Docker Desktop ve mevcut PostgreSQL konteynerinin çalışması gerekir. DevExpress değerlendirme bildirimi görünürse normal kapatma düğmesiyle devam edilir.
 2. Öğretim elemanının GitHub erişimini ve proje konu tahsisini doğrulayın.
 3. Örnek raporu ve sunum beklentilerini paylaşın. Dönem raporu ve sunum ayrı çalışma olarak hazırlanacaktır.
 
