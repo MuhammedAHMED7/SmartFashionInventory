@@ -5,7 +5,7 @@
 ## توجيه المهام الجديدة
 
 - ابدأ بـ [smartfashion-product-engineering](.agents/skills/smartfashion-product-engineering/SKILL.md) لأعمال SmartFashionInventory Pro — Crimson Noir Cream Edition. افتح المهارات التي يحددها نوع التغيير والمراجع اللازمة له فقط. [دليل المهارات](docs/SKILLS_REGISTRY.md)
-- اعتمد المالك نتائج Phase 15 المحلية وطلب تنفيذ Phase 16 ضمن MVP V4. تبقى Phase 00–12 مرجع النسخة الأكاديمية، ويحتاج بدء Phase 17 إلى طلب صريح.
+- اكتمل التحقق المحلي Phase 17 بما يتضمن تهيئة المتجر الحقيقي وإعادة فتح العميل وفق MVP V4. يوثق [تقرير القبول](docs/PHASE_17_REPORT.md) الاختبارات والقيود التجارية. يبقى اعتماد المنتج النهائي بيد المالك. تبقى Phase 00–12 مرجع النسخة الأكاديمية.
 
 ## نطاق العمل وبوابة الاعتماد
 

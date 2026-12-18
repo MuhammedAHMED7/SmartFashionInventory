@@ -32,6 +32,7 @@ internal sealed class RetailAssistantForm : CrimsonForm
     private readonly GridControl _table = new() { Dock = DockStyle.Fill, AccessibleName = "Asistan Rapor Tablosu" };
     private readonly GridView _rows = new();
     private readonly SimpleButton _ask = StaffUi.Button("Sor", primary: true);
+    private readonly SimpleButton _retryOptions = StaffUi.Button("Tekrar Dene");
     private readonly SimpleButton _cancel = StaffUi.Button("İptal Et");
     private readonly SimpleButton _export = StaffUi.Button("PDF Olarak Kaydet");
     private readonly SimpleButton _guide = StaffUi.Button("Beden Rehberi");
@@ -40,6 +41,7 @@ internal sealed class RetailAssistantForm : CrimsonForm
     private RetailQuestion? _last;
     private CancellationTokenSource? _operation;
     private bool _closed;
+    private bool _loadingOptions;
 
     public RetailAssistantForm()
     {
@@ -111,7 +113,9 @@ internal sealed class RetailAssistantForm : CrimsonForm
         CrimsonTheme.WithButton(_ask, true, "search");
         CrimsonTheme.WithButton(_export, icon: "reports");
         CrimsonTheme.WithButton(_guide, icon: "fit");
-        commands.Controls.AddRange([_ask, _cancel, _export, _guide, _provider]);
+        CrimsonTheme.WithButton(_retryOptions, icon: "refresh");
+        _retryOptions.Visible = false;
+        commands.Controls.AddRange([_ask, _retryOptions, _cancel, _export, _guide, _provider]);
         footer.Controls.Add(commands, 0, 1);
         root.Controls.Add(footer, 0, 3);
 
@@ -119,6 +123,7 @@ internal sealed class RetailAssistantForm : CrimsonForm
         _dates.CheckedChanged += (_, _) => _from.Enabled = _to.Enabled = _dates.Checked;
         _topics.SelectedIndexChanged += (_, _) => SelectTopic();
         _ask.Click += async (_, _) => await AskAsync();
+        _retryOptions.Click += async (_, _) => await LoadOptionsAsync();
         _cancel.Click += (_, _) => _operation?.Cancel();
         VisibleChanged += (_, _) => { if (!Visible) _operation?.Cancel(); };
         _export.Click += async (_, _) => await ExportAsync();
@@ -165,9 +170,14 @@ internal sealed class RetailAssistantForm : CrimsonForm
 
     private async Task LoadOptionsAsync()
     {
+        if (_client is null || _closed || _loadingOptions) return;
+        _loadingOptions = true;
+        _retryOptions.Visible = false;
+        _ask.Enabled = false;
+        DesktopLayout.Status(_status, "Sorular yükleniyor…", Tone.Info);
         try
         {
-            var options = await _client!.RetailOptionsAsync(_lifetime.Token);
+            var options = await _client.RetailOptionsAsync(_lifetime.Token);
             if (_closed) return;
             _available = options.Topics;
             StaffUi.Fill(_topics, _available.Select(t => t.Title));
@@ -176,9 +186,15 @@ internal sealed class RetailAssistantForm : CrimsonForm
             _provider.Enabled = options.GeminiEnabled;
             if (_available.Length != 0) _topics.SelectedIndex = 0;
             _ask.Enabled = true;
+            DesktopLayout.Status(_status, "");
         }
         catch (OperationCanceledException) when (_closed) { }
-        catch (Exception error) when (!_closed) { DesktopLayout.Status(_status, StaffUi.ErrorMessage(error), Tone.Warning); }
+        catch (Exception error) when (!_closed)
+        {
+            DesktopLayout.Status(_status, StaffUi.ErrorMessage(error), Tone.Warning);
+            _retryOptions.Visible = true;
+        }
+        finally { _loadingOptions = false; }
     }
 
     private void SelectTopic()

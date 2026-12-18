@@ -144,6 +144,14 @@ public sealed class Phase11VerificationTests
                         samples.AddRange(await Task.WhenAll(clients.Select(client => ReadAsync(client, query.Path))));
                     Measure(query.Name, size, clients.Length, samples);
                 }
+                var expectedStocks = await db.Stocks.CountAsync(row => row.LocationId == location.Id);
+                var request = new RetailQuestion(null, "stock", location.Id, null, null);
+                await ReadRetailAsync(clients[0], request, expectedStocks);
+                var retailSamples = new List<double>(8);
+                for (var iteration = 0; iteration < 2; iteration++)
+                    retailSamples.AddRange(await Task.WhenAll(clients.Select(client => ReadRetailAsync(client, request, expectedStocks))));
+                Measure("Retail assistant stock report", size, clients.Length, retailSamples);
+
                 var stock = await clients[0].GetFromJsonAsync<ReportPage>($"/api/v1/reports/stock?locationId={location.Id}");
                 Assert.Equal(await db.Stocks.CountAsync(row => row.LocationId == location.Id), stock!.Total);
                 Assert.Equal(Math.Min(50, stock.Total), stock.Rows.Length);
@@ -159,6 +167,18 @@ public sealed class Phase11VerificationTests
         process.Refresh();
         Console.WriteLine(JsonSerializer.Serialize(new { Metric = "process", CpuMilliseconds = (process.TotalProcessorTime - cpuBefore).TotalMilliseconds,
             WorkingMiB = Math.Round(process.WorkingSet64 / 1048576d, 1), PeakMiB = Math.Round(process.PeakWorkingSet64 / 1048576d, 1) }));
+    }
+
+    private static async Task<double> ReadRetailAsync(HttpClient client, RetailQuestion request, int expectedStocks)
+    {
+        var start = Stopwatch.GetTimestamp();
+        using var response = await client.PostAsJsonAsync("/api/v1/assistant/retail/report", request);
+        response.EnsureSuccessStatusCode();
+        var result = Assert.IsType<RetailAnswer>(await response.Content.ReadFromJsonAsync<RetailAnswer>());
+        Assert.Equal("local", result.Mode);
+        Assert.Equal(expectedStocks, result.Table!.Total);
+        Assert.Equal(Math.Min(25, expectedStocks), result.Table.Rows.Length);
+        return Stopwatch.GetElapsedTime(start).TotalMilliseconds;
     }
 
     private static async Task<double> ReadAsync(HttpClient client, string path)

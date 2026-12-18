@@ -1,5 +1,9 @@
 # SmartFashionInventory Pro · Windows çalıştırma ve dağıtım
 
+## Mağaza sahibinin ilk kurulumu
+
+İlk ana yönetici hesabını mağaza sahibi kendisi oluşturur. Özel ve etkileşimli sunucu konsolundan tek kullanımlık kod alma, gerçek hesabı oluşturma ve PostgreSQL durumunu doğrulama adımları [İlk Kurulum kılavuzunda](FIRST_RUN_OWNER_TR.md) açıklanır.
+
 ## Günlük kullanım
 
 Masaüstündeki **SmartFashionInventory Pro** kısayoluna çift tıklayın. Bağlantı hazır olduğunda **Personel Girişi** ve **Yönetim Girişi** açılır. Yeni çalışan başvurusu **Personel Girişi** ekranındaki **Kaydol** seçeneğindedir. İlk açılışta yönetici henüz kurulmadıysa **İlk Kurulum** görünür. Bağlantı kesilirse uygulama kendiliğinden yeniden dener. **Bağlantıyı Kontrol Et** ile hemen tekrar deneyebilirsiniz. Kurulu istemcide bağlantı adresi, port ve teknik hata ayrıntıları son kullanıcıya gösterilmez.
@@ -13,6 +17,10 @@ Masaüstündeki **SmartFashionInventory Pro** kısayoluna çift tıklayın. Bağ
 - Windows x64 istemci için güncel .NET 10 Desktop Runtime, merkezi Windows x64 sunucu için güncel ASP.NET Core Runtime 10 ve yönetim betikleri için PowerShell 7 gerekir. Derleme makinesi .NET 10 SDK ve yetkili DevExpress paket kaynağını kullanır. [Microsoft Windows Service kılavuzu](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/windows-service?view=aspnetcore-10.0)
 - Üretimde mağazanın DNS adıyla eşleşen ve tüm istemciler tarafından güvenilen bir HTTPS sertifikası kullanın. Sunucunun PostgreSQL erişimini ve personel ağının yalnız API'ye erişimini ağ kurallarıyla sınırlandırın. Geliştirme sertifikasını dağıtmayın.
 - İç değerlendirme paketlerini yalnız izinli ortamda kullanın. Çalışanlara veya müşterilere dağıtım öncesinde geliştirici lisansını, DevExpress yeniden dağıtım hükümlerini ve bileşen listesini doğrulayın. Paket imzalama ve dağıtım kabulü ayrıca doğrulanır. [DevExpress WinForms lisans koşulları](https://www.devexpress.com/Support/EULAs/winforms-controls.xml)
+
+## Phase 17 yerel değerlendirme paketi
+
+`4.17.0` istemci ve merkezi API ayrı yayımlama dizinleri ve dosya sağlama toplamlarıyla hazırlanır. Masaüstü kısayolu istemci sürümünü seçer. Host kurulum ve güncelleme adımlarını aşağıdaki yetkili sunucu bölümünden izleyin. Mevcut mağaza veritabanı ve kullanıcı hesabı korunur; yeni cihaz kurulumu mevcut API'yi HTTPS üzerinden kullanır. Önceki istemci sürümü geri dönüş için saklanır. [Son kabul raporu](PHASE_17_REPORT.md)
 
 ## Paket hazırlama
 

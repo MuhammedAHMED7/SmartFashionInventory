@@ -51,6 +51,8 @@ Kurulu **SmartFashionInventory Pro** kısayoluna çift tıklayın. Uygulama mağ
 
 ## Durum
 
+**SmartFashionInventory Pro 4.17.0** — yerel Phase 17 kabulü 43 ayrı başarılı vaka ve sıfır açık test hatasıyla tamamlandı. Gerçek ilk kurulum durumu ve iki bağımsız Windows açılışı doğrulandı. Ticari lisans, fiziksel ikinci cihaz ve canlı Gemini kabulü bekliyor. [Son kabul raporu](docs/PHASE_17_REPORT.md) · [Mağaza sahibinin kılavuzu](docs/FIRST_RUN_OWNER_TR.md)
+
 Phase 11 yerel doğrulaması öğrenci tarafından onaylandı: **30 PASS / 0 FAIL / 0 SKIP**. Phase 12 ayrı V3-T28 kabulü **1 PASS / 0 FAIL / 0 SKIP**: HTTPS, yedi gerçek rol paneli ve geri yükleme. Akademik teslim öğrenci incelemesindedir. Fiziksel ikinci cihaz, canlı Gemini, fiziksel aksesuarlar ve Windows Service doğrulaması açıklanan kapsamda bekliyor. DevExpress DX1000 değerlendirme uyarısı ile dağıtım izni ayrı takip edilir. [Phase 12 raporu](docs/PHASE_12_REPORT.md) · [Ticari hazırlık](docs/COMMERCIAL_READINESS.md)
 
 ## Belge dizini

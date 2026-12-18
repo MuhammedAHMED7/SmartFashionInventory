@@ -23,6 +23,8 @@
 | Phase 15 — Premium Crimson Noir Cream UI/UX | Approved (local scope) | [Phase 15 report](PHASE_15_REPORT.md). |
 | Phase 16 — Intelligent Retail AI System | Implemented (selective local verification) | **9 PASS / 0 FAIL / 0 SKIP** across the final targeted cases. Live Gemini **NOT RUN**, no authorized test key. [Report](PHASE_16_REPORT.md) · [Seven role screenshots](screenshots/phase16/README.md). |
 
+| Phase 17 — Final Optimization & Product Acceptance | Local acceptance verified, owner review pending | **43 distinct PASS / 0 outstanding FAIL / 0 SKIP** across the final scoped runs. Real store first run and independent restart PASS. Live Gemini, physical second device and distribution license pending. [Report](PHASE_17_REPORT.md). |
+
 ## 2026-12-12 · Phase 00
 
 - **Branch and base**. Audited local `main` at `bb6097e11f32d15d1bdbd159f37bfe78ab86c7a7`, corroborated by GitHub. The opened directory is the V2 specification bundle. A second, older local checkout at `f2ec4c0` was identified. Both working trees had local IDE/build changes at entry.
@@ -227,4 +229,17 @@ For each later phase record the date, branch/base commit, changed files, decisio
 - **PASS** إعادة البناء بصفر أخطاء، وسبع حالات Phase 16 مع حالتي دليل المقاسات المتأثرتين. التحقق النهائي **9 PASS / 0 FAIL / 0 SKIP**. اختُبرت الشاشات السبعة وحالات التفويض وإبطاله، وعزل المواقع، والدقة المالية والاستجابة المحلية للمهلة وتعذر المزود. [صور WinForms](screenshots/phase16/README.md)
 - **PASS** حزمة العميل المحلية `4.16.0` وحزمة API المطابقة، إقلاع العميل من الاختصار حتى شاشة الاتصال، والتحقق من بقاء حزمة العميل `4.15.0` ببصمتها.
 - **NOT RUN** اتصال Gemini الحقيقي، F5، إعادة نشر الخدمة المضيفة، اختبار DPI الكامل، جهاز Windows مادي ثانٍ والانحدار الشامل. تحذير DevExpress `DX1000` يبقى مفتوحاً للتوزيع.
-- **بوابة المرحلة** أذن المالك برفع Phase 16 بعد اجتياز التحقق الانتقائي. بدء Phase 17 يتطلب طلباً مستقلاً.
+- **بوابة المرحلة** أذن المالك برفع Phase 16 بعد اجتياز التحقق الانتقائي. طلب المالك متابعة Phase 17 وإضافة قبول التهيئة الأولى.
+
+## 2026-12-18 · MVP V4 / Phase 17 — İlk Kurulum ek kabulü
+
+- **PASS** `V4-T17-OWNER`: yalıtılmış PostgreSQL, HTTPS ve gerçek WinForms sihirbazı. Tek kullanımlık kod tüketildi; İlk Kurulum gizlendi; iki giriş etkinleşti; API yeniden başlatılıp yeni başlangıç penceresi açıldığında aynı durum korundu. Tek etkin yönetici ve yetki kaydı doğrulandı. Sonuç **1 PASS / 0 FAIL / 0 SKIP**. [Rapor](PHASE_17_REPORT.md) · [Ekranlar](screenshots/phase17/README.md)
+- **PASS** Mevcut yerel geliştirme mağazası salt okunur doğrulandı: `setup-required`, aktif yönetici 0, kurulum kodu kaydı 0. [Mağaza sahibi kılavuzu](FIRST_RUN_OWNER_TR.md)
+- İlk ek kabul sırasında gerçek yönetici hesabı sahibinin kişisel işlemi olarak bekliyordu. Sonraki doğrulama aşağıda.
+
+## 2026-12-18 · MVP V4 / Phase 17 — Yerel ürün kabulü
+
+- Mağaza sahibi gerçek hesabını kurdu. PostgreSQL salt okunur kontrolde tek etkin yönetici, bağlı yetki ve mağaza kaydı, tüketilmiş kod ve 936 adet stok doğrulandı. İki ayrı `4.17.0` Windows işleminde İlk Kurulum gizli, iki giriş etkin. Yedi veri grubu parmak izi eşleşti.
+- Release Build **PASS**, 0 hata ve `DX1000`. İlk kapsamlı tur 33 PASS / 9 FAIL. Bağlantı kaynakları ve STA test süreci sorunları teşhis edilip yalnız dokuz başarısız vaka yeni izole oturumlarda tekrarlandı. **42 Release vakası PASS + önceki 1 ek kabul = 43 ayrı PASS, 0 açık FAIL, 0 SKIP**. Asistan bağlantı hatasından sonra tekrar deneme, dört eşzamanlı istemci ve 1200 SKU ölçümü, NuGet taraması ve sentetik 47 tablo yedek/geri yüklemesi doğrulandı.
+- Yerel `4.17.0` istemci ve API paketi hazır; kısayol güncellendi, `4.16.0` dosyaları korundu. [Nihai rapor](PHASE_17_REPORT.md) · [Gemini kurulumu](GEMINI_SETUP_TR_AR.md) · [Kanıtlar](screenshots/phase17/README.md)
+- **NOT RUN** gerçek Google anahtarlı deneme, fiziksel ikinci Windows cihazı, tam fiziksel DPI matrisi, yükseltilmiş Windows Service kurulumu ve imzalı dağıtım. DevExpress `DX1000` ticari dağıtım kabulünü engelliyor. Yerel sonuçlar ve kalan koşullar mağaza sahibinin kabulüne sunuluyor.

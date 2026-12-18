@@ -211,6 +211,10 @@ public sealed partial class StaffWinFormsTests
             Assert.Equal("local", export.Mode);
             Assert.Equal(calls, provider.Calls);
 
+            using var unavailableOptions = new RetailOptionsFailure(server.CreateHandler());
+            using var recoveryHttp = new HttpClient(unavailableOptions) { BaseAddress = server.HttpsAddress, Timeout = TimeSpan.FromSeconds(8) };
+            var recoveryClient = new StaffApiClient(recoveryHttp);
+            await recoveryClient.SignInAsync(true, new("Retail.Owner", pwd));
             var gallery = Environment.GetEnvironmentVariable("SFI_PHASE16_EVIDENCE");
             var shortcuts = new[] { "performance", "review", "mix", "products", "receipts", "stock", "supplier" };
             var slugs = new[] { "manager", "assistant-manager", "department", "seller", "cashier", "warehouse", "buyer" };
@@ -219,6 +223,19 @@ public sealed partial class StaffWinFormsTests
             {
                 using var appearance = DesktopAppearance.UseForTest(new DesktopAppearance(
                     Path.Combine(Path.GetTempPath(), "sfi-ai-" + Guid.NewGuid().ToString("N"))));
+                using (var recovery = new RetailAssistantForm(recoveryClient, owner, null))
+                {
+                    recovery.Show();
+                    await EventuallyAsync(() => Button(recovery, "Tekrar Dene").Visible, "assistant options unavailable");
+                    Assert.False(Button(recovery, "Sor").Enabled);
+                    Click(recovery, "Tekrar Dene");
+                    await EventuallyAsync(() => Button(recovery, "Sor").Enabled, "assistant options recovered");
+                    Assert.False(Button(recovery, "Tekrar Dene").Visible);
+                    Click(recovery, "Sor");
+                    await EventuallyAsync(() => Elements(recovery).Any(c => c.Text.Contains("Rapor hazır", StringComparison.Ordinal)),
+                        "assistant report after retry");
+                    recovery.Close();
+                }
                 for (var i = 0; i < staff.Length; i++)
                 {
                     var (_, client, profile) = staff[i];
@@ -310,6 +327,22 @@ public sealed partial class StaffWinFormsTests
         var result = await Assert.ThrowsAsync<StaffApiException>(() =>
             client.RetailReportAsync(new(null, topic, location, null, null), false, default));
         Assert.Equal(HttpStatusCode.Forbidden, result.Status);
+    }
+
+    private sealed class RetailOptionsFailure(HttpMessageHandler inner) : DelegatingHandler(inner)
+    {
+        private bool _fail = true;
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken stop)
+        {
+            if (_fail && request.RequestUri?.AbsolutePath == "/api/v1/assistant/retail/options")
+            {
+                _fail = false;
+                throw new HttpRequestException("Synthetic connection failure");
+            }
+
+            return base.SendAsync(request, stop);
+        }
     }
 
     private sealed class RetailProviderFixture : HttpMessageHandler
