@@ -1,0 +1,54 @@
+# SmartFashionInventory Pro · Akademik son hazırlık
+
+**Kapsam:** MVP V4, 4.17.1 yerel değerlendirme. Öğrenci Phase 00–17'nin yerel geliştirme sonuçlarını onayladı. Ticari çalışmalar durduruldu. Yeni aşama açılmadı. Bu belge teknik işlem ve test kaydıdır. Dönem projesi akademik final raporu ve sunumu, öğretim elemanının örneği geldiğinde hazırlanacaktır.
+
+## Uygulanan işlemler
+
+- Mevcut WinForms istemcisi ve merkezi ASP.NET Core API korunarak yerel mağaza başlatma betiği eklendi. Hazır API yeniden kullanılır. Gerektiğinde doğrulanmış yerel Docker konteyneri ve API başlatılabilir. Yerel akademik API başlatma seçeneği uzak PostgreSQL adreslerini reddeder. Migration veya seed normal günlük açılışta yapılmaz.
+- 4.17.1 Release masaüstü ve API çıktıları yerel olarak hazırlandı. **SmartFashionInventory Pro** kısayolu güncellendi. **SmartFashionInventory Sunucu** kısayolu doğrudan yerel API EXE'sine bağlandı. Önceki 4.17.0 paketinin dosya sağlama toplamları korundu.
+- Gemini için izinli ücretsiz proje ve sunucu anahtarıyla yalnız bir sentetik sıralama çağrısı yapan seçici canlı test eklendi. Gemini'nin varsayılan kapalı olduğu izole akademik demo, açık ücretsiz proje onayı sonrasında `-UseFreeGemini` seçeneğiyle sağlayıcıyı kullanabilir. Ücretli hizmet etkinleştirilmedi.
+- Türkçe README, kurulum ve kullanım kılavuzu, Gemini adımları, ders uygunluk matrisi ve teslim kılavuzu güncellendi. Güncel şema, plan ve ilerleme kayıtları eşitlendi. Rol ve Mağaza Ayarları terminolojisi kılavuzlarda düzeltildi. Açılış ekranı Türkçe bağlantı, personel ve yönetim giriş metinleriyle doğrulandı. İş kuralları, rol izinleri ve önceki görünüm tasarımı korunur.
+
+## Seçici test kanıtları
+
+| Kontrol | Sonuç | Kanıt |
+|---|---|---|
+| Phase 17 | PASS (önceki) | Onaylanan 43 farklı vaka, 0 açık FAIL ve 0 SKIP. Bu çalışma kapsamında yeniden koşturulmadı. |
+| Release Build | PASS | `dotnet build SmartFashionInventory.slnx -c Release --no-restore --nologo`, 0 hata ve 1 DX1000 uyarısı. Ayrı çıktı dizini kullanıldı. |
+| Akademik yerel bağlantı sınırı | PASS | `AcademicLocalStartupRejectsRemoteDatabaseConfiguration`, sentetik uzak adres kabul edilmedi, ready 503. |
+| HTTPS ve OpenAPI | PASS | `KestrelServesHealthAndDevelopmentOpenApiWithoutExposingInventory`, gerçek Kestrel. |
+| Hedefli xUnit | PASS | 2 PASS, 0 FAIL, 0 SKIP; yalnız yukarıdaki iki API testi. |
+| Başlatıcı sözdizimi | PASS | İki PowerShell betiği ayrıştırıldı, 0 sözdizimi hatası. |
+| Yerel hazır API'yi yeniden kullanma | PASS | `Start-LocalStore.ps1` mevcut hazır HTTPS API ile çalıştı, API işlem kimlikleri değişmedi. |
+| Güncel WinForms kısayolu | PASS | 4.17.1 gerçek WinForms penceresi Windows UI Automation ile gözlemlendi. Sunucu bağlantısı hazır. Personel Girişi ve Yönetim Girişi etkin, İlk Kurulum düğmesi yok. |
+| PostgreSQL gerçek mağaza | PASS | Salt okunur sorgular; 1 etkin ana yönetici, 1 StoreAuthority, 1 StoreSettings, 1 tüketilmiş kurulum kaydı, 72 stok bakiyesi ve 936 birim. HTTPS ready healthy, mağaza durumu ready. |
+| Yeni yayınlanmış API'nin bağımsız soğuk başlangıcı | NOT RUN | Ayrı geçici HTTPS portunda yayınlanmış EXE'yi başlatıp durdurma komutu otomatik işlem politikası tarafından reddedildi. Mevcut API oturumu korundu. Kısayol hedefi doğrulandı; mevcut hizmeti kullanma testi başarılı. |
+| Canlı Gemini | NOT RUN | Sunucu anahtarı yok ve ücretsiz proje sahibi onayı bekleniyor. Kontrollü sağlayıcı testlerinin sonucu gerçek Google çağrısı olarak sayılmaz. |
+| Akademik kaynak ZIP | PASS | Beş proje ve 446 izlenen dosya, ZIP CRC, kaynak ağacı eşleşmesi, boş örnek bağlantı ayarları, kişisel yol ve anahtar örüntüsü taraması doğrulandı. Kılavuz bağlantıları geçerli. |
+| Fiziksel ikinci Windows cihazı | NOT RUN | İkinci bağımsız cihaz mevcut değil. |
+| Tüm regresyon / yeni role özel iş akışları | NOT RUN | 43 onaylı önceki vaka, değişmeyen işlevler ve seçici test politikası nedeniyle tekrarlanmadı. |
+
+## Güvenlik, veri ve akademik kapsam
+
+PostgreSQL 16'nın mevcut yerel konteyneri, kalıcı volume, ilk yönetici, mağaza ayarları ve stok durumu korundu. Neon ve diğer Docker projeleri kullanılmadı. Yerel başlatıcı güvenilen HTTPS sertifikasını kullanır. Gerçek Gemini çağrısı için yalnız sentetik ölçüler ve seçenekler hazırlanmıştır. Sunucu anahtarı kullanıcıya özel secret store'da kalacaktır.
+
+Dönem projesi föyünün dört sayfası karşılaştırıldı. C#, Visual Studio 2026, WinForms / DevExpress, OOP (kapsülleme, kalıtım, arayüz, polymorphism, generics, collections ve exception handling), ilişkisel PostgreSQL, CRUD, girdi doğrulama, GitHub ve yedi rol için mevcut uygulama ve teknik kanıtlar [uygunluk matrisinde](ACADEMIC_REQUIREMENTS_TR.md) belirtilmiştir. Ürün arşivleme geçmiş kayıtları korur. Satış ve satın alma taslak satırlarında fiziksel silme de bulunur. Akademik rapor, sunum, canlı Gemini ve öğretim elemanı erişimi kalan başlıklardır.
+
+DevExpress değerlendirme uyarısı DX1000 devam eder. Üniversite kaynak paketi yetkili DevExpress/NuGet erişimiyle derlenebilir. Üçüncü taraf derlenmiş DLL'ler, özel lisanslar, kişisel bilgiler, bağlantı sırları, gerçek veritabanları/yedekleri, ders föyü, yerel yapılandırma, akademik final raporları ve sunum dosyaları kaynak ZIP'e alınmaz.
+
+## Değişen başlıca dosyalar
+
+- `SmartFashionInventory.Api/ApiHost.cs`, `SmartFashionInventory.Tests/ApiTests.cs`, `SmartFashionInventory.Tests/AcademicGeminiLiveTests.cs`
+- `tools/Start-LocalStore.ps1`, `tools/Start-AcademicDemo.ps1`
+- `AGENTS.md`, `README.md`, `docs/PROGRESS.md`, `docs/MVP_V4.md`, `docs/COMMERCIAL_PHASES.md`
+- `docs/SETUP_GUIDE_TR.md`, `docs/USER_GUIDE_TR.md`, `docs/GEMINI_SETUP_TR_AR.md`, `docs/ACADEMIC_REQUIREMENTS_TR.md`, `docs/DELIVERY.md`, `docs/DB_SCHEMA.md`, `docs/diagrams/phase12/POSTGRESQL_KEYS.md`, `docs/PHASE_12_REPORT.md` (yerel kişisel bilgiler temizlendi), bu rapor.
+
+## Günlük çalıştırma ve kalan öğrenci işlemleri
+
+Docker Desktop ve mevcut PostgreSQL konteyneri çalışıyorsa API kapalı olduğunda **SmartFashionInventory Sunucu**, ardından **SmartFashionInventory Pro** kısayolu kullanılır. [Kurulum kılavuzu](SETUP_GUIDE_TR.md).
+
+1. [Google AI Studio](https://aistudio.google.com/apikey) içinde ücretsiz proje seçin, faturalandırmayı kapalı tutun, anahtar oluşturun ve API projesinin User Secrets deposuna ekleyin. [Adımlar](GEMINI_SETUP_TR_AR.md). Anahtar değerini paylaşmadan hazır olduğunu belirtin. Böylece tek sınırlı canlı test yapılabilir.
+2. Öğretim elemanının GitHub erişimini ve proje konu tahsisini doğrulayın.
+3. Örnek raporu ve sunum beklentilerini paylaşın. Dönem raporu ve sunum ayrı çalışma olarak hazırlanacaktır.
+
+Yerel kaynak ve masaüstü teslimi kullanılabilir. Canlı Gemini kabulü henüz tamamlanmamıştır.

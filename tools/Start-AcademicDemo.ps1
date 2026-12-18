@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 [CmdletBinding()]
-param([string]$Dotnet = 'dotnet', [int]$HttpsPort = 7247)
+param([string]$Dotnet = 'dotnet', [int]$HttpsPort = 7247, [switch]$UseFreeGemini)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -32,7 +32,13 @@ $apiStart.WorkingDirectory = Split-Path $api -Parent
 $apiStart.ArgumentList.Add($api)
 $apiStart.Environment['DOTNET_ENVIRONMENT'] = 'Development'
 $apiStart.Environment['ASPNETCORE_ENVIRONMENT'] = 'Development'
-$apiStart.Environment['Gemini__ApiKey'] = ''
+if ($UseFreeGemini) {
+    $apiStart.Environment['Gemini__EnableRetailProvider'] = 'true'
+}
+else {
+    $apiStart.Environment['Gemini__ApiKey'] = ''
+    $apiStart.Environment['Gemini__EnableRetailProvider'] = 'false'
+}
 $apiStart.Environment['Kestrel__Endpoints__Https__Url'] = $address
 $apiStart.Environment['ConnectionStrings__InventoryV3'] = "Host=127.0.0.1;Port=$($state.port);Database=$($state.database);Username=sfi_v3_runtime;SSL Mode=Disable;Password=$password"
 $apiProc = [Diagnostics.Process]::Start($apiStart)

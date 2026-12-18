@@ -1,23 +1,20 @@
-# Ders föyü ve MVP V3 uygunluk matrisi
+# Ders föyü ve MVP V4 uygunluk matrisi
 
-Kaynak: yerel **Dönem Projesi Föyü**, *Nesne Tabanlı Programlama*, s. 1–4. Föy öğrenci çalışma alanında tutulur. Föy §2.5'te yapay zekâ entegrasyonunu ister, §5 ve değerlendirmede bunu ek puan olarak sunar. Proje §2.5'i esas alır. Değerlendirme 25 işlevsellik, 20 OOP, 15 veritabanı, 10 DevExpress, 10 GitHub, 10 rapor ve 10 uygulamalı sunumdur. AI ilavesi +10 puandır. .NET 10, MVP V3'ün teknik kararıdır.
+Yerel Nesne Tabanlı Programlama dönem projesi föyünün dört sayfası incelendi. Ders föyü özel çalışma dosyası olarak korunur. Değerlendirmede işlevsellik (25), OOP (20), veritabanı (15), DevExpress (10), GitHub (10), rapor (10), uygulamalı sunum (10) ve AI ek puanı (10) bulunur. Föyün AI maddesi ve değerlendirme bölümündeki farklı ifadeler nedeniyle proje gerçek AI entegrasyonunu hedefler.
 
-| Gereksinim | Uygulama ve kaynak | Test kanıtı | Kalan |
-|---|---|---|---|
-| C# | Çözümün beş projesinin dili | Phase 11 ve 12 derleme | — |
-| Visual Studio 2026 | `SmartFashionInventory.slnx`, `SmartFashionInventory.slnLaunch` | Phase 11 katalog Designer ve önceki F5; ayrı Phase 12 profili NOT RUN | Son ders sunumu ortamı |
-| .NET 10 | `TargetFramework` olarak net10.0 ve net10.0-windows | Phase 12 Build; Phase 11 10.0.405/10.0.16 | Gerekli SDK ve Desktop Runtime |
-| Windows Forms | `IdentityUi`, `Presentation` ve çalışma alanları | Phase 12 gerçek yedi WinForms paneli | İkinci fiziksel cihaz |
-| DevExpress | WinForms 26.1.7, grid, form ve çizelge | Phase 09 ve 11 ekranları; Phase 12 Build 0 hata | DX1000 ve dağıtım yetkisi |
-| OOP | `Core/Domain/Inventory.cs`, `Api/Assistant/GeminiClient.cs`, `ApiHost.cs` | Domain, sözleşme ve entegrasyon kapsamı | — |
-| İlişkisel veritabanı | PostgreSQL 16 ve EF Core migration | 7 migration, 45 tablo, V3-T28 restore | — |
-| CRUD | Katalog, çalışan, tedarikçi ve satış taslak servisleri | Phase 11 regresyonu, Phase 12 sentetik kayıtlar | Geçmişli kayıtlarda iş kuralları silme işlemini sınırlar |
-| İlişkiler | [ER ve fiziksel PK/FK](diagrams/phase12/POSTGRESQL_KEYS.md) | PostgreSQL katalogları ve kısıt karşılaştırması | — |
-| Girdi doğrulama | Domain kontrolleri, API gövde ve oturum kuralları | Phase 11 doğrulama ve güvenlik senaryoları | Canlı ağda bağımsız güvenlik değerlendirmesi kapsam dışı |
-| Yapay zekâ | `Api/Assistant`, beden rehberi | Phase 10 mock HTTP ve gerçek WinForms. Live Gemini NOT RUN | Yetkili anahtar ve canlı sentetik istek |
-| GitHub | Ana dal, tarihçe, Türkçe README ve aşama raporları | Phase 11 yayımlanmış main, Phase 12 teslim doğrulaması | Öğretim elemanına görünürlük ders anında kontrol edilir |
-| Proje raporu | Türkçe DOCX/PDF, 31 başlık, gerçek ekran görüntüleri | Teslim paketi ve görsel denetim | Kapaktaki kişisel/kurumsal alanlar |
-| Sunum | Türkçe PPTX ve [konuşma akışı](DEMO_SCRIPT_TR.md) | Teslim paketi ve görsel denetim | Öğretim elemanı karşısında sunum |
-| Canlı gösterim | Bağımsız PostgreSQL, yedi rol ve [çalıştırma kılavuzu](SETUP_GUIDE_TR.md) | V3-T28 yerel kabul, sentetik veri, HTTPS, restore | Ders sırasındaki canlı performans |
+| Gereksinim | Karşılık ve kanıt | Durum |
+|---|---|---|
+| C# / VS 2026 / WinForms | Beş C# projesi, `SmartFashionInventory.slnx`, gerçek Windows panelleri ve Designer geçmişi | Yerel karşılanıyor |
+| OOP | `Core/Domain/Inventory.cs` varlıkları ve kapsüllenmiş durum kuralları, Entity kalıtımı, `IGeminiClient` arayüzü ve `GeminiClient` uygulaması, sözleşmeler, generics ve koleksiyonlar, `StaffFailure` ve API hata eşleme | Yerel karşılanıyor |
+| Katmanlı yapı | WinForms, API, Core, Contracts ve Tests; EF Core/Npgsql API'de | Yerel karşılanıyor |
+| İlişkisel veritabanı | PostgreSQL 16, 8 migration, 47 tablo, PK/FK, benzersizlik ve miktar kısıtları | Yerel karşılanıyor |
+| CRUD ve ilişkiler | Ürün, kategori, tedarikçi, çalışan ve taslak satırları. Geçmişe bağlı ürün arşivleme ile korunur. Satış ve satın alma taslak satırları fiziksel silinebilir | Yerel karşılanıyor |
+| DevExpress | WinForms 26.1.7, gerçek formlar, gridler ve grafikler; 4.17.1 Build 0 hata, DX1000 değerlendirme uyarısı | Yerel karşılanıyor; lisans koşulları geçerli |
+| Doğrulama, sorgular, raporlama | Rol ve konum doğrulaması, stok ve satış işlemleri, rapor/Excel/PDF, işlem ve denetim kaydı | Yerel karşılanıyor |
+| AI | Gerçek Gemini istemcisi, beden rehberi, rol bazlı öneriler; Phase 16 kontrollü testleri | Canlı sağlayıcı denemesi anahtar bekliyor |
+| GitHub | main tarihçesi, Türkçe README ve teknik belgeler; sırlar Git dışında | Öğretim elemanı erişimi teyit edilmeli |
+| Rapor | Kapak, amaç, teknoloji, ER ve UML, ekranlar, sorunlar/çözümler, sonuç ve bağlantılar | Öğretim elemanının örnek raporu geldiğinde hazırlanacak |
+| Sunum ve canlı gösterim | Ayrı sentetik PostgreSQL demo, yedi rol, gerçek WinForms, HTTPS | Öğrencinin ders sunumu gerekli |
+| Akademik dürüstlük ve konu | Kaynak kodu açıklayabilme, AI yardımı kullanımını raporda belirtme, konu tahsisi | Öğrencinin beyanı ve konu teyidi gerekli |
 
-[Phase 11 kanıtı](PHASE_11_REPORT.md) · [Phase 12 kanıtı](PHASE_12_REPORT.md) · [Teslim](DELIVERY.md)
+Phase 17'nin 43 başarılı vakası öğrenci tarafından onaylanmıştır. Akademik son hazırlığın yeni hedefli kanıtları ayrı [teknik rapordadır](ACADEMIC_FINALIZATION_REPORT.md). Fiziksel ikinci cihaz testi yapılmadı. [ER/UML kaynakları](diagrams/phase12/README.md) · [PostgreSQL PK/FK](diagrams/phase12/POSTGRESQL_KEYS.md) · [Kurulum](SETUP_GUIDE_TR.md) · [Teslim](DELIVERY.md).

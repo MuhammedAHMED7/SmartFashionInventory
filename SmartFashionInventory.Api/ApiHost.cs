@@ -97,7 +97,7 @@ public static class ApiHost
 
         var configuredValue = GetDatabaseConfiguration(builder, out var usedLocalUserSecrets);
         var hasDatabase = InventoryDatabaseOptions.TryValidate(configuredValue,
-            localOnly: false, out var connectionString, out _);
+            localOnly: builder.Configuration.GetValue<bool>("AcademicLocalOnly"), out var connectionString, out _);
         builder.Services.AddDbContext<InventoryDbContext>(options =>
             InventoryDatabaseOptions.Configure(options, connectionString));
         builder.Services.AddSingleton(new DatabaseConfiguration(hasDatabase));

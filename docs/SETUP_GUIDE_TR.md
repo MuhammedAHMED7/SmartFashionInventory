@@ -2,7 +2,12 @@
 
 ## Kurulu mağaza istemcisi
 
-Günlük kullanımda **SmartFashionInventory Pro** masaüstü kısayolunu açın. İlk bağlantı, yeniden deneme ve yönetici kurulumu uygulama içinden yönetilir. Yönetilen Windows istemcisi merkezi API'yi kullanır. Merkezi hizmet ve istemci kurulumu, sertifika, güncelleme ve kaldırma [masaüstü dağıtım kılavuzunda](DESKTOP_DEPLOYMENT.md) açıklanır.
+1. Yerel mağaza bilgisayarında Docker Desktop'ı açın. Mevcut `sfi-v3-dev` konteynerinin çalıştığını kontrol edin ve durmuşsa aynı konteyneri başlatın. Kalıcı volume'u koruyun.
+2. API henüz çalışmıyorsa **SmartFashionInventory Sunucu** kısayolunu açın. Mevcut API hazırsa bu adımı atlayın. Sunucu kısayolu yerel PostgreSQL dışındaki yapılandırmayı reddeder.
+3. **SmartFashionInventory Pro** (4.17.1) kısayolunu açın. Bağlantı bekleme ekranı hazır olduğunda giriş yapın. Kurulu mağazada ilk kurulum düğmesi gizli kalır.
+4. Uygulamayı normal şekilde kapatın. Sunucuya ihtiyaç yoksa kendi sunucu konsolunu kapatabilirsiniz. Günlük çalıştırmada Visual Studio gerekli değildir. Her iki kısayol bu bilgisayarda yapılandırılmıştır.
+
+Yetkili PowerShell çalıştırma ortamında önceden derlenen yerel API için `./tools/Start-LocalStore.ps1` aynı yerel konteyneri ve HTTPS API'yi denetleyip gerektiğinde başlatabilir. Çalıştırma ilkesi kısıtlı Windows ortamında doğrudan yerel EXE kısayollarını kullanın. Çalıştırma ilkesi veya HTTPS güvenini gevşetmeyin.
 
 ## Akademik gösterim
 
@@ -18,7 +23,7 @@ dotnet build SmartFashionInventory.slnx --no-restore
 ./tools/Start-AcademicDemo.ps1
 ```
 
-Hazırlama betiği her seferinde benzersiz etiketli PostgreSQL 16 konteyneri, volume ve yalnızca loopback'e açık bir bağlantı noktası oluşturur. Mevcut geliştirme veritabanına başvurmaz. Yedi migration, sentetik başlangıç stoğu ve uçtan uca gösterim verileri, ayrı migration ve çalışma rolleriyle uygulanır. Docker imajı makinede önceden bulunuyorsa hazırlama ağ bağlantısı gerektirmez. API ve WinForms `https://localhost:7247` üzerinden çalışır. Sağlık uçlarını `/health/live` ve `/health/ready` adreslerinde kontrol edin. Pencere kapanınca başlatılan API sona erer. Kalıcı Docker volume korunur.
+Hazırlama betiği her seferinde benzersiz etiketli PostgreSQL 16 konteyneri, volume ve yalnızca loopback'e açık bir bağlantı noktası oluşturur. Mevcut geliştirme veritabanına başvurmaz. Sekiz migration, sentetik başlangıç stoğu ve uçtan uca gösterim verileri, ayrı migration ve çalışma rolleriyle uygulanır. Docker imajı makinede önceden bulunuyorsa hazırlama ağ bağlantısı gerektirmez. API ve WinForms `https://localhost:7247` üzerinden çalışır. Sağlık uçlarını `/health/live` ve `/health/ready` adreslerinde kontrol edin. Pencere kapanınca başlatılan API sona erer. Kalıcı Docker volume korunur.
 
 Yetkili yerel Windows kullanıcısı, demo için oluşturulan hesapları aşağıdaki komutlarla yalnız kendi konsolunda çözebilir. Ekran paylaşımı ve transkripsiyon kapalı olmalıdır. Belgede veya ekran görüntüsünde bu çıktıya yer vermeyin. Dosyaya veya panoya aktarmayın. Bu, DPAPI ile aynı Windows kullanıcısına bağlıdır.
 
@@ -31,14 +36,14 @@ $account.username
 [Net.NetworkCredential]::new('', (ConvertTo-SecureString $account.secret)).Password
 ```
 
-Diğer sentetik roller için `$record.staff.username` listesinden kullanıcı adını seçin. Yerel profil biçimi için [hazırlama betiğine](../tools/Prepare-AcademicDemo.ps1) bakın. Her demo için yeni parolalar üretilir. Gerçek mağaza yöneticisi kurulumu için ayrı [Phase 03 prosedürünü](PHASE_03_REPORT.md) izleyin.
+Diğer sentetik roller için `$record.staff.username` listesinden kullanıcı adını seçin. Yerel profil biçimi için [hazırlama betiğine](../tools/Prepare-AcademicDemo.ps1) bakın. Her demo için yeni parolalar üretilir. Gerçek mağaza yöneticisi kurulumu için [mağaza sahibi kılavuzunu](FIRST_RUN_OWNER_TR.md) izleyin. Kurulum tamamlanmışsa yeniden kurulum yapmayın.
 
 ## Geliştirme ve yayın ortamı
 
 - Geliştirme PostgreSQL veritabanını ayırın. Şema sahibi, migration hesabı ve yetkileri sınırlı API çalışma rolü oluşturun. Kurulum rehberindeki SQL yetkilerini uygulayın. Migration ve seed API'nin CLI komutlarıyla ayrı ayrı çalışır. Normal API başlangıcında çalışmaz. [PostgreSQL kurulum komutları](POSTGRESQL_SETUP.md)
 - Visual Studio'da `SmartFashionInventory.slnx` açın. API için **Manage User Secrets** içinde `ConnectionStrings:InventoryV3` ayarlayın. Çözüm başlangıç profilinde **Phase 03 - HTTPS and WinForms** seçip F5 ile açın. Standart geliştirme API'si `https://localhost:7147`. Yalnız API'yi açmak için `dotnet run --project SmartFashionInventory.Api --launch-profile "Phase 02 HTTPS"` kullanın. İstemciye sadece `SFI_API_BASE_URL` verilir.
 - Geliştirme HTTPS sertifikası yalnız yerel senaryoda kullanılır. LAN ya da yayında sunucu adı için güvenilen bir sertifika, uygun güvenlik duvarı ve sınırlı ağ erişimi yapılandırın. API sırlarını sunucuya özel yetkili secret store üzerinden verin. PostgreSQL portunu istemcilere açmayın. Windows Service kurulumu ve dağıtım hakları ayrı onay gerektirir. [Dağıtım mimarisi](ARCHITECTURE.md)
-- Gemini sunucu anahtarı için [Türkçe ve Arapça yönergeyi](GEMINI_SETUP_TR_AR.md) izleyin. AI kapalıyken diğer iş akışları çalışır.
+- Gemini sunucu anahtarı için [Türkçe ve Arapça yönergeyi](GEMINI_SETUP_TR_AR.md) izleyin. Ücretsiz proje ve anahtar doğrulandıktan sonra sentetik demo `./tools/Start-AcademicDemo.ps1 -UseFreeGemini` ile başlatılabilir. Varsayılan demo üçüncü taraf sağlayıcısını kapatır. AI kapalıyken diğer iş akışları çalışır.
 
 ## Yedekleme ve teşhis
 

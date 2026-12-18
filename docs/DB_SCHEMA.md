@@ -2,6 +2,10 @@
 
 تستخدم خدمة API المخطط `sfi_v3` وسجل EF Core الخاص به. أنشأ ترحيل `20261212231621_FoundationV3` خمسة عشر جدول أعمال، إضافة إلى سجل الترحيلات. وسّع ترحيل `20261213115758_StaffAuthenticationV3` جداول الهوية وأضاف أربعة جداول. يحدد [النموذج العام](DATABASE.md) نطاق الوحدات اللاحقة.
 
+## MVP V4 güncel şema
+
+Phase 17 doğrulamasında `sfi_v3` şeması sekiz migration ve 47 tablo içerir. Son migration `20261217103851_StoreSetupAndAdministrationV4`, `StoreSetupGrant` ve `StoreSettings` singleton tablolarını ekler. İkisi de `Id = 1` kısıtıyla korunur. Kurulum kodu hash ve süre ile sınırlıdır. Tüketim sonrası hash ve süre temizlenir. `StoreSettings` merkezi ad, logo ve sürümü saklar. Bu iki kayıt arasındaki bağlantı hizmetin kurulum kuralıyla sağlanır. [Güncel anahtar eki](diagrams/phase12/POSTGRESQL_KEYS.md).
+
 ## العلاقات المنفّذة
 
 ~~~mermaid

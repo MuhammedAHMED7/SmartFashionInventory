@@ -1,6 +1,6 @@
 # Phase tracker
 
-[MVP V3 with PostgreSQL and central API](MVP_V3_DRAFT.md) is student-approved. The student approved Phases 02 and 03 for their local test scopes. Independent Windows-device verification remains open, as documented in Phase 11. Earlier entries preserve historical checkpoints.
+Phase 00–17 local development results are student-approved. Current scope is academic finalization of MVP V4, with commercial development paused and no new phase. [Academic finalization report](ACADEMIC_FINALIZATION_REPORT.md). [MVP V3 with PostgreSQL and central API](MVP_V3_DRAFT.md) is student-approved. The student approved Phases 02 and 03 for their local test scopes. Independent Windows-device verification remains open, as documented in Phase 11. Earlier entries preserve historical checkpoints.
 
 | Phase | Status | Evidence / student approval |
 |---|---|---|
@@ -14,16 +14,16 @@
 | Phase 07 — Sales & Cashier | Closed (selective local verification) | V3-T18–T20, targeted barcode/receipt and directly affected regressions passed. [Phase 07 report](PHASE_07_REPORT.md). |
 | Phase 08 — Notifications & Reports | Closed (selective local verification) | V3-T21–T22, DevExpress and seven directly affected regressions passed. [Phase 08 report](PHASE_08_REPORT.md). |
 | Phase 09 — Crimson Noir UI/UX | Closed (selective local verification) | V3-T23–T24 and directly affected Windows UI checks passed. [Report](PHASE_09_REPORT.md) · [Screenshots](screenshots/phase09/README.md). |
-| Phase 10 — Gemini AI | Implemented (selective local verification) | **5 PASS / 0 FAIL / 0 SKIP** across targeted xUnit runs. Real Google Gemini **NOT RUN**, server key unavailable. [Report](PHASE_10_REPORT.md) · [Mock-based WinForms screenshots](screenshots/phase10/README.md). |
+| Phase 10 — Gemini AI | Approved (local scope) | **5 PASS / 0 FAIL / 0 SKIP** across targeted xUnit runs. Real Google Gemini **NOT RUN**, server key unavailable. [Report](PHASE_10_REPORT.md) · [Mock-based WinForms screenshots](screenshots/phase10/README.md). |
 | Phase 11 — Testing & Optimization | Approved (local scope) | Final xUnit regression **30 PASS / 0 FAIL / 0 SKIP**, PostgreSQL outage recovery, six encrypted restore exercises and Windows UI evidence. Live Gemini, physical second device and isolated Visual Studio F5 are NOT RUN. DX1000 blocks redistribution. [Report](PHASE_11_REPORT.md). |
-| Phase 12 — Final Delivery | Academic package verified locally, awaiting student review | V3-T28 selective xUnit **1 PASS / 0 FAIL / 0 SKIP**. Independent synthetic PostgreSQL fixture, standalone HTTPS and actual seven Windows role panels verified. Live Gemini, two physical devices, Windows Service and physical peripherals remain NOT RUN. DevExpress DX1000 remains open for redistribution. [Report](PHASE_12_REPORT.md). |
+| Phase 12 — Final Delivery | Approved (local scope) | V3-T28 selective xUnit **1 PASS / 0 FAIL / 0 SKIP**. Independent synthetic PostgreSQL fixture, standalone HTTPS and actual seven Windows role panels verified. Live Gemini, two physical devices, Windows Service and physical peripherals remain NOT RUN. DevExpress DX1000 remains open for redistribution. [Report](PHASE_12_REPORT.md). |
 
 | Phase 13 — First Run Setup & Store Administration | Approved (local scope) | [Phase 13 report](PHASE_13_REPORT.md). |
 | Phase 14 — Professional Desktop Experience | Approved (local scope) | [Phase 14 report](PHASE_14_REPORT.md). |
 | Phase 15 — Premium Crimson Noir Cream UI/UX | Approved (local scope) | [Phase 15 report](PHASE_15_REPORT.md). |
-| Phase 16 — Intelligent Retail AI System | Implemented (selective local verification) | **9 PASS / 0 FAIL / 0 SKIP** across the final targeted cases. Live Gemini **NOT RUN**, no authorized test key. [Report](PHASE_16_REPORT.md) · [Seven role screenshots](screenshots/phase16/README.md). |
+| Phase 16 — Intelligent Retail AI System | Approved (local scope) | **9 PASS / 0 FAIL / 0 SKIP** across the final targeted cases. Live Gemini **NOT RUN**, no authorized test key. [Report](PHASE_16_REPORT.md) · [Seven role screenshots](screenshots/phase16/README.md). |
 
-| Phase 17 — Final Optimization & Product Acceptance | Local acceptance verified, owner review pending | **43 distinct PASS / 0 outstanding FAIL / 0 SKIP** across the final scoped runs. Real store first run and independent restart PASS. Live Gemini, physical second device and distribution license pending. [Report](PHASE_17_REPORT.md). |
+| Phase 17 — Final Optimization & Product Acceptance | Approved (local scope) | **43 distinct PASS / 0 outstanding FAIL / 0 SKIP** across the final scoped runs. Real store first run and independent restart PASS. Live Gemini, physical second device and distribution license pending. [Report](PHASE_17_REPORT.md). |
 
 ## 2026-12-12 · Phase 00
 
@@ -243,3 +243,11 @@ For each later phase record the date, branch/base commit, changed files, decisio
 - Release Build **PASS**, 0 hata ve `DX1000`. İlk kapsamlı tur 33 PASS / 9 FAIL. Bağlantı kaynakları ve STA test süreci sorunları teşhis edilip yalnız dokuz başarısız vaka yeni izole oturumlarda tekrarlandı. **42 Release vakası PASS + önceki 1 ek kabul = 43 ayrı PASS, 0 açık FAIL, 0 SKIP**. Asistan bağlantı hatasından sonra tekrar deneme, dört eşzamanlı istemci ve 1200 SKU ölçümü, NuGet taraması ve sentetik 47 tablo yedek/geri yüklemesi doğrulandı.
 - Yerel `4.17.0` istemci ve API paketi hazır; kısayol güncellendi, `4.16.0` dosyaları korundu. [Nihai rapor](PHASE_17_REPORT.md) · [Gemini kurulumu](GEMINI_SETUP_TR_AR.md) · [Kanıtlar](screenshots/phase17/README.md)
 - **NOT RUN** gerçek Google anahtarlı deneme, fiziksel ikinci Windows cihazı, tam fiziksel DPI matrisi, yükseltilmiş Windows Service kurulumu ve imzalı dağıtım. DevExpress `DX1000` ticari dağıtım kabulünü engelliyor. Yerel sonuçlar ve kalan koşullar mağaza sahibinin kabulüne sunuluyor.
+
+## Academic finalization · MVP V4
+
+- Phase 00–17 local results are approved by the student. Commercial work is paused; no additional phase was created.
+- 4.17.1 local client and API publications, direct Windows shortcuts and a guarded local launcher were prepared. The previous 4.17.0 package remains preserved.
+- Selective verification: Release Build PASS (0 errors, DX1000), 2 xUnit PASS / 0 FAIL / 0 SKIP, launcher syntax and existing-server reuse PASS, actual updated WinForms connection screen PASS, read-only real-store PostgreSQL state PASS. Phase 17's 43 approved cases were retained without rerun.
+- Live Gemini NOT RUN pending a user-confirmed free project and private server key. Independent cold start of the newly published API NOT RUN (automatic process policy); second physical device NOT RUN. No paid service or redistribution was authorized.
+- The source ZIP was validated (446 tracked files, five projects, CRC, safe configuration and secret-pattern checks). The academic source package and technical guide are separate from the future coursework report and presentation. [Academic finalization report](ACADEMIC_FINALIZATION_REPORT.md).

@@ -150,3 +150,7 @@ Bu liste Phase 12 için ayrı kurulan PostgreSQL veritabanında `pg_constraint` 
 - `CREATE UNIQUE INDEX "UX_UserPermissions_OpenGlobal" ON sfi_v3."UserPermissions" USING btree ("UserId", "PermissionId") WHERE (("RevokedAt" IS NULL) AND ("LocationId" IS NULL))`
 - `CREATE UNIQUE INDEX "UX_UserPermissions_OpenLocation" ON sfi_v3."UserPermissions" USING btree ("UserId", "PermissionId", "LocationId") WHERE (("RevokedAt" IS NULL) AND ("LocationId" IS NOT NULL))`
 - `CREATE UNIQUE INDEX "UX_Users_OnePrimaryManager" ON sfi_v3."Users" USING btree ("RoleId") WHERE ("RoleId" = 1)`
+
+## MVP V4 eki
+
+Phase 17 şemasında 47 tablo vardır. Phase 12 envanterindeki 45 tabloya `StoreSetupGrant` ve `StoreSettings` eklenmiştir. Her ikisi `Id` birincil anahtarını ve `Id = 1` singleton kısıtını taşır. Kurulum kaydı hash, geçerlilik ve tüketim durumunu birlikte doğrulayan check constraint içerir. Mağaza ayarı ad, sürüm ve logo sınırlarını denetler. İki kayıt arasında fiziksel FK bulunmaz. Kurulum hizmeti tutarlılığı işlem içinde yönetir.

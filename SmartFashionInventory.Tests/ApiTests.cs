@@ -14,6 +14,18 @@ namespace SmartFashionInventory.Tests;
 public sealed class ApiTests
 {
     [Fact]
+    public async Task AcademicLocalStartupRejectsRemoteDatabaseConfiguration()
+    {
+        await using var host = await TestApi.StartAsync("Development",
+            database: "Host=example.invalid;Database=sfi_v3_dev_local;Username=fixture;SSL Mode=VerifyFull",
+            settings: ["--AcademicLocalOnly=true", "--Notifications:WorkerEnabled=false"]);
+        Assert.False(Assert.IsType<DatabaseConfiguration>(host.Services.GetService(typeof(DatabaseConfiguration))).IsConfigured);
+        using var client = host.CreateClient();
+        using var ready = await client.GetAsync(ServiceHealth.ReadyPath);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, ready.StatusCode);
+    }
+
+    [Fact]
     public async Task KestrelServesHealthAndDevelopmentOpenApiWithoutExposingInventory()
     {
         await using var server = await TestApi.StartAsync("Development");
