@@ -11,7 +11,9 @@
 
 ### HTTP 403 erişim durumu
 
-Akademik son hazırlıkta yerel anahtar ve ücretsiz proje doğrulandı. Model listesi, model detayları ve token sayımı HTTP 200, gerçek içerik üretimi HTTP 403 döndürdü. Google AI Studio kullanım ekranında 403 Forbidden görüldü. Ayrıntılı denemelerde Google ücretsiz API katmanına uygunluk reddi bildirdi. Varsayılan ve ayrı akademik projede 3.5 Flash-Lite ile 3.1 Flash-Lite reddedildi. Faturalandırma kapalıyken ücretsiz API'ye uygun bir proje gereklidir. Sunucu bu durumu `ai_free_tier_unavailable` olarak ayrı bildirir. Uygun bir proje anahtarıyla seçici testi bir kez çalıştırın. [Google hata giderme](https://aistudio.google.com/docs/troubleshooting). Anahtarın kendisini veya sağlayıcı yanıt gövdelerini paylaşmayın.
+Önceki Google hesabında model listesi, model detayları ve token sayımı HTTP 200, gerçek içerik üretimi HTTP 403 döndürdü. Google AI Studio kullanım ekranında 403 Forbidden görüldü. Ayrıntılı denemelerde Google ücretsiz API katmanına uygunluk reddi bildirdi. Varsayılan ve ayrı akademik projede 3.5 Flash-Lite ile 3.1 Flash-Lite reddedildi. Faturalandırma kapalıyken ücretsiz API'ye uygun bir proje gereklidir. Sunucu bu durumu `ai_free_tier_unavailable` olarak ayrı bildirir. Uygun bir proje anahtarıyla seçici testi bir kez çalıştırın. [Google hata giderme](https://aistudio.google.com/docs/troubleshooting). Anahtarın kendisini veya sağlayıcı yanıt gövdelerini paylaşmayın.
+
+**Güncel akademik kabul:** Öğrencinin diğer Google hesabındaki uygun ücretsiz projede uygulamaya özel sunucu anahtarı oluşturuldu. Gemini 3.5 Flash-Lite ile gerçek beden sıralaması, yetkilendirilmiş HTTPS/PostgreSQL isteği, DevExpress Beden Rehberi ve perakende öneri seçimi canlı olarak başarılı. [Test raporu](ACADEMIC_FINALIZATION_REPORT.md) · [Gerçek WinForms kanıtı](screenshots/academic/real-gemini-size-guide.png). Anahtar yerel sunucu User Secrets deposunda saklanır.
 
 ### Sunucu yapılandırması ve davranış
 
