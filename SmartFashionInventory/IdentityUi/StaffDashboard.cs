@@ -34,7 +34,7 @@ internal sealed class StaffDashboard : CrimsonForm
     private Page? _current;
     private WorkspaceHome? _home;
     private bool _compact;
-    private bool? _preferredCompact;
+    private bool? _preferredCompact = DesktopAppearance.Current.Preferences.Compact;
     private bool _closed;
 
     public StaffDashboard()
@@ -65,15 +65,15 @@ internal sealed class StaffDashboard : CrimsonForm
         _shell.Controls.Add(sidebar, 0, 0);
 
         var work = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Margin = Padding.Empty };
-        work.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        work.RowStyles.Add(new RowStyle(SizeType.Absolute, CrimsonTheme.Pixels(this, 94)));
         work.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         work.Controls.Add(_content, 0, 1);
-        var header = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2, RowCount = 2,
+        var header = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = false, ColumnCount = 2, RowCount = 2,
             Padding = new Padding(16, 8, 12, 8), Margin = Padding.Empty };
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        header.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        header.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        header.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        header.RowStyles.Add(new RowStyle(SizeType.Absolute, CrimsonTheme.Pixels(this, 30)));
         CrimsonTheme.WithCard(header);
         var leading = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = true, Margin = Padding.Empty };
         _pageTitle.AutoSizeMode = LabelAutoSizeMode.Default;
@@ -83,6 +83,7 @@ internal sealed class StaffDashboard : CrimsonForm
         var controls = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = false, Margin = Padding.Empty };
         controls.Controls.AddRange([_mode, _inbox]);
         header.Controls.Add(controls, 1, 0);
+        _online.AutoSizeMode = LabelAutoSizeMode.Default;
         header.Controls.Add(_online, 1, 1);
         work.Controls.Add(header, 0, 0);
         _shell.Controls.Add(work, 1, 0);
@@ -113,7 +114,7 @@ internal sealed class StaffDashboard : CrimsonForm
         var employee = new Label
         {
             Text = $"Çalışan: {profile.DisplayName}   ·   {profile.Role.Name}   ·   {(sites.Length == 0 ? "Konum atanmamış" : string.Join("  ·  ", sites))}",
-            Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, AccessibleName = "Personel, rol ve çalışma konumu"
+            Dock = DockStyle.Fill, Height = 22, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, AccessibleName = "Personel, rol ve çalışma konumu"
         };
         var account = StaffUi.Button("Hesap");
         CrimsonTheme.WithButton(account, icon: "staff");
@@ -134,17 +135,24 @@ internal sealed class StaffDashboard : CrimsonForm
 
         bool Has(params string[] permissions) => profile.Permissions.Any(p => permissions.Contains(p));
         var home = Add("Ana Sayfa", "home", () => _home!);
+        Page? sales = null;
+        async Task StartSale(SizeGuideSelection? selection)
+        {
+            if (sales == null) return;
+            Navigate(sales);
+            if (sales.View is SalesWorkspace workspace) await workspace.StartSaleAsync(selection);
+        }
+        Func<SizeGuideSelection?, Task>? cart = Has(SalesPermissions.Sell) ? StartSale : null;
         if (Has(InventoryPermissions.CatalogRead))
-            Add("Ürünler", "catalog", () => new CatalogWorkspace(client, profile));
+            Add("Ürünler", "catalog", () => new CatalogWorkspace(client, profile, cart: cart));
         if (Has(InventoryPermissions.InventoryRead))
-            Add("Stok Yönetimi", "stock", () => new CatalogWorkspace(client, profile, stockFirst: true));
+            Add("Stok Yönetimi", "stock", () => new CatalogWorkspace(client, profile, stockFirst: true, cart: cart));
         if (Has(TransferPermissions.Request, TransferPermissions.Warehouse, TransferPermissions.Review))
             Add("Stok Talepleri", "transfer", () => new StockRequestsForm(client, profile));
         if (Has(PurchasePermissions.Manage, PurchasePermissions.Review, PurchasePermissions.Receive, PurchasePermissions.Decide))
             Add("Satın Alma", "purchase", () => new PurchaseWorkspace(client, profile));
         if (Has(PurchasePermissions.Manage))
             Add("Tedarikçiler", "purchase", () => new PurchaseWorkspace(client, profile, suppliersFirst: true));
-        Page? sales = null;
         if (Has(SalesPermissions.Sell, SalesPermissions.Checkout, SalesPermissions.Review, SalesPermissions.DecideReturn))
             sales = Add(Has(SalesPermissions.Checkout) ? "Kasa" : "Satışlar", "sale", () => new SalesWorkspace(client, profile));
         if (!Has(SalesPermissions.Sell) && Has(SalesPermissions.Checkout, SalesPermissions.Review, SalesPermissions.DecideReturn))
@@ -161,16 +169,30 @@ internal sealed class StaffDashboard : CrimsonForm
                 if (sellerPage.View is SalesWorkspace workspace) await workspace.OpenSizeGuideAsync();
             } : null;
         Add("Yapay Zekâ Asistanı", "assistant", () => new RetailAssistantForm(client, profile, openSizeGuide));
-        if (profile.Role.Code == "manager")
-            Add("Mağaza Ayarları", "settings", () => new StoreSettingsForm(client));
+        var store = profile.Role.Code == "manager"
+            ? Add("Mağaza Ayarları", "settings", () => new StoreSettingsForm(client)) : null;
         var checking = false;
         NoticeForm? noticeView = null;
         var notifications = Add("Bildirimler", "bell", () => noticeView = new NoticeForm(client, Refresh));
-        var settings = RailButton("Ayarlar", "settings");
-        settings.Click += (_, _) => { using var modal = new AppearanceForm(); modal.ShowDialog(this); };
-
-        var shortcuts = Shortcuts(profile.Role.Code, _pages);
-        _home = new WorkspaceHome(client, profile, Text, shortcuts.Select(page => (page.Title, page.Icon, (Action)(() => Navigate(page)))));
+        Add("Ayarlar", "settings", () => new PersonalSettings(profile, () => ChangePasswordAsync(client), Close,
+            read => { Navigate(notifications); noticeView?.SelectRead(read); },
+            store == null ? null : () => Navigate(store),
+            () => { _preferredCompact = DesktopAppearance.Current.Preferences.Compact; UpdateRail(); }));
+        var shortcuts = Shortcuts(profile.Role.Code, _pages)
+            .Select(page => (page.Title, page.Icon, (Action)(() => Navigate(page)))).ToList();
+        if (profile.Role.Code == "salesperson")
+        {
+            shortcuts.Clear();
+            if (cart != null) shortcuts.Add(("Yeni Satış", "sale", async () => await StartSale(null)));
+            if (_pages.FirstOrDefault(p => p.Title == "Ürünler") is { } products)
+                shortcuts.Add(("Ürün Ara", "catalog", () =>
+                {
+                    Navigate(products);
+                    if (products.View is CatalogWorkspace catalog) catalog.FocusSearch();
+                }));
+            if (openSizeGuide != null) shortcuts.Add(("Beden Rehberi", "shirt", async () => await openSizeGuide()));
+        }
+        _home = new WorkspaceHome(client, profile, Text, shortcuts);
         _inbox.Enabled = true;
         _inbox.Click += (_, _) => Navigate(notifications);
         var appearance = DesktopAppearance.Current;
@@ -211,7 +233,7 @@ internal sealed class StaffDashboard : CrimsonForm
             try
             {
                 var row = await client.GetAsync<NoticeDocument>($"/notifications/{id}/target");
-                if (!IsDisposed && Visible && FocusedOrChild() && _current != notifications)
+                if (appearance.Preferences.Toasts && !IsDisposed && Visible && FocusedOrChild() && _current != notifications)
                     _alerts.Show(this, "Bildirimler", row.Title);
             }
             catch (Exception) { }

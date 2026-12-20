@@ -15,3 +15,7 @@ public sealed record ReportPage(ReportRow[] Rows, int Total, int Page, int PageS
 public sealed record ReportMetric(string Label, long Value, bool Money = false);
 public sealed record TrendPoint(string Label, long Value);
 public sealed record OperationsDashboard(ReportMetric[] Metrics, ReportType[] Charts);
+
+public sealed record PopularItem(int Id, string Name, string Sku, long Units, long PriceKurus, bool HasImage);
+public sealed record WorkspaceOverview(ReportMetric[] Today, TrendPoint[] Week, TrendPoint[] Categories,
+    PopularItem[] Popular, string[] Activity);

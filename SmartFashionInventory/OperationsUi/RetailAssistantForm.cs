@@ -285,7 +285,7 @@ internal sealed class RetailAssistantForm : CrimsonForm
             if (_closed) return;
             stop.ThrowIfCancellationRequested();
             if (_question.Text.Trim() == text) _question.Text = "";
-            _fit = result.Fit;
+            if (result.Topic != "unknown") _fit = result.Fit;
             _preview(result.Table != null);
             var period = RangeText(result);
             _source.Text = $"{result.Title} · {result.Scope}\n{period}\n{result.Source.Replace("PostgreSQL · ", "")}";

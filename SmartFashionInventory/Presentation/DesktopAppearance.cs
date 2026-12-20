@@ -7,7 +7,8 @@ using SmartFashionInventory.Contracts;
 
 namespace SmartFashionInventory.Presentation;
 
-internal sealed record DesktopPreferences(string StoreName, bool Dark)
+internal sealed record DesktopPreferences(string StoreName, bool Dark, bool Compact = false,
+    bool LargeText = false, bool Toasts = true)
 {
     public const string ApplicationName = "SmartFashionInventory";
     public static DesktopPreferences Default { get; } = new(ApplicationName, false);
@@ -57,10 +58,12 @@ internal sealed class DesktopAppearance(string directory)
         return new Restore(previous);
     }
 
-    internal void SetDark(bool dark)
+    internal void SetDark(bool dark) => Update(Preferences with { Dark = dark });
+
+    internal void Update(DesktopPreferences preferences)
     {
-        Save(Preferences with { Dark = dark });
-        CrimsonTheme.Apply(dark);
+        Save(preferences);
+        CrimsonTheme.Apply(preferences.Dark);
     }
 
     internal void SetBrand(string name, string? logoFile, bool removeLogo)

@@ -150,7 +150,11 @@ internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct>
         fields.Add(show);
         void Wire(Control control)
         {
-            if (control != show) control.Click += (_, _) => select(row);
+            if (control != show)
+            {
+                control.Click += (_, _) => select(row);
+                control.DoubleClick += (_, _) => open(row);
+            }
             foreach (Control child in control.Controls) Wire(child);
         }
         Wire(frame);

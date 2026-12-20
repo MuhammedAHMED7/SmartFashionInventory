@@ -48,8 +48,13 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         DesktopLayout.StyleToolbar(filters);
     }
 
-    internal CatalogWorkspace(StaffApiClient client, StaffProfile profile, bool stockFirst = false) : this()
+    internal void FocusSearch() => _search.Focus();
+    private readonly Func<SalesUi.SizeGuideSelection?, Task>? _cart;
+
+    internal CatalogWorkspace(StaffApiClient client, StaffProfile profile, bool stockFirst = false,
+        Func<SalesUi.SizeGuideSelection?, Task>? cart = null) : this()
     {
+        _cart = cart;
         _client = client;
         _profile = profile;
         _search.Properties.NullValuePrompt = "Ürün adı veya SKU";
@@ -219,6 +224,7 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         if (view.Low) q.Add("low=true");
         else if (_stockState.Visible && _stockState.SelectedIndex > 0) q.Add(_stockState.SelectedIndex == 1 ? "low=true" : "low=false");
         if (view.Sort is not null) q.Add($"sort={view.Sort}&desc={view.Desc.ToString().ToLowerInvariant()}");
+        else if (view == _products && _type.SelectedIndex <= 0) q.Add("sort=collection");
         return "?" + string.Join('&', q);
     }
 
@@ -434,6 +440,7 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         Action<FlowLayoutPanel> commands, bool low, bool paginated)
     {
         public GridControl Grid { get; } = grid;
+        public Panel? Preview { get; set; }
         public GridView Rows { get; } = rows;
         public Func<string, Task<(Array, int)>> Read { get; } = read;
         public Action<FlowLayoutPanel> Commands { get; } = commands;

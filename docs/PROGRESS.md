@@ -1,5 +1,17 @@
 # Phase tracker
 
+## 21 Aralık 2026 · Panel, ürünler ve ayarlar · 4.17.9
+
+[Değişiklikler, önce/sonra ekranları ve testler](PREMIUM_DASHBOARD_REPORT.md). Yedi rolü kapsayan seçici Windows, API ve izole PostgreSQL senaryosu 1 PASS / 0 FAIL / 0 SKIP. Release derlemesi 0 hata, DX1000 sürüyor. 1366×768 açık ve 1920×1080 koyu yerleşim doğrulandı. Yerel API ve üç kısayol 4.17.9. Pro kısayolu iki kez açıldı. Fiziksel ikinci cihaz, tüm DPI kombinasyonları ve tam regresyon NOT RUN. Yeni aşama veya veri göçü yok.
+
+## 20 Aralık 2026 · Giriş ekranı · İstemci 4.17.8
+
+[Ekranlar ve testler](FINAL_CORRECTIONS_REPORT.md#4178) · 4 PASS, 0 FAIL, 0 SKIP. Karşılama ve giriş ekranları iki temada çalışıyor. Kıyafet hareketi ve duraklatma kare karşılaştırmasıyla doğrulandı. Yeni masaüstü kısayolu çalıştırıldı. Yerel API 4.17.7 korunuyor. DevExpress DX1000 devam ediyor.
+
+## 20 Aralık 2026 · Beden sohbeti ve reyon çeşitliliği · 4.17.7
+
+[Düzeltme ve test kanıtları](FINAL_CORRECTIONS_REPORT.md#4177). Yerel mağazada reyon başına 18 tür, 36 model ve 108 SKU bulunuyor. 324 SKU'nun 323'ü aktif. Şifreli yedek, kopyada prova, ikinci çalıştırma ve 822 hareketin bakiye kontrolü tamamlandı. Hedefli xUnit sonuçları 16 PASS / 0 FAIL / 0 SKIP. Yeni istemci ve API masaüstünde doğrulandı. Giriş tasarımı yalnızca önizleme olarak hazırlandı ve uygulamaya alınmadı. Yeni aşama açılmadı.
+
 ## 20 Aralık 2026 · Kullanıcı kabul düzeltmeleri · 4.17.6
 
 Yeni aşama açılmadı. [Sonuçlar ve görseller](FINAL_CORRECTIONS_REPORT.md). Fashion mağazasında 72 model, 179 aktif SKU ve 180 görsel, 100 tamamlanmış satış, 30 iade, 15 rezerve ve 5.748 kullanılabilir adet doğrulandı. Önceki yönetici, arşiv durumu, kasa talebi ve ayrı demo korundu. İzole prova ve şifreli yedekten sonra tek seferlik aktarım uygulandı.

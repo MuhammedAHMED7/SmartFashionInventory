@@ -22,6 +22,31 @@ namespace SmartFashionInventory.Tests;
 public sealed partial class StaffWinFormsTests
 {
     private const string FitQuery = "Benim boyum 185 cm ve kilom 80 kg. Benim için hangi beden uygun gelir?";
+    private const string CustomerFit = "Benim boyum 160 ve 60kiloyum bana hangi beden uyummlu olur";
+
+    [Theory]
+    [InlineData("pantolun", "Pantolon", true)]
+    [InlineData("Pantalon için", "Pantolon", true)]
+    [InlineData("bol pantolun", "Bol Pantolon", true)]
+    [InlineData("kot pantolon", "Kot Pantolon", true)]
+    [InlineData("sort", "Şort", true)]
+    [InlineData("Eşofman altı", "Eşofman Altı", true)]
+    [InlineData("T-shirt", "Tişört", false)]
+    [InlineData("sweatshirt", "Sweatshirt", false)]
+    [InlineData("tshirt", "Tişört", false)]
+    [InlineData("Kapusonlu sweatshirt", "Kapüşonlu Sweatshirt", false)]
+    [InlineData("gomlek", "Gömlek", false)]
+    public void GarmentReply(string reply, string garment, bool lower)
+    {
+        Assert.Equal("guide", RetailTopics.Match(CustomerFit)?.Code);
+        var prior = FitConversation.Parse(RetailTopics.Normalize(CustomerFit), null);
+        var text = RetailTopics.Normalize(reply);
+        Assert.True(FitConversation.FollowUp(text));
+        var fit = FitConversation.Parse(text, prior);
+        Assert.Equal(new FitContext(160,60,garment),fit);
+        Assert.Equal(lower,FitConversation.IsLower(garment));
+        Assert.Equal(fit with { Waist = 74 }, FitConversation.Parse("bel çevrem 74 cm",fit));
+    }
 
     [Theory]
     [InlineData(FitQuery, "guide")]
@@ -129,9 +154,21 @@ public sealed partial class StaffWinFormsTests
                     var catalog = await VisibleWorkspaceAsync<CatalogWorkspace>(window);
                     await EventuallyAsync(() => Elements(catalog).OfType<GridControl>().Any(g => g.Visible && g.DataSource is CatalogProduct[] {Length:>2}),"grid");
                     var grid = Elements(catalog).OfType<GridControl>().First(g=>g.Visible && g.DataSource is CatalogProduct[]);
+                    Field<SimpleButton>(catalog,"Erkek kategorisi").PerformClick();
+                    await EventuallyAsync(() => grid.DataSource is CatalogProduct[] rows && rows.Length > 0 &&
+                        rows.All(r => r.Category == "Erkek"), "men's department");
+                    var visible = (CatalogProduct[])grid.DataSource;
+                    var types = await db.Products.Where(p=>p.Category.Name=="Erkek" && p.IsActive)
+                        .Select(p=>p.ProductType).Distinct().CountAsync();
+                    Assert.Equal(types, visible.Take(types).Select(p=>p.ProductType).Distinct().Count());
                     var view = (GridView)grid.MainView;
-                    grid.Focus();
+                    await EventuallyAsync(() =>
+                    {
+                        window.Activate();
+                        return grid.CanFocus && grid.Focus() && grid.ContainsFocus;
+                    }, "catalog focus");
                     view.FocusedRowHandle = 0;
+                    Assert.True(grid.ContainsFocus);
                     SendKeys.SendWait("{DOWN}");
                     await EventuallyAsync(() => view.FocusedRowHandle==1,"keyboard");
                     var toggle = Field<SimpleButton>(catalog,"Ürün görünümünü değiştir");
@@ -173,6 +210,18 @@ public sealed partial class StaffWinFormsTests
                 await EvidenceAsync(gallery,"fit-"+i,window);
                 Click(chat,"Yeni Sohbet");
                 Assert.DoesNotContain("185 cm",await Ask("Gömlek."));
+                if(i==3)
+                {
+                    Click(chat,"Yeni Sohbet");
+                    Assert.Contains("Hangi tür",await Ask(CustomerFit));
+                    var trousers = await Ask("pantolun");
+                    Assert.Contains("160 cm ve 60 kg için pantolon",trousers);
+                    Assert.Contains("Bel çevrenizi",trousers);
+                    Assert.DoesNotContain("Hangi konuyu inceleyelim",trousers);
+                    Assert.False(Button(chat,"PDF Olarak Kaydet").Enabled);
+                    await EvidenceAsync(gallery,"trousers",window);
+                    Assert.Contains("Ölçünüzü markanın beden tablosuyla",await Ask("Bel çevrem 74 cm"));
+                }
                 if(i==0)
                 {
                     await Ask("Bu ay en çok hangi ürünler satıldı?");

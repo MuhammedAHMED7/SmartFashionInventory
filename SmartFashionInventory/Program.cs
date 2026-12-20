@@ -39,6 +39,7 @@ internal static class Program
                 MaxResponseContentBufferSize = 16_384
             };
             using var desktop = new ServerConnectionForm(new DesktopApiClient(httpClient), new StaffApiClient(httpClient, assistantHttp));
+            desktop.WindowState = FormWindowState.Maximized;
             using var store = showcase ? new ShowcaseSession() : null;
             if (store is not null) desktop.UseShowcase(store);
             Application.Run(desktop);

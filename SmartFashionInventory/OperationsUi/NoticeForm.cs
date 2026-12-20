@@ -13,6 +13,7 @@ namespace SmartFashionInventory.OperationsUi;
 
 internal sealed class NoticeForm : CrimsonForm
 {
+    internal void SelectRead(bool read) => _mode.SelectedIndex = read ? 2 : 1;
     private readonly StaffApiClient? _client;
     private readonly Action? _changed;
     private readonly GridControl _grid = new() { Dock = DockStyle.Fill, AccessibleName = "Bildirim Listesi" };
@@ -107,6 +108,7 @@ internal sealed class NoticeForm : CrimsonForm
     private StaffApiClient Client => _client!;
     private async Task LoadPageAsync()
     {
+        var filter = _mode.SelectedIndex;
         var args = new List<string> { $"page={_page}" };
         if (_mode.SelectedIndex > 0) args.Add(_mode.SelectedIndex == 1 ? "unread=true" : "unread=false");
         if (_search.Text.Trim() is { Length: > 0 } search) args.Add("q=" + Uri.EscapeDataString(search));
@@ -114,6 +116,8 @@ internal sealed class NoticeForm : CrimsonForm
         if (_from.EditValue is DateTime from) args.Add("from=" + Uri.EscapeDataString(new DateTimeOffset(from.Date).ToString("O")));
         if (_to.EditValue is DateTime to) args.Add("until=" + Uri.EscapeDataString(new DateTimeOffset(to.Date.AddDays(1)).ToString("O")));
         var result = await Client.GetAsync<PageResult<NoticeRow>>("/notifications?" + string.Join('&', args));
+        if (IsDisposed) return;
+        if (filter != _mode.SelectedIndex) { _page = 1; await LoadPageAsync(); return; }
         _total = result.Total;
         _grid.DataSource = result.Items.Select(n => new DisplayRow(n.Id, n.Title, KindLabel(n.Kind),
             Level(n.Level), n.CreatedAt.ToLocalTime(), n.ReadAt is null ? "Okunmadı" : "Okundu", n.Body)).ToArray();

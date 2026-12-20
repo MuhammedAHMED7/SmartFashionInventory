@@ -15,9 +15,9 @@ internal sealed class ServerConnectionForm : CrimsonForm
     private readonly StaffApiClient? _staff;
     private readonly System.Windows.Forms.Timer _retry = new();
     private readonly CancellationTokenSource _closing = new();
-    private readonly SimpleButton _personnel = StaffUi.Button("Personel Girişi", primary: true);
-    private readonly SimpleButton _management = StaffUi.Button("Yönetim Girişi");
-    private readonly SimpleButton _setup = StaffUi.Button("İlk Kurulum", primary: true);
+    private readonly EntryAction _personnel = new("Personel Girişi", EntryIcon.Person);
+    private readonly EntryAction _management = new("Yönetim Girişi", EntryIcon.Shield);
+    private readonly EntryAction _setup = new("İlk Kurulum", EntryIcon.Continue);
     private readonly LabelControl _status = CrimsonTheme.Label("Hazırlanıyor…", CrimsonTheme.Strong);
     private readonly LabelControl _detail = CrimsonTheme.Label("", muted: true);
     private readonly System.Windows.Forms.ProgressBar _loading = new()
@@ -28,10 +28,10 @@ internal sealed class ServerConnectionForm : CrimsonForm
         Visible = false,
         TabStop = false
     };
-    private readonly SimpleButton _checkButton = StaffUi.Button("Yeniden Dene");
-    private readonly SimpleButton _register = StaffUi.Button("Kaydol");
-    private readonly SimpleButton _recover = StaffUi.Button("Şifremi Unuttum");
-    private readonly ToolTip _tips = new();
+    private readonly EntryAction _checkButton = new("Yeniden Dene", EntryIcon.Continue);
+    private readonly EntryAction _register = new("Kaydol");
+    private readonly EntryAction _recover = new("Şifremi Unuttum");
+    private readonly EntryScene _scene;
     private bool _closed;
     private bool _busy;
     private bool _inDialog;
@@ -45,6 +45,7 @@ internal sealed class ServerConnectionForm : CrimsonForm
     internal void UseShowcase(ShowcaseSession session)
     {
         _showcase = session;
+        _scene.MoveAction(_personnel,500);
         StaffUi.Fill(_demoRole, ["Mağaza Yöneticisi", "Yönetici Yardımcısı", "Reyon Sorumlusu", "Satış Danışmanı",
             "Kasiyer", "Depo Sorumlusu", "Satın Alma Görevlisi"]);
         _demoRole.SelectedIndex = 0;
@@ -54,41 +55,22 @@ internal sealed class ServerConnectionForm : CrimsonForm
 
     public ServerConnectionForm()
     {
-        var layout = DesktopLayout.Entry(this, "Hoş Geldiniz", "Çalışma alanınıza giriş yapın.",
-            new Size(980, 560), new Size(710, 465));
+        _scene = new EntryScene(this, "Hoş Geldiniz");
         Text = "SmartFashionInventory Pro";
         StartPosition = FormStartPosition.CenterScreen;
-        layout.Add(_status);
-        layout.Add(_detail);
-        layout.Add(_loading);
-        layout.Add(_demoHint);
-        layout.Add(_demoRole);
-        _demoRole.Visible = false;
-        _loading.Height = 5;
-        _loading.MarqueeAnimationSpeed = 24;
-        foreach (var button in new[] { _personnel, _management, _setup, _checkButton })
-        {
-            layout.Add(button);
-            button.Height = 46;
-            button.AutoSize = false;
-        }
-        CrimsonTheme.WithButton(_personnel, true, "staff");
-        CrimsonTheme.WithButton(_management, icon: "settings");
-        var entryActions = StaffUi.Actions(layout);
-        var connectionActions = StaffUi.Actions(layout);
-        var exit = StaffUi.Button("Çıkış");
-        exit.Click += (_, _) => Close();
+        _scene.Place(_personnel,46,394,502,86);
+        _scene.Place(_management,46,500,502,86);
+        _scene.Place(_register,66,608,180,62);
+        _scene.Place(_recover,254,608,301,62);
+        _scene.Place(_status,34,365,526,95);
+        _scene.Place(_detail,34,462,526,84);
+        _scene.Place(_loading,85,490,424,9);
+        _scene.Place(_setup,46,565,502,86);
+        _scene.Place(_checkButton,46,565,502,86);
+        _scene.Place(_demoHint,38,361,518,60);
+        _scene.Place(_demoRole,46,426,502,64);
         _checkButton.AccessibleDescription = "Mağaza bağlantısını yeniden denetler.";
-        CrimsonTheme.WithButton(_setup, true, "settings");
-        CrimsonTheme.WithButton(_checkButton, icon: "refresh");
-        var theme = new SimpleButton
-        {
-            Size = new Size(CrimsonTheme.ActionHeight, CrimsonTheme.ActionHeight),
-            Margin = new Padding(0, 0, CrimsonTheme.Gap, CrimsonTheme.Unit)
-        };
-        DesktopLayout.BindThemeButton(theme, this, _tips);
-        connectionActions.Controls.AddRange([theme, exit]);
-        entryActions.Controls.AddRange([_register, _recover]);
+
         _register.Click += async (_, _) => await RegisterAsync();
         _recover.Click += (_, _) => StaffLoginForm.RecoveryHelp(this);
         ApplyEntry(null);
@@ -96,7 +78,6 @@ internal sealed class ServerConnectionForm : CrimsonForm
         _management.Click += async (_, _) => await OpenLoginAsync(management: true);
         _setup.Click += async (_, _) => await OpenSetupAsync();
         AcceptButton = _checkButton;
-        CancelButton = exit;
     }
 
     public ServerConnectionForm(DesktopApiClient client, StaffApiClient staff) : this()
@@ -143,7 +124,7 @@ internal sealed class ServerConnectionForm : CrimsonForm
         _checkButton.Enabled = false;
         if (showProgress || _lastStoreState is null && !_checkButton.Visible)
         {
-            _loading.Visible = true;
+            if (_lastStoreState != StoreSetupState.Ready) _loading.Visible = true;
             DesktopLayout.Status(_status, "Hazırlanıyor…", Tone.Info);
             _detail.Text = "";
         }
@@ -235,6 +216,7 @@ internal sealed class ServerConnectionForm : CrimsonForm
         _personnel.Enabled = _management.Enabled = _register.Enabled = _recover.Enabled = ready;
         _personnel.Visible = _management.Visible = _register.Visible = _recover.Visible = ready;
         _checkButton.Visible = false;
+        _scene.Connected(ready);
         _setup.Enabled = _setup.Visible = state == StoreSetupState.Required && _showcase is null;
         _demoHint.Visible = _demoRole.Visible = ready && _showcase is not null;
         if (ready && _showcase is not null)
@@ -316,7 +298,6 @@ internal sealed class ServerConnectionForm : CrimsonForm
         {
             _closed = true;
             _retry.Dispose();
-            _tips.Dispose();
             _closing.Cancel();
             _closing.Dispose();
         }

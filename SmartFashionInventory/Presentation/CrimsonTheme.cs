@@ -30,6 +30,8 @@ internal static class CrimsonTheme
     internal static readonly Color SidebarMuted = Hex(0xC5B8AA);
     internal static readonly Color SidebarSelected = Maroon;
     internal static readonly Color SidebarHover = Hex(0x383032);
+    private static readonly Font LargeBody = new("Segoe UI", 11f);
+    private static readonly Font LargeStrong = new("Segoe UI", 11f, FontStyle.Bold);
     internal static readonly Font Caption = new("Segoe UI", 9f);
     internal static readonly Font Body = new("Segoe UI", 10f);
     internal static readonly Font Strong = new("Segoe UI", 10f, FontStyle.Bold);
@@ -204,7 +206,9 @@ internal static class CrimsonTheme
 
     private static void StyleButton(SimpleButton button, DesignStyle style, CrimsonPalette p)
     {
-        button.Appearance.Font = style.Primary || style.Selected ? Strong : Body;
+        var bold = style.Primary || style.Selected;
+        button.Appearance.Font = style.Rail && DesktopAppearance.Current.Preferences.LargeText
+            ? (bold ? LargeStrong : LargeBody) : (bold ? Strong : Body);
         var back = style.Rail ? style.Selected ? SidebarSelected : p.Sidebar : style.Primary ? Crimson : p.Card;
         var fore = style.Rail || style.Primary ? Ivory : p.Text;
         Paint(button.Appearance, back, fore);
@@ -245,7 +249,10 @@ internal static class CrimsonTheme
     {
         var p = Palette;
         view.OptionsView.EnableAppearanceEvenRow = true;
-        view.RowHeight = Pixels(view.GridControl, RowHeight);
+        var large = DesktopAppearance.Current.Preferences.LargeText;
+        view.RowHeight = Pixels(view.GridControl, view.Columns["HasImage"] != null ? 54 : large ? 40 : RowHeight);
+        view.Appearance.Row.Font = large ? LargeBody : Body;
+        view.Appearance.EvenRow.Font = view.Appearance.Row.Font;
         view.ColumnPanelRowHeight = Pixels(view.GridControl, RowHeight);
         view.Appearance.HeaderPanel.Font = Strong;
         Paint(view.Appearance.HeaderPanel, p.Raised, p.Text);
@@ -272,13 +279,13 @@ internal static class CrimsonTheme
             if (e.Column.FieldName is not ("Status" or "State" or "Level" or "Read" or "LowStock" or "Active")) return;
             var tone = e.Column.FieldName switch
             {
-                "LowStock" => e.CellValue is true ? Tone.Danger : Tone.Success,
+                "LowStock" => e.CellValue is null ? Tone.Neutral : e.CellValue is true ? Tone.Danger : Tone.Success,
                 "Active" => e.CellValue is true ? Tone.Success : Tone.Warning,
                 _ => StatusTone(e.DisplayText)
             };
             var label = e.Column.FieldName switch
             {
-                "LowStock" => e.CellValue is true ? "Kritik" : "Normal",
+                "LowStock" => e.CellValue is null ? "—" : e.CellValue is true ? "Kritik" : "Normal",
                 "Active" => e.CellValue is true ? "Aktif" : "Pasif",
                 _ => view.GetRowCellDisplayText(e.RowHandle, e.Column)
             };
@@ -296,11 +303,11 @@ internal static class CrimsonTheme
             if (field is not ("Status" or "State" or "Level" or "Read" or "LowStock" or "Active")) return;
             var tone = field switch
             {
-                "LowStock" => e.CellValue is true ? Tone.Danger : Tone.Success,
+                "LowStock" => e.CellValue is null ? Tone.Neutral : e.CellValue is true ? Tone.Danger : Tone.Success,
                 "Active" => e.CellValue is true ? Tone.Success : Tone.Warning,
                 _ => StatusTone(e.CellValue?.ToString())
             };
-            e.Appearance.ForeColor = tone switch
+            e.Appearance.ForeColor = view.Columns["HasImage"] != null && e.RowHandle == view.FocusedRowHandle ? Color.White : tone switch
             {
                 Tone.Success => Palette.SuccessInk, Tone.Warning => Palette.WarningInk, Tone.Danger => Palette.DangerInk, _ => Palette.InfoInk
             };

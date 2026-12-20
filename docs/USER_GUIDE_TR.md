@@ -6,6 +6,8 @@
 2. Çalışan, **Kaydol** yoluyla adı, kullanıcı adı, parolası, talep ettiği görev ve konumu girer. Başvuru beklerken personel hesabı açılmaz. Yönetici **Yönetim Girişi** kullanır. İlk yönetici kurulumunu mağaza sahibi bir kez tamamlar. Kurulmuş mağazada **İlk Kurulum** görünmez.
 3. İşiniz bitince oturumu kapatın. Askıya alınan hesapla işlemler devam etmez. Parolanızı veya kurtarma kodunuzu paylaşmayın.
 
+Sağ üstteki ay veya güneş simgesi temayı değiştirir ve seçiminizi kaydeder. Duraklatma düğmesi kıyafet hareketini durdurur. Windows hareket efektleri kapalıysa arka plan sabit kalır. Girişten geri dönmek için ok düğmesini veya Escape tuşunu kullanın.
+
 **Şifremi Unuttum** güvenli kurtarma yolunu açıklar. Çalışan mağaza yöneticisine, mağaza sahibi yetkili sunucu görevlisine başvurur. Kod ve parola yalnız korumalı kurtarma ekranında girilir.
 
 ![Karşılama](screenshots/refinement/welcome.png)
@@ -32,7 +34,9 @@ Ekranlar rol, etkin izin ve konuma göre açılır. Ürün adı ile varyantın S
 
 ## Ürün arama, onaylar ve sohbet
 
-- **Fashion** mağazasındaki akademik ürünleri **AKD-** koduyla ayırt edebilirsiniz. Bunların satışları, iadeleri ve stokları rapor toplamlarına dahildir. Ayrı demo mağazası da korundu.
+- **Fashion** mağazasındaki akademik ürünleri **AKD-** ve **AKD2-** kodlarıyla ayırt edebilirsiniz. Bunların satışları, iadeleri ve stokları rapor toplamlarına dahildir. Ayrı demo mağazası da korundu.
+- Ürünler bölümünde reyonunuzu seçin. Kartlarda farklı türler önce gösterilir. Belirli bir tür için alt kategoriden seçim yapıp **Ara / Filtrele** düğmesine basın. **Temizle** ile eski filtreleri kaldırabilirsiniz.
+- Beden danışmanlığında boy ve kilonuzu verdikten sonra giysi türünü, örneğin **Bol pantolon** yazın. Devamında **Bel çevrem 74 cm** gibi bir bilgi ekleyebilirsiniz. Başka müşteriye geçerken **Yeni Sohbet** seçin.
 - Yönetici hesabında kartın fotoğrafına veya metnine tıklayarak seçim yapın. Seçili kartta kırmızı çerçeve ve onay işareti vardır. Tabloda ok tuşlarıyla seçimi taşıyabilirsiniz.
 - **Ürün Ekle** ile yeni SKU kaydedin. **Varyant Ekle** aynı modelden başlar. **Ürün Türü** alt kategoridir. Fiyatlar TL olarak girilir. PNG görseller en fazla 1 MB olabilir. Detaylar daha büyük fotoğraf gösterir.
 - **Ürün Sil** ve **Varyant Sil** yalnızca seçili SKU'yu hedefler. Kullanılmamış bir SKU'ya bağlı görsel varsa önce **Görsel Kaldır** ile ayrıca doğrulayın. Geçmişi olan üründe **Arşivle / Etkinleştir** kullanın.
@@ -46,9 +50,17 @@ Ekranlar rol, etkin izin ve konuma göre açılır. Ürün adı ile varyantın S
 
 - **Bildirimler** merkezinde olayları açın ve okundu işaretleyin. Bağlantı geri geldiğinde merkezde saklanmış olaylar yeniden görüntülenebilir.
 - **Raporlar** ve **Ana Sayfa** bölümünde erişiminize uygun konum ve tarih aralığını seçin. Sunulan Excel/PDF dışa aktarma işlemleri de aynı yetki kapsamına tabidir.
-- **Ayarlar** bölümünde açık veya koyu temayı seçin. Yetkili yönetici mağaza adını ve logosunu **Mağaza Ayarları** üzerinden merkezi olarak düzenleyebilir.
+- **Ayarlar** içinde açık veya koyu temayı, dar menüyü, tablo ve menü yazı boyutunu, açılır bildirimleri seçip **Ayarları Kaydet** düğmesine basın. Bu tercihler aynı Windows kullanıcısı için saklanır. **Okunmuş** ve **Okunmamış** bildirimleri ayrı görüntüleyin. **Hesap ve Güvenlik** bölümünden şifre değiştirebilir veya oturumu kapatabilirsiniz. Yetkili yönetici mağaza adını ve logosunu **Mağaza Ayarları** üzerinden merkezi olarak düzenleyebilir.
 - Gemini anahtarı yalnızca sunucuya tanımlanır. Servis erişilemezse ekran durum bildirir. Ürün fiyatını, stok bilgisini ve son satış kararını uygulama kayıtlarından kontrol edin.
 
 ![Yapay zekâ beden rehberi, yerel kontrollü örnek](screenshots/phase10/recommendation-light.png)
 
 [Kurulum](SETUP_GUIDE_TR.md) · [Gemini kurulumu](GEMINI_SETUP_TR_AR.md) · [Canlı gösterim](DEMO_SCRIPT_TR.md)
+
+## Satış danışmanı paneli
+
+**Yeni Satış**, **Ürün Ara** ve **Beden Rehberi** mevcut işlemleri açar. Bugünkü satışlar tamamlanmış kendi fişlerinizdeki adet ve brüt tutardır. Dönem İstanbul saatine göredir. Henüz satış yoksa sıfır görürsünüz. Son 30 günün çok satanlarında güncel satış fiyatı görünür. Asistan önerisi yerel stok verilerini kullanır.
+
+**Ürünler** veya **Stok Yönetimi → Stok Durumu** satırına bir kez tıklayın. Kırmızı seçim ve sağda ürün bilgileri görünür. Ayrıntı penceresi için çift tıklayın veya Enter tuşuna basın. **Sepete Ekle** için yetkili konumda satılabilir stok gerekir. Sepeti açmak stoktan düşmez. Fiyat sütunu yatay kaydırmada sabittir.
+
+[Kısa personel kılavuzu](STAFF_GUIDE_TR.md) · [Panel değişiklikleri ve testler](PREMIUM_DASHBOARD_REPORT.md)

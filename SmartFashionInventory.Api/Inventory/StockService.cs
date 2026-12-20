@@ -16,6 +16,8 @@ internal sealed partial class CatalogService
         if (input.Low is bool low) values = values.Where(s => (s.OnHand - s.Reserved <= s.LowStockThreshold) == low);
         var ordered = input.Sort switch
         {
+            "price" => Sort(values, s => s.Product.SalePriceKurus, input.Desc == true),
+            "name" => Sort(values, s => s.Product.NameKey, input.Desc == true),
             "available" => Sort(values, s => s.OnHand - s.Reserved, input.Desc == true),
             "onHand" => Sort(values, s => s.OnHand, input.Desc == true),
             "location" => Sort(values, s => s.Location.Name, input.Desc == true),
@@ -181,9 +183,12 @@ internal sealed partial class CatalogService
 
     private uint Version(InventoryStock? stock) => stock is null ? 0 : db.Entry(stock).Property<uint>("Version").CurrentValue;
 
-    private static IQueryable<StockRow> StockProjection(IQueryable<InventoryStock> query) => query.Select(s =>
+    private IQueryable<StockRow> StockProjection(IQueryable<InventoryStock> query) => query.Select(s =>
         new StockRow(s.ProductId, s.Product.Sku, s.Product.Name, s.LocationId, s.Location.Name, s.OnHand, s.Reserved,
-            s.OnHand - s.Reserved, s.LowStockThreshold, s.OnHand - s.Reserved <= s.LowStockThreshold, EF.Property<uint>(s, "Version")));
+            s.OnHand - s.Reserved, s.LowStockThreshold, s.OnHand - s.Reserved <= s.LowStockThreshold, EF.Property<uint>(s, "Version"),
+            s.Product.SizeOption == null ? s.Product.Size : s.Product.SizeOption.Name,
+            s.Product.ColorOption == null ? s.Product.Color : s.Product.ColorOption.Name, s.Product.SalePriceKurus,
+            db.Set<ProductImage>().Any(i => i.ProductId == s.ProductId)));
 
     private Task<StockAdjustmentRow> AdjustmentByIdAsync(int id, CancellationToken stop) =>
         AdjustmentProjection(db.Set<InventoryAdjustment>().AsNoTracking().Where(a => a.Id == id)).SingleAsync(stop);

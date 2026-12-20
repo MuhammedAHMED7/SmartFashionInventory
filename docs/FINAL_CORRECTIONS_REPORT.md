@@ -1,5 +1,56 @@
 # Fashion mağazası · Son kullanıcı kabul düzeltmeleri
 
+<a id="4178"></a>
+## 4.17.8 · Crimson Noir Cream giriş ekranı
+
+20 Aralık 2026 · Windows masaüstü istemcisi. Karşılama ve personel/yönetici girişi aynı ortalanmış kartı, mağaza markasını ve iki stüdyo arka planını kullanıyor. Dört kıyafet ayrı hızlarda hareket ediyor. Windows hareket tercihi, duraklatma ve pencere durumu dikkate alınıyor. Giriş ekranında eski sol panel kaldırıldı. Kullanıcı adı, şifre ve eylemler gerçek DevExpress denetimleridir.
+
+- [Gündüz](screenshots/entry/day.png) · [Gece](screenshots/entry/maximized.png) · [Küçük pencere](screenshots/entry/small.png)
+- [Personel](screenshots/entry/staff.png) · [Yönetim](screenshots/entry/owner-full.png) · [Çevrimdışı](screenshots/entry/offline.png)
+
+**Uygulama.** Program.cs, ServerConnectionForm.cs ve IdentityUi/StaffEntryForms.cs yeni Presentation/EntryScene.cs ve EntryAction.cs bileşenlerini kullanır. Üç özgün PNG, istemci projesinde gömülü kaynaktır. Arka plan ve denetimler ayrı çizilir. İlk incelemede küçük pencerede örtülen uygulama adı ve yuvarlak düğmelerin köşeleri düzeltildi.
+
+**PASS** · Release derlemesi sıfır hata, DX1000 uyarısı. Dört hedefli xUnit testi geçti, başarısız ve atlanan test yok.
+
+| Test | Kapsam |
+|---|---|
+| EntryStudioAdaptsToThemesMotionAndReadiness | Gerçek WinForms penceresinde iki tema, hareket ve duraklatmada kare karşılaştırması, iki giriş yolu, Escape, geri dönüş, şifre maskeleme ve boş giriş. Yükleme, ilk kurulum, çevrimdışı durum ve yeniden deneme için benzetilmiş HTTP yanıtları |
+| EntryCredentialsUseExistingStaffAndOwnerRoutes | İzole PostgreSQL ve HTTPS API ile örnek personel ve yönetici oturumları, başarılı giriş sonrası parolanın temizlenmesi ve çıkış |
+| PremiumThemeSwitchesPersistAndKeepsEntryActionsReachableAtViewportBudgets | Tema kaydı, alanlar arasında odak geçişi, karşıtlık ve düğmelere erişim |
+| ConnectionActionsFitAtTheMinimumWindowSize | En küçük pencere sınırları |
+
+1366×768 ve 1920×1080 için %100, %125 ve %150 ölçeklere karşılık gelen pencere boyutları sınandı. **NOT RUN** · Fiziksel monitör ve Windows DPI ayarlarının değiştirilmesi, tam regresyon ve gerçek kullanıcıyla oturum açma.
+
+**Yayın.** İstemci 4.17.8 yerel değerlendirme dizinine kuruldu. SmartFashionInventory Pro kısayolunun dosya özeti kontrol edilip uygulama kısayoldan açıldı. Giriş seçenekleri hazır ve mevcut 4.17.7 API sağlık denetimi başarılı. Bu değişiklikte kullanıcı verileri, mağaza ayarları ve API sözleşmeleri değiştirilmedi. Geri dönüş için önceki istemci korunuyor. Gerektiğinde proje kökünden PowerShell ile `./tools/Manage-Desktop.ps1 -Action SelectVersion -Version 4.17.7 -LocalEvaluation` kullanılabilir.
+
+<a id="4177"></a>
+## 4.17.7 · Reyonlar ve beden takibi
+
+20 Aralık 2026 · Başlangıç sürümü `9e1f384`
+
+**Sohbet.** Kıyafet listesi yalnızca tam yazıma göre eşleştiği için “pantolun” bir önceki sorunun devamı sayılmıyordu. Tanınmayan yanıt da ölçüleri siliyordu. Sunucu Türkçe ve sade Latin yazımlarını, yaygın pantolon ve tişört yazım hatalarını, yeni ürün türlerini ve bel çevresini ayırt ediyor. İstemci açıklama gereken bir yanıtta ölçüleri koruyor. Yeni Sohbet geçmişi temizliyor. Gerçek satış danışmanı ekranında izole kullanıcıyla “Benim boyum 160 ve 60kiloyum bana hangi beden uyummlu olur” → “pantolun” → “Bel çevrem 74 cm” akışı doğrulandı. [Yerel yanıt](screenshots/corrections/trousers.png) yaklaşık S veya M önerdi. Kesin beden marka ve kalıba bağlıdır.
+
+**Katalog.** Önceki varsayılan ad sırası aynı ceketin farklı bedenlerini ilk satırlara yığıyordu. Ürünler ekranı artık seçili konum ve filtreler içindeki her aktif türden önce bir örnek listeliyor. Kullanıcı seçimiyle fiyat, ad ve SKU sırası korunuyor. [İzole Windows testi](screenshots/corrections/department.png) önceki altı türü taşıyan ayrı test mağazasında yapıldı.
+
+Her reyona 12 yeni tür eklendi. Üç özgün görsel sayfasından 36 model, her biri S, M, L, XL olmak üzere 144 görselli SKU hazırlandı. AKD2- kayıtları akademik örnektir. Her birine merkez depoda 8 ve ilgili reyonda 6 adet açılış hareketi işlendi. Şifreli PostgreSQL yedeği bellekte açılarak içerik özeti ve pg_restore ile doğrulandı. `tools/Add-FashionCollection.ps1` önce ayrı kopyada, sonra yerel Fashion mağazasında çalıştı. İkinci çalıştırmalar kayıt eklemedi. Günlük kullanımda yeniden çalıştırmayın.
+
+| Fashion | Önce | Sonra |
+|---|---:|---:|
+| Tür / reyon | 6 | 18 |
+| Model / reyon | 24 | 36 |
+| Toplam SKU / aktif | 180 / 179 | 324 / 323 |
+| Görsel | 180 | 324 |
+| Eldeki / rezerve / kullanılabilir | 5.763 / 15 / 5.748 | 7.779 / 15 / 7.764 |
+| Hareket / bakiye farkı | 534 / 0 | 822 / 0 |
+
+Önceki ürün, fotoğraf ve stok satırları karşılaştırıldı. 100 satışın sayısı ve brüt toplamı, tek yönetici ve arşiv durumu korundu. Mevcut rol ve konum denetimleri devam ediyor.
+
+**PASS** · Release derleme (DX1000 uyarısı sürüyor). İlk testlerde “tshirt” kuralının “sweatshirt” ile çakışması ve test penceresinin klavye odağı düzeltildi. Sonuçlar 11 GarmentReply, 4 CorrectionIntent ve 1 CorrectionWindows olmak üzere 16 PASS, 0 FAIL, 0 SKIP. Windows testinde reyon, gerçek kart ve tablo, klavye ve sohbet kontrol edildi. API ve istemci 4.17.7, canlılık ve hazırlık healthy. Önceki 4.17.6 yerel sürümü korunuyor. Eski sürümü seçmek eklenen verileri kaldırmaz.
+
+**NOT RUN** · Bu düzeltmede canlı Gemini çağrısı, tam regresyon, ikinci cihaz ve tüm DPI kombinasyonları tekrarlanmadı. Giriş tasarımı sadece öneridir. Giriş kodu değişmedi.
+
+## 4.17.6 · Önceki kabul kaydı
+
 20 Aralık 2026 · Windows · 4.17.6 · Başlangıç sürümü `beb5eb4`
 
 Bu kayıt akademik uygulamaya yapılan düzeltmeleri ve doğrulama kanıtlarını kapsar. Yeni aşama açılmadı. Dönem raporu ve sunum hazırlanmadı.

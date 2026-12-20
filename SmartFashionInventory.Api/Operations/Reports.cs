@@ -29,6 +29,8 @@ internal static class ReportEndpoints
     {
         var routes = app.MapGroup("/api/v1/reports").RequireAuthorization();
         routes.MapGet("/options", (HttpContext h, ReportService svc, CancellationToken stop) => svc.OptionsAsync(StaffEndpoints.Hash(h), stop));
+        routes.MapGet("/overview", (HttpContext h, ReportService svc, CancellationToken stop) =>
+            svc.OverviewAsync(StaffEndpoints.Hash(h), stop));
         routes.MapGet("/dashboard", (HttpContext h, ReportService svc, [AsParameters] ReportQuery q, CancellationToken stop) =>
             svc.DashboardAsync(StaffEndpoints.Hash(h), q, stop));
         routes.MapGet("/{report}", (HttpContext h, ReportService svc, string report, [AsParameters] ReportQuery q, CancellationToken stop) =>
@@ -221,8 +223,9 @@ internal sealed partial class ReportService(InventoryDbContext db, StaffIdentity
         if (!actor.IsOwner && actor.Profile.Permissions.Any(x => x is SalesPermissions.Sell or SalesPermissions.Checkout))
         {
             var sites = NoticePolicy.Scope(actor, SalesPermissions.Checkout);
+            var selling = NoticePolicy.Scope(actor, SalesPermissions.Sell);
             var requests = db.Set<SaleOrder>().Where(x => sites.Contains(x.LocationId) || x.SellerId == actor.User.Id &&
-                actor.Profile.Locations.Select(l => l.Id).Contains(x.LocationId));
+                selling.Contains(x.LocationId));
             if (q.LocationId is int location) requests = requests.Where(x => x.LocationId == location);
             metrics.Add(new("Kasada Bekleyen Talepler", await requests.CountAsync(x => x.Status == CheckoutState.Queued, stop)));
         }

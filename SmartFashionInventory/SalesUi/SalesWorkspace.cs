@@ -230,6 +230,16 @@ internal sealed partial class SalesWorkspace : CrimsonForm
         }
     }
 
+    internal async Task StartSaleAsync(SizeGuideSelection? selection)
+    {
+        try
+        {
+            if (_sites.Length == 0) _sites = await Client.GetAsync<WorkLocation[]>(Orders + "/locations");
+            if (!IsDisposed) await EditAsync(null, selection);
+        }
+        catch (Exception error) { if (!IsDisposed) StaffUi.Error(DialogOwner, error); }
+    }
+
     internal async Task OpenSizeGuideAsync()
     {
         if (_sites.Length == 0)

@@ -1,0 +1,55 @@
+BEGIN;
+SET LOCAL search_path=sfi_v3;
+SET LOCAL lock_timeout='4s';
+LOCK TABLE "Products", "InventoryStocks", "ProductImages" IN SHARE ROW EXCLUSIVE MODE;
+DO $$ BEGIN
+ IF NOT EXISTS(SELECT FROM "AuditLogs" WHERE "Action"='fashion-sample-v1')
+ OR EXISTS(SELECT FROM "Products" WHERE "StyleCode" LIKE 'AKD2-%')
+ OR EXISTS(SELECT FROM "AuditLogs" WHERE "Action"='fashion-collection-v2')
+ THEN RAISE EXCEPTION 'Unexpected store or duplicate collection'; END IF;
+END $$;
+
+CREATE TEMP TABLE collection(style text primary key, dept text, label text, title text, normalized text,
+ garment text, color text, price integer, image64 text);
+COPY collection FROM STDIN;
+{rows}
+\.
+INSERT INTO "Products" ("Sku","StyleCode","Name","NameKey","CategoryId","ProductType","Brand","BrandOptionId",
+ "Size","SizeOptionId","Color","ColorOptionId","PurchasePriceKurus","SalePriceKurus","CreatedAt","IsActive","Description")
+SELECT style||'-'||s."Name", style,title,normalized,c."Id",garment,b."Name",b."Id",
+ s."Name",s."Id",k."Name",k."Id",price*45,price*100,now(),true,'Akademik örnek · üst ve alt giyim'
+FROM collection
+JOIN "Categories" c ON c."Name"=label AND c."IsActive"
+JOIN "CatalogValues" b ON b."Kind"=1 AND b."Name"='Atlas' AND b."IsActive"
+JOIN "CatalogValues" s ON s."Kind"=2 AND s."Name" IN ('S','M','L','XL') AND s."IsActive"
+JOIN "CatalogValues" k ON k."Kind"=3 AND k."Name"=color AND k."IsActive"
+ORDER BY style, array_position(ARRAY['S','M','L','XL'],s."Name"::text);
+
+INSERT INTO "ProductImages" ("ProductId","Png")
+SELECT p."Id",decode(image64,'base64') FROM collection JOIN "Products" p ON p."StyleCode"=style;
+
+CREATE TEMP TABLE quantities AS
+SELECT p."Id" AS product, l."Id" AS site, 'collection:'||p."Sku"||':'||l."Code" AS ref,
+ CASE WHEN l."Code"='MERKEZ' THEN 8 ELSE 6 END AS qty
+FROM collection JOIN "Products" p ON p."StyleCode"=style
+JOIN "InventoryLocations" l ON l."Code" IN ('MERKEZ',dept||'-REYON');
+
+INSERT INTO "InventoryStocks" ("ProductId","LocationId","OnHand","Reserved","LowStockThreshold")
+SELECT product,site,0,0,3 FROM quantities;
+INSERT INTO "StockMovements" ("ProductId","LocationId","Reference","Kind","Before","Delta","After","OccurredAt")
+SELECT product,site,ref,1,0,qty,qty,now() FROM quantities;
+UPDATE "InventoryStocks" s SET "OnHand"=q.qty FROM quantities q
+ WHERE s."ProductId"=q.product AND s."LocationId"=q.site AND s."OnHand"=0;
+
+DO $$ BEGIN
+ IF (SELECT count(*) FROM "Products" WHERE "StyleCode" LIKE 'AKD2-%')<>144
+ OR (SELECT count(*) FROM "ProductImages" i JOIN "Products" p ON p."Id"=i."ProductId"
+    WHERE p."StyleCode" LIKE 'AKD2-%' AND length(i."Png") BETWEEN 1000 AND 1048576)<>144
+ OR (SELECT count(*) FROM quantities q JOIN "InventoryStocks" s ON s."ProductId"=q.product AND s."LocationId"=q.site
+   JOIN "StockMovements" m ON m."Reference"=q.ref AND m."ProductId"=q.product AND m."LocationId"=q.site
+   WHERE s."OnHand"=q.qty AND m."Delta"=q.qty AND s."Reserved"=0)<>288
+ THEN RAISE EXCEPTION 'Product, photo or movement count mismatch'; END IF;
+END $$;
+INSERT INTO "AuditLogs" ("Action","Reference","OccurredAt") VALUES ('fashion-collection-v2','AKD2 · 36 model, 144 SKU',now());
+SET CONSTRAINTS ALL IMMEDIATE;
+COMMIT;

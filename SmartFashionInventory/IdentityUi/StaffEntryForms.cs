@@ -18,42 +18,45 @@ internal sealed class StaffLoginForm : CrimsonForm
     {
         _client = client;
         _management = management;
-        var layout = DesktopLayout.Entry(this, management ? "Yönetim Girişi" : "Personel Girişi",
-            management ? "Mağaza yöneticisi hesabınızla giriş yapın." : "Çalışma alanınıza personel hesabınızla giriş yapın.",
-            new Size(900, 512), new Size(690, 440));
-        var username = StaffUi.Field(layout, "Kullanıcı Adı", max: 80);
-        var password = StaffUi.Field(layout, "Şifre", password: true, max: 128);
-        if (showcase is null) DesktopLayout.PasswordToggle(layout, password);
+        var scene = new EntryScene(this, management ? "Yönetim Girişi" : "Personel Girişi", login: true);
+        var username = new TextEdit { AccessibleName = "Kullanıcı Adı" };
+        username.Properties.MaxLength = 80;
+        var password = new TextEdit { AccessibleName = "Şifre" };
+        password.Properties.MaxLength = 128;
+        password.Properties.UseSystemPasswordChar = true;
+        scene.Place(CrimsonTheme.Label("Kullanıcı Adı"),46,232,502,45);
+        scene.Place(username,46,278,502,65);
+        scene.Place(CrimsonTheme.Label("Şifre"),46,349,502,45);
+        scene.Place(password,46,395,502,65);
+        if (showcase is null)
+        {
+            var toggle = new CheckEdit { Text = "Şifreyi göster", AccessibleName = "Şifreyi göster" };
+            toggle.CheckedChanged += (_,_) => password.Properties.UseSystemPasswordChar = !toggle.Checked;
+            scene.Place(toggle,46,470,245,47);
+            var recover = new EntryAction("Şifremi Unuttum");
+            recover.Click += (_,_) => RecoveryHelp(this);
+            scene.Place(recover,287,466,261,54);
+        }
         else
         {
             username.Text = showcase.Username;
             username.ReadOnly = true;
             password.Properties.NullValuePrompt = "Korumalı demo hesabı";
             password.ReadOnly = true;
-            layout.Add(CrimsonTheme.Label("Akademik demo · Örnek hesap", muted: true));
+            scene.Place(CrimsonTheme.Label("Akademik demo · Örnek hesap", muted: true),46,470,502,45);
         }
-        layout.Add(_feedback);
-        var actions = StaffUi.Actions(layout);
-        var enter = StaffUi.Button("Giriş Yap", primary: true);
-        actions.Controls.Add(enter);
+        scene.Place(_feedback,28,523,538,78);
+        var enter = new EntryAction("Giriş Yap", EntryIcon.Continue);
+        scene.Place(enter,46,608,502,81);
         enter.Click += async (_, _) => await LoginAsync(enter, username.Text, password, showcase);
         AcceptButton = enter;
         Shown += (_, _) => { if (showcase is null) username.Focus(); else enter.Focus(); };
-        var recover = StaffUi.Button("Şifremi Unuttum");
-        recover.Click += (_, _) => RecoveryHelp(this);
-        if (showcase is null) actions.Controls.Add(recover);
-        else recover.Dispose();
         if (!management && showcase is null)
         {
-            var register = StaffUi.Button("Kaydol");
+            var register = new EntryAction("Kaydol");
             register.Click += async (_, _) => await OpenRegistrationAsync(register);
-            actions.Controls.Add(register);
+            scene.Place(register,182,696,230,55);
         }
-
-        var back = StaffUi.Button("Geri");
-        back.DialogResult = DialogResult.Cancel;
-        actions.Controls.Add(back);
-        CancelButton = back;
         FormClosing += (_, args) =>
         {
             if (_signingIn && args.CloseReason == CloseReason.UserClosing)

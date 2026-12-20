@@ -15,6 +15,8 @@
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.13" />
     <ProjectReference Include="../SmartFashionInventory.Contracts/SmartFashionInventory.Contracts.csproj" />
     <EmbeddedResource Include="Assets/SmartFashionInventory.ico" LogicalName="Crimson.ico" />
+    <EmbeddedResource Include="Assets/Entry*.png" LogicalName="%(Filename).png" />
+    <EmbeddedResource Include="../docs/STAFF_GUIDE_TR.md" LogicalName="StaffGuide" />
     <InternalsVisibleTo Include="SmartFashionInventory.Tests" />
   </ItemGroup>
 

@@ -56,21 +56,15 @@ internal sealed partial class CatalogWorkspace
                     if (Selected<CatalogProduct>(view) is { } item) await ProposeAsync(item.Id, null, null);
                 });
         },
-        (nameof(CatalogProduct.Id), "Ürün No", null), (nameof(CatalogProduct.Name), "Ürün Adı", "name"),
-        (nameof(CatalogProduct.Sku), "SKU", "sku"), (nameof(CatalogProduct.Barcode), "Barkod", null),
+        (nameof(CatalogProduct.HasImage), "Fotoğraf", null), (nameof(CatalogProduct.SalePriceKurus), "Satış Fiyatı (₺)", "price"),
+        (nameof(CatalogProduct.Name), "Ürün Adı", "name"), (nameof(CatalogProduct.Sku), "SKU", "sku"),
+        (nameof(CatalogProduct.Size), "Beden", null), (nameof(CatalogProduct.Color), "Renk", null),
+        (nameof(CatalogProduct.Location), "Konum", null), (nameof(CatalogProduct.AvailableAtLocation), "Kullanılabilir", null),
+        (nameof(CatalogProduct.LowStock), "Stok Durumu", null), (nameof(CatalogProduct.Barcode), "Barkod", null),
         (nameof(CatalogProduct.Category), "Kategori", null), (nameof(CatalogProduct.Brand), "Marka", null),
-        (nameof(CatalogProduct.ProductType), "Ürün Türü", null), (nameof(CatalogProduct.Size), "Beden", null),
-        (nameof(CatalogProduct.Color), "Renk", null), (nameof(CatalogProduct.SalePriceKurus), "Satış Fiyatı", "price"),
-        (nameof(CatalogProduct.Active), "Aktif", null));
+        (nameof(CatalogProduct.ProductType), "Ürün Türü", null), (nameof(CatalogProduct.Active), "Aktif", null),
+        (nameof(CatalogProduct.Id), "Ürün No", null));
         _products = listing;
-        listing.Rows.OptionsSelection.EnableAppearanceFocusedCell = false;
-        listing.Rows.RowStyle += (_, e) =>
-        {
-            if (e.RowHandle < 0 || e.RowHandle != listing.Rows.FocusedRowHandle) return;
-            e.HighPriority = true;
-            e.Appearance.BackColor = Color.FromArgb(185, 28, 53);
-            e.Appearance.ForeColor = Color.White;
-        };
         void SelectItem(CatalogProduct item)
         {
             listing.Rows.FocusedRowHandle = listing.Rows.LocateByValue(nameof(CatalogProduct.Id), item.Id);
@@ -80,22 +74,19 @@ internal sealed partial class CatalogWorkspace
         {
             if (_productCards is { Visible: true }) _productCards.SelectProduct((listing.Rows.GetFocusedRow() as CatalogProduct)?.Id);
         };
-        var cards = new ProductCards(Client, SelectItem, async item =>
+        var cards = new ProductCards(Client, item => { SelectItem(item); Preview(listing, item); }, async item =>
         {
             SelectItem(item);
             await RunAsync(() => ProductDetailsAsync(item));
         }) { Dock = DockStyle.Fill, AutoScroll = true, Visible = false, AccessibleName = "Ürün Kartları" };
         _productCards = cards;
         listing.Grid.Parent!.Controls.Add(cards);
-        listing.Rows.CustomColumnDisplayText += (_, e) =>
-        {
-            if (e.Column.FieldName == nameof(CatalogProduct.SalePriceKurus) && e.Value is long amount)
-                e.DisplayText = Price(amount);
-        };
+        ConnectDetails(listing);
     }
 
-    private void AddStock(string title, bool low) =>
-        AddView<StockRow>(title, "/inventory/balances", low, (panel, view) =>
+    private void AddStock(string title, bool low)
+    {
+        var stock = AddView<StockRow>(title, "/inventory/balances", low, (panel, view) =>
         {
             if (Has(InventoryPermissions.Propose))
                 AddButton(panel, "Stok Düzeltme", async () =>
@@ -108,10 +99,15 @@ internal sealed partial class CatalogWorkspace
                     if (Selected<StockRow>(view) is { } item) await LimitAsync(item);
                 });
         },
-        (nameof(StockRow.Sku), "SKU", "sku"), (nameof(StockRow.Product), "Ürün Adı", null),
-        (nameof(StockRow.Location), "Konum", "location"), (nameof(StockRow.OnHand), "Mevcut Stok", "onHand"),
-        (nameof(StockRow.Reserved), "Rezerve Stok", null), (nameof(StockRow.Available), "Kullanılabilir Stok", "available"),
-        (nameof(StockRow.LowStockThreshold), "Kritik Stok Limiti", null), (nameof(StockRow.LowStock), "Stok Durumu", null));
+        (nameof(StockRow.HasImage), "Fotoğraf", null), (nameof(StockRow.SalePriceKurus), "Satış Fiyatı (₺)", "price"),
+        (nameof(StockRow.Product), "Ürün Adı", "name"), (nameof(StockRow.Sku), "SKU", "sku"),
+        (nameof(StockRow.Size), "Beden", null), (nameof(StockRow.Color), "Renk", null),
+        (nameof(StockRow.Location), "Konum", "location"), (nameof(StockRow.Available), "Kullanılabilir", "available"),
+        (nameof(StockRow.LowStock), "Stok Durumu", null), (nameof(StockRow.OnHand), "Mevcut Stok", "onHand"),
+        (nameof(StockRow.Reserved), "Rezerve Stok", null),
+        (nameof(StockRow.LowStockThreshold), "Kritik Stok Limiti", null));
+        ConnectDetails(stock);
+    }
 
     private void AddMovements()
     {
@@ -214,31 +210,6 @@ internal sealed partial class CatalogWorkspace
             item is null ? "/catalog/variants" : $"/catalog/variants/{item.Id}", dto);
         await ReloadAsync();
         status.Text = "Ürün kaydedildi.";
-    }
-
-    private async Task ProductDetailsAsync(CatalogProduct row)
-    {
-        var path = $"/catalog/variants/{row.Id}";
-        var loc = SelectedSite is int id ? $"?locationId={id}" : "";
-        var item = await Client.GetAsync<CatalogProduct>(path + loc);
-        using var editor = new StaffEditor("Ürün Detayları");
-        editor.ClientSize = new Size(610, 550);
-        editor.Fields.Add(new LabelControl { Text = item.Name, AutoSizeMode = LabelAutoSizeMode.Vertical });
-        editor.Fields.Add(new LabelControl { Text = $"Ürün No: {item.Id} · SKU: {item.Sku} · Model: {item.StyleCode}", AutoSizeMode = LabelAutoSizeMode.Vertical });
-        editor.Fields.Add(new LabelControl { Text = $"{item.Category} · {item.Brand} · {item.ProductType} · {item.Size} · {item.Color} · {Price(item.SalePriceKurus)}",
-            AutoSizeMode = LabelAutoSizeMode.Vertical });
-        editor.Fields.Add(new LabelControl { Text = $"Barkod: {item.Barcode ?? "—"} · {(item.Active ? "Aktif" : "Pasif")}", AutoSizeMode = LabelAutoSizeMode.Vertical });
-        editor.Fields.Add(new LabelControl { Text = $"Oluşturulma (UTC): {item.CreatedAt:u} · Güncelleme: {item.UpdatedAt:u}", AutoSizeMode = LabelAutoSizeMode.Vertical });
-        editor.Fields.Add(new LabelControl { Text = item.Description ?? "", AutoSizeMode = LabelAutoSizeMode.Vertical });
-        var picture = new PictureEdit { Height = 340, ReadOnly = true, AccessibleName = "Ürün Görseli" };
-        picture.Properties.SizeMode = DevExpress.XtraEditors.Controls.PictureSizeMode.Zoom;
-        using var stored = await ReadImageAsync(path, loc, item.HasImage);
-        using var placeholder = stored is null ? ProductPlaceholder() : null;
-        picture.Image = stored ?? placeholder;
-        if (stored is null) editor.Fields.Add(new LabelControl { Text = "Görsel bulunamadı." });
-        editor.Fields.Add(picture);
-        editor.Confirm(DialogOwner);
-        picture.Image = null;
     }
 
     private static Bitmap ProductPlaceholder()

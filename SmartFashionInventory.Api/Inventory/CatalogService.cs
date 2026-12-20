@@ -51,24 +51,41 @@ internal sealed partial class CatalogService(InventoryDbContext db, StaffIdentit
                 (s.OnHand - s.Reserved <= s.LowStockThreshold) == low));
         }
 
+        // Showcase one available catalog entry per type before listing the other sizes.
+        // Apply exactly the same site/role and search filters to the representatives.
+        var representatives = products.Where(p => p.IsActive).GroupBy(p => p.ProductType).Select(g => g.Min(p => p.Id));
         var ordered = input.Sort switch
         {
+            "collection" => products.OrderByDescending(p => representatives.Contains(p.Id)).ThenBy(p => p.Id),
             "price" => Sort(products, p => p.SalePriceKurus, input.Desc == true),
             "sku" => Sort(products, p => p.Sku, input.Desc == true),
             "updated" => Sort(products, p => p.UpdatedAt ?? p.CreatedAt, input.Desc == true),
             _ => Sort(products, p => p.NameKey, input.Desc == true)
         };
-        var stockSite = input.LocationId is int site && actor.Profile.Permissions.Contains(InventoryPermissions.InventoryRead) &&
-            (actor.IsOwner || actor.Scope(InventoryPermissions.InventoryRead).Contains(site)) ? site : (int?)null;
-        return await PageAsync(Project(ordered.ThenBy(p => p.Id), stockSite), input, stop);
+        var page = await PageAsync(Project(ordered.ThenBy(p => p.Id)), input, stop);
+        if (page.Items.Length == 0 || !actor.Profile.Permissions.Contains(InventoryPermissions.InventoryRead)) return page;
+        var visible = actor.Scope(InventoryPermissions.InventoryRead)
+            .Intersect(LocationScope(actor, InventoryPermissions.CatalogRead, input.LocationId)).ToArray();
+        var ids = page.Items.Select(p => p.Id).ToArray();
+        var balances = await db.Stocks.AsNoTracking().Where(s => visible.Contains(s.LocationId) && ids.Contains(s.ProductId))
+            .GroupBy(s => s.ProductId).Select(g => new
+            {
+                Id = g.Key, Quantity = g.Sum(s => s.OnHand - s.Reserved),
+                Low = g.Any(s => s.OnHand - s.Reserved <= s.LowStockThreshold),
+                Sites = g.Count(), Name = g.Min(s => s.Location.Name)
+            }).ToDictionaryAsync(x => x.Id, stop);
+        return page with { Items = page.Items.Select(p => balances.TryGetValue(p.Id, out var b)
+            ? p with { AvailableAtLocation = b.Quantity, Location = b.Sites == 1 ? b.Name : $"{b.Sites} konum", LowStock = b.Low }
+            : p).ToArray() };
     }
 
     private static IQueryable<Product> FilterProducts(IQueryable<Product> products, InventoryQuery input)
     {
-        if (input.MinKurus < 0 || input.MaxKurus < 0 || input.MinKurus > input.MaxKurus || input.ProductType?.Length > 100)
+        if (input.MinKurus < 0 || input.MaxKurus < 0 || input.MinKurus > input.MaxKurus || input.ProductType?.Length > 100 || input.StyleCode?.Length > 100)
             throw StaffFailure.Invalid("Fiyat aralığını ve alt kategoriyi kontrol edin.");
         if (input.MinKurus is long min) products = products.Where(p => p.SalePriceKurus >= min);
         if (input.MaxKurus is long max) products = products.Where(p => p.SalePriceKurus <= max);
+        if (input.StyleCode is { Length: > 0 } style) products = products.Where(p => p.StyleCode == style);
         if (input.ProductType is { Length: > 0 } type) products = products.Where(p => p.ProductType == type);
         var term = SearchTerm(input.Q);
         var codeTerm = (input.Q?.Trim() ?? "").ToUpperInvariant();
@@ -93,14 +110,13 @@ internal sealed partial class CatalogService(InventoryDbContext db, StaffIdentit
     private async Task<CatalogProduct> ProductReadAsync(StaffActor actor, int id, int? location, CancellationToken stop) =>
         await Project(Products(actor, location).Where(p => p.Id == id)).SingleOrDefaultAsync(stop) ?? throw StaffFailure.Missing();
 
-    private IQueryable<CatalogProduct> Project(IQueryable<Product> query, int? stockSite = null) => query.Select(p =>
+    private IQueryable<CatalogProduct> Project(IQueryable<Product> query) => query.Select(p =>
         new CatalogProduct(p.Id, p.StyleCode, p.Sku, p.Name, p.Barcode, p.CategoryId, p.Category.Name,
             p.BrandOptionId, p.BrandOption == null ? p.Brand : p.BrandOption.Name, p.ProductType,
             p.SizeOptionId, p.SizeOption == null ? p.Size : p.SizeOption.Name,
             p.ColorOptionId, p.ColorOption == null ? p.Color : p.ColorOption.Name, p.Description,
             p.SalePriceKurus, p.IsActive, db.Set<ProductImage>().Any(i => i.ProductId == p.Id), p.CreatedAt, p.UpdatedAt, p.Version,
-            stockSite == null ? null : db.Stocks.Where(s => s.ProductId == p.Id && s.LocationId == stockSite)
-                .Select(s => (int?)(s.OnHand - s.Reserved)).FirstOrDefault()));
+            null, null, null));
 
     private IQueryable<Product> Products(StaffActor actor, int? location)
     {

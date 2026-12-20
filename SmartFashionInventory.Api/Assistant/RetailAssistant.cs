@@ -60,7 +60,7 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
         var topic = request.Topic is null ? RetailTopics.Match(request.Question) :
             RetailTopics.Catalog.FirstOrDefault(t => t.Code == request.Topic);
         var normalized = RetailTopics.Normalize(request.Question);
-        if (request.Topic is null && topic is null && request.Fit != null && FitConversation.FollowUp(normalized))
+        if (request.Topic is null && request.Fit != null && (topic is null || topic.Code == "help") && FitConversation.FollowUp(normalized))
             topic = RetailTopics.Catalog.Single(x => x.Code == "guide");
         var routed = false;
         var offline = false;
@@ -225,7 +225,7 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
 
         if (height < 145 || weight < 40 || text.Contains("çocuk"))
             return Reply("Bu ölçüler için yetişkin beden tahmini güvenilir olmaz. Ürünün kendi beden tablosunu kontrol edin.");
-        var lower = fit.Garment is "Pantolon" or "Etek";
+        var lower = FitConversation.IsLower(fit.Garment);
         var measure = lower ? fit.Waist : fit.Chest;
         string[] sizes = ["XS","S","M","L","XL","XXL"];
         // Indicative adult fitting range only. No invented brand-specific fit chart.
@@ -254,7 +254,7 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
         var authorized = sites.Where(l => question.LocationId == null || question.LocationId == l.Id).Select(l => l.Id)
             .Intersect(actor.Scope(InventoryPermissions.InventoryRead)).Intersect(actor.Scope(InventoryPermissions.CatalogRead)).ToArray();
         var matches = await db.Stocks.AsNoTracking().Where(s => authorized.Contains(s.LocationId) && s.OnHand > s.Reserved &&
-                s.Product.IsActive && s.Product.ProductType == fit.Garment && !s.Product.Name.StartsWith("Çocuk") &&
+                s.Product.IsActive && s.Product.ProductType == fit.Garment && s.Product.Category.Name != "Çocuk" &&
                 candidates.Contains(s.Product.Size)).OrderBy(s => s.ProductId)
             .Select(s => new { s.Product.Sku, s.Product.Size, s.Product.Color }).Take(6).ToListAsync(stop);
         var available = string.Join(", ", matches.Distinct().Take(3).Select(x => $"{x.Sku} ({x.Color}, {x.Size})"));
