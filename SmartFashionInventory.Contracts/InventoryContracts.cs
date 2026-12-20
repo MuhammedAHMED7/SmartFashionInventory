@@ -10,6 +10,7 @@ public static class InventoryPermissions
 }
 
 public sealed record PageResult<T>(T[] Items, int Total, int Page, int PageSize);
+public sealed record CategorySummary(int CategoryId, int Models, string[] Types);
 public sealed record CatalogChoice(int Id, string Kind, string Name, bool Active);
 public sealed record SaveCatalogChoice(string Name, bool Active);
 public sealed record CatalogOptions(CatalogChoice[] Categories, CatalogChoice[] Brands, CatalogChoice[] Sizes, CatalogChoice[] Colors, WorkLocation[] Locations);

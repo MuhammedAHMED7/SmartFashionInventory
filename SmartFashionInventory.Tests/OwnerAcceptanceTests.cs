@@ -51,7 +51,7 @@ public sealed partial class StaffWinFormsTests
                 Assert.False(Button(launch, "Yönetim Girişi").Enabled);
                 await EvidenceAsync(evidence, "01-ilk-kurulum-hazir", launch);
 
-                await EventuallyAsync(() => Button(launch, "Bağlantıyı Kontrol Et").Enabled &&
+                await EventuallyAsync(() => !Button(launch, "Yeniden Dene").Visible &&
                     Button(launch, "İlk Kurulum").CanSelect, "initial readiness check completed");
                 launch.Activate();
                 _ = launch.BeginInvoke(() =>
@@ -89,7 +89,7 @@ public sealed partial class StaffWinFormsTests
                     dialog.Close();
                     return Task.CompletedTask;
                 });
-                await EventuallyAsync(() => Button(launch, "Bağlantıyı Kontrol Et").Enabled, "login dialog closed");
+                await EventuallyAsync(() => Button(launch, "Yönetim Girişi").CanSelect, "login dialog closed");
                 AssertReadyEntry(launch);
                 await EvidenceAsync(evidence, "02-kurulum-tamamlandi", launch);
                 launch.Close();

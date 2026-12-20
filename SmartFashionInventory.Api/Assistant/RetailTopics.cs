@@ -63,9 +63,19 @@ internal static class RetailTopics
         return locations.Where(l => permittedSites.Contains(l.Id)).ToArray();
     }
 
+    // Only canonical dictionary entries may leave the server. Never pass names, IDs or raw phrases.
+    private static readonly string[] Concepts = ["müşteri", "beden", "öner", "kazanç", "gelir", "depo", "reyon",
+        "adet", "ürün", "talep", "gören", "görmeyen", "tüken", "eksil", "satıl", "satış", "yavaş", "hızlı",
+        "hareketsiz", "çok", "az", "popüler", "satan", "iade", "sevkiyat", "kasa", "fiş", "tedarik", "maliyet",
+        "sipariş", "stok", "raf", "yenile", "alım", "kârlılık", "düşük", "kalan", "bekleyen", "başvuru", "durgun",
+        "sürüm", "bulunur", "sat", "satanlar", "tercih", "edilen", "ciro", "tekrar", "gerek", "hareket"];
+    internal static string[] Signals(string? question) => Normalize(question).Split([' ', ',', '?', '.', '\n', '\r'],
+        StringSplitOptions.RemoveEmptyEntries).Select(word => Concepts.Where(concept => word.StartsWith(concept, StringComparison.Ordinal))
+            .MaxBy(concept => concept.Length)).OfType<string>().Take(18).ToArray();
+
     internal static RetailTopicDefinition? Match(string? question)
     {
-        var q = Normalize(question);
+        var q = string.Join(" ", Normalize(question).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         if (q.Length == 0) return null;
         var exact = Catalog.FirstOrDefault(t => Normalize(t.Question) == q);
         if (exact is not null) return exact;
@@ -73,8 +83,10 @@ internal static class RetailTopics
         {
             _ when q.Contains("beden") && (q.Contains("renk") || q.Contains("performans")) => "mix",
             _ when q.Contains("beden") && (q.Contains("öner") || q.Contains("müşteri")) => "guide",
-            _ when q.Contains("en çok") || q.Contains("en fazla") => "best",
-            _ when q.Contains("en az") || q.Contains("yavaş") || q.Contains("satılmayan") => "slow",
+            _ when q.Contains("eksik") || q.Contains("tüken") || q.Contains("azalan stok") || q.Contains("stok açığ") => "shortage",
+            _ when q.Contains("yeniden sipariş") || q.Contains("tekrar sipariş") || q.Contains("sipariş ver") => "replenish",
+            _ when q.Contains("sat") && (q.Contains("en çok") || q.Contains("en fazla") || q.Contains("en iyi")) => "best",
+            _ when q.Contains("en az") && q.Contains("sat") || q.Contains("yavaş") || q.Contains("satılmayan") => "slow",
             _ when q.Contains("kâr") || q.Contains("kar marj") || q.Contains("gelir") || q.Contains("ciro") => "profit",
             _ when q.Contains("iade") => "returns",
             _ when q.Contains("fiş") => "receipts",
@@ -90,7 +102,7 @@ internal static class RetailTopics
             _ when q.Contains("kritik stok") || q.Contains("eksik stok") => "shortage",
             _ when q.Contains("stok") => "stock",
             _ when q.Contains("satış") || q.Contains("satıldı") => "sales",
-            _ when q.Contains("ürün") || q.Contains("renk") => "products",
+            _ when q.Contains("mevcut ürün") || q.Contains("renk") || q.Contains("satışa uygun ürün") => "products",
             _ when q.Contains("performans") => "performance",
             _ when q.Contains("nasıl") || q.Contains("yardım") => "help",
             _ => ""

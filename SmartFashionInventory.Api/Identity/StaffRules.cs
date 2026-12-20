@@ -29,7 +29,7 @@ internal static class StaffRules
     internal static StaffRole Role(int id)
     {
         var role = StoreRoles.All.Single(item => item.Id == id);
-        return new StaffRole(role.Id, role.Code, role.Name);
+        return new StaffRole(role.Id, role.Code, role.Code == "salesperson" ? "Satış Danışmanı" : role.Name);
     }
 
     internal static WorkLocation Location(InventoryLocation location) => new(location.Id, location.Name, (int)location.Kind);

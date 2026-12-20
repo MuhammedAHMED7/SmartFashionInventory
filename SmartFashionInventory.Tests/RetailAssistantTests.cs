@@ -227,11 +227,12 @@ public sealed partial class StaffWinFormsTests
                 {
                     recovery.Show();
                     await EventuallyAsync(() => Button(recovery, "Tekrar Dene").Visible, "assistant options unavailable");
-                    Assert.False(Button(recovery, "Sor").Enabled);
+                    Assert.False(Button(recovery, "Gönder").Enabled);
                     Click(recovery, "Tekrar Dene");
-                    await EventuallyAsync(() => Button(recovery, "Sor").Enabled, "assistant options recovered");
+                    await EventuallyAsync(() => Button(recovery, "Gönder").Enabled, "assistant options recovered");
                     Assert.False(Button(recovery, "Tekrar Dene").Visible);
-                    Click(recovery, "Sor");
+                    Field<MemoEdit>(recovery, "Asistan Sorusu").Text = "Mağaza performansını özetle.";
+                    Click(recovery, "Gönder");
                     await EventuallyAsync(() => Elements(recovery).Any(c => c.Text.Contains("Rapor hazır", StringComparison.Ordinal)),
                         "assistant report after retry");
                     recovery.Close();
@@ -247,11 +248,18 @@ public sealed partial class StaffWinFormsTests
                     var titles = await client.RetailOptionsAsync(default);
                     var title = Assert.Single(titles.Topics, t => t.Code == shortcuts[i]).Title;
                     var combo = Field<ComboBoxEdit>(form, "Önerilen Sorular");
-                    await EventuallyAsync(() => combo.Properties.Items.Contains(title) && Button(form, "Sor").Enabled, "retail topic loaded");
+                    await EventuallyAsync(() => combo.Properties.Items.Contains(title) && Button(form, "Gönder").Enabled, "retail topic loaded");
+                    var editor = Field<MemoEdit>(form, "Asistan Sorusu");
+                    Assert.Empty(editor.Text);
+                    editor.Text = "Serbest soru";
                     combo.SelectedIndex = combo.Properties.Items.IndexOf(title);
-                    Click(form, "Sor");
+                    Assert.Equal("Serbest soru", editor.Text);
+                    Click(form, "Soruyu Ekle");
+                    Assert.Equal(titles.Topics.Single(t => t.Title == title).Question, editor.Text);
+                    Field<CheckEdit>(form, "Gemini ile önerileri sırala").Checked = false;
+                    Click(form, "Gönder");
                     await EventuallyAsync(() => Elements(form).Any(c => c.Text.Contains("Rapor hazır", StringComparison.Ordinal)), "retail report shown");
-                    Assert.Contains("Asistan", Field<MemoEdit>(form, "Asistan Konuşması").Text);
+                    Assert.Contains("Asistan", Field<RichTextBox>(form, "Asistan Konuşması").Text);
                     Assert.Equal(i == 3, Button(form, "Beden Rehberi").Enabled);
                     AssertButtonsFit(shell);
                     foreach (var option in Elements(form).OfType<CheckEdit>().Where(c => c.Visible))

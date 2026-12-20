@@ -38,6 +38,8 @@ internal static class StaffEndpoints
             .RequireAuthorization();
 
         var admin = api.MapGroup("/staff").RequireAuthorization();
+        admin.MapGet("/approvals", ([AsParameters] ApprovalFilter query, HttpContext http, StaffIdentity staff, CancellationToken ct) =>
+            staff.ApprovalsAsync(Hash(http), query, ct));
         admin.MapGet("/requests", (int? offset, HttpContext http, StaffIdentity staff, CancellationToken ct) => staff.RequestsAsync(Hash(http), offset ?? 0, ct));
         admin.MapGet("/requests/{id:int}", (int id, HttpContext http, StaffIdentity staff, CancellationToken ct) =>
             staff.RequestAsync(Hash(http), id, ct));

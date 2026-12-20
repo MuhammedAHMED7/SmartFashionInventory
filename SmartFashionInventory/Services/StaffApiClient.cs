@@ -13,7 +13,7 @@ internal sealed class StaffApiException(HttpStatusCode status, string message, s
     public string? Code { get; } = code;
 }
 
-internal sealed class StaffApiClient(HttpClient http, HttpClient? assistantHttp = null)
+internal sealed class StaffApiClient(HttpClient http, HttpClient? assistantHttp = null, TimeProvider? clock = null)
 {
     private readonly SemaphoreSlim _sessionGate = new(1);
     private StaffSession? _session;
@@ -158,7 +158,7 @@ internal sealed class StaffApiClient(HttpClient http, HttpClient? assistantHttp 
         if (_session is null)
             throw new StaffApiException(HttpStatusCode.Unauthorized, "Oturum kapalı. Yeniden giriş yapın.", "invalid_session");
 
-        if (_session.AccessExpiresAt <= DateTimeOffset.UtcNow.AddSeconds(15))
+        if (_session.AccessExpiresAt <= (clock ?? TimeProvider.System).GetUtcNow().AddSeconds(15))
             await RenewAsync();
     }
 

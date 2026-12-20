@@ -29,6 +29,17 @@ internal sealed partial class CatalogService(InventoryDbContext db, StaffIdentit
             actor.Profile.Locations.Where(l => scope.Contains(l.Id)).ToArray());
     }
 
+    internal async Task<CategorySummary[]> CategoriesAsync(string hash, int? locationId, CancellationToken stop)
+    {
+        var actor = await identity.InventoryActorAsync(hash, stop);
+        var scoped = Products(actor, locationId);
+        var counts = await scoped.GroupBy(x => x.CategoryId)
+            .Select(g => new { Id = g.Key, Models = g.Select(x => x.StyleCode).Distinct().Count() }).ToArrayAsync(stop);
+        var types = await scoped.Select(x => new { x.CategoryId, x.ProductType }).Distinct().OrderBy(x => x.ProductType).ToArrayAsync(stop);
+        var byCategory = types.ToLookup(t => t.CategoryId, t => t.ProductType);
+        return counts.Select(x => new CategorySummary(x.Id, x.Models, byCategory[x.Id].ToArray())).ToArray();
+    }
+
     internal async Task<PageResult<CatalogProduct>> ProductsAsync(string hash, InventoryQuery input, CancellationToken stop)
     {
         var actor = await identity.InventoryActorAsync(hash, stop);
@@ -54,6 +65,11 @@ internal sealed partial class CatalogService(InventoryDbContext db, StaffIdentit
 
     private static IQueryable<Product> FilterProducts(IQueryable<Product> products, InventoryQuery input)
     {
+        if (input.MinKurus < 0 || input.MaxKurus < 0 || input.MinKurus > input.MaxKurus || input.ProductType?.Length > 100)
+            throw StaffFailure.Invalid("Fiyat aralığını ve alt kategoriyi kontrol edin.");
+        if (input.MinKurus is long min) products = products.Where(p => p.SalePriceKurus >= min);
+        if (input.MaxKurus is long max) products = products.Where(p => p.SalePriceKurus <= max);
+        if (input.ProductType is { Length: > 0 } type) products = products.Where(p => p.ProductType == type);
         var term = SearchTerm(input.Q);
         var codeTerm = (input.Q?.Trim() ?? "").ToUpperInvariant();
         if (term != "") products = products.Where(p => p.NameKey.Contains(term) || p.Sku.Contains(codeTerm) ||

@@ -9,6 +9,7 @@
     <InternalsVisibleTo Include="SmartFashionInventory.Tests" />
     <ProjectReference Include="../SmartFashionInventory.Core/SmartFashionInventory.Core.csproj" />
     <ProjectReference Include="../SmartFashionInventory.Contracts/SmartFashionInventory.Contracts.csproj" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />

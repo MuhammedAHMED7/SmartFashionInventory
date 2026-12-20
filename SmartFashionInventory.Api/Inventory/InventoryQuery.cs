@@ -7,6 +7,9 @@ internal class InventoryQuery
     [FromQuery] public string? Q { get; set; }
     [FromQuery] public int? LocationId { get; set; }
     [FromQuery] public int? ProductId { get; set; }
+    [FromQuery] public string? ProductType { get; set; }
+    [FromQuery] public long? MinKurus { get; set; }
+    [FromQuery] public long? MaxKurus { get; set; }
     [FromQuery] public int? CategoryId { get; set; }
     [FromQuery] public int? BrandId { get; set; }
     [FromQuery] public int? SizeId { get; set; }

@@ -39,7 +39,7 @@ internal sealed partial class SalesWorkspace : CrimsonForm
     {
         _client = client;
         var seller = profile.Permissions.Contains(SalesPermissions.Sell);
-        Text = seller ? "Satıcı Paneli" : profile.Permissions.Contains(SalesPermissions.Checkout) ? "Kasa Paneli" : "Satış ve İade Denetimi";
+        Text = seller ? "Satış Danışmanı Paneli" : profile.Permissions.Contains(SalesPermissions.Checkout) ? "Kasa Paneli" : "Satış ve İade Denetimi";
         StaffUi.Fill(_mode, seller ? ["Satış Taleplerim"] :
             ["Bekleyen Satış Talepleri", "Tüm Satış Talepleri", "Satış Geçmişi", "Bekleyen İade Talepleri", "İade İşlemleri"]);
         _mode.SelectedIndex = returnsFirst && !seller ? 3 : 0;
@@ -118,7 +118,7 @@ internal sealed partial class SalesWorkspace : CrimsonForm
             if (mode == "Satış Geçmişi") q.Add("status=Completed");
             var response = await Client.GetAsync<PageResult<SaleRequestRow>>(Orders + "?" + string.Join('&', q));
             _total = response.Total;
-            Columns(("Number", "Talep No"), ("Location", "Satış Konumu"), ("Seller", "Satıcı"), ("Status", "Durum"),
+            Columns(("Number", "Talep No"), ("Location", "Satış Konumu"), ("Seller", "Satış Danışmanı"), ("Status", "Durum"),
                 ("Total", "Toplam (TL)"), ("Updated", "Güncellenme"));
             grid.DataSource = response.Items.Select(x => new OrderView(x.Id, x.Number, x.Location, x.Seller,
                 StateLabel(x.Status), x.EstimatedKurus / 100m, x.UpdatedAt.ToLocalTime())).ToArray();

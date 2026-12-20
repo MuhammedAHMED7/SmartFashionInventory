@@ -12,6 +12,8 @@ appsettings.Development.json
 appsettings.Local.json
 settings.local.json
 client.settings.local.json
+showcase.*.local.json
+*.dpapi.json
 secrets.json
 .env
 .env.*

@@ -52,16 +52,34 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
     {
         var actor = await identity.InventoryActorAsync(hash, stop);
         reads.Take(actor.User.Id);
-        if (request.Question is { Length: > 400 } || request.Question?.Any(char.IsControl) == true ||
+        if (request.Question is { Length: > 400 } || request.Question?.Any(ch => char.IsControl(ch) && ch is not ('\r' or '\n')) == true ||
             request.Topic is { Length: > 24 } || request.LocationId is <= 0)
             throw StaffFailure.Invalid("En fazla 400 karakterlik tek bir soru yazın.");
 
         var topic = request.Topic is null ? RetailTopics.Match(request.Question) :
             RetailTopics.Catalog.FirstOrDefault(t => t.Code == request.Topic);
+        var routed = false;
+        if (topic is null && request.Topic is null && request.UseGemini && !export && ProviderEnabled
+            && RetailTopics.Signals(request.Question) is { Length: >= 2 } terms)
+        {
+            var allowed = RetailTopics.Catalog.Where(t => RetailTopics.Locations(actor, t).Length > 0)
+                .Select(t => t.Code).ToArray();
+            if (allowed.Length > 0)
+            {
+                try
+                {
+                    using var lease = budget.Begin(actor.User.Id);
+                    var code = await gemini.RouteAsync(terms, allowed, stop);
+                    topic = RetailTopics.Catalog.SingleOrDefault(t => t.Code == code && allowed.Contains(code));
+                    routed = topic is not null;
+                }
+                catch (StaffFailure) { /* Ask for a clearer question without exposing provider diagnostics. */ }
+            }
+        }
         if (topic is null)
         {
             if (request.Topic is not null) throw StaffFailure.Invalid("Geçerli bir rapor konusu seçin.");
-            return new("unknown", "Soru önerileri", "Bu soru bir raporla eşleşmedi. Önerilen sorulardan birini seçin.",
+            return new("unknown", "Soru önerileri", "Hangi konuyu inceleyelim? Önerilen sorulardan bir konu seçin veya mağaza işlemini ve dönemi belirtin.",
                 "Uygulama rehberi", actor.Profile.Role.Name, null, null, clock.GetUtcNow(), [], null, [], "local");
         }
 
@@ -77,8 +95,19 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
             return Guidance(actor, topic, "Beden Rehberi’ni açın. Ölçüleri ve kalıp tercihini girin. Öneriyi inceledikten sonra mevcut satış sepetine ekleyebilirsiniz.");
 
         var effective = locations.Where(l => request.LocationId is null || l.Id == request.LocationId).ToArray();
-        var scope = NoticePolicy.SessionScope(actor);
         var text = RetailTopics.Normalize(request.Question);
+        if (topic.Code is "stock" or "products" or "shortage" or "replenish" or "overstock" or "reservations")
+        {
+            var warehouse = text.Contains("depoda") || text.Contains("depomuzda");
+            var department = text.Contains("reyonda");
+            if (warehouse != department)
+            {
+                effective = effective.Where(l => l.Kind == (warehouse ? 1 : 2)).ToArray();
+                if (effective.Length == 0)
+                    return Guidance(actor, topic, "Bu soruya uygun yetkili konum bulunamadı. Konum seçimini kontrol edin.");
+            }
+        }
+        var scope = NoticePolicy.SessionScope(actor);
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), Istanbul).DateTime);
         var defaultStart = topic.Code switch
         {
@@ -90,8 +119,19 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
             _ when text.Contains("hafta") => today.AddDays(-(((int)today.DayOfWeek + 6) % 7)),
             _ => new DateOnly(today.Year, today.Month, 1)
         };
-        var start = request.From ?? defaultStart;
-        var end = request.To ?? today;
+        var month = new DateOnly(today.Year, today.Month, 1);
+        var week = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+        var range = text switch
+        {
+            _ when text.Contains("geçen ay") || text.Contains("önceki ay") => (month.AddMonths(-1), month.AddDays(-1)),
+            _ when text.Contains("geçen hafta") => (week.AddDays(-7), week.AddDays(-1)),
+            _ when text.Contains("dün") => (today.AddDays(-1), today.AddDays(-1)),
+            _ when text.Contains("son 30 gün") => (today.AddDays(-29), today),
+            _ when text.Contains("son 7 gün") => (today.AddDays(-6), today),
+            _ => (defaultStart, today)
+        };
+        var start = request.From ?? range.Item1;
+        var end = request.To ?? range.Item2;
         if (!topic.Snapshot && (start > end || end > today || start < new DateOnly(2017, 1, 1) || end.DayNumber - start.DayNumber > 365))
             throw StaffFailure.Invalid("Geçerli bir tarih aralığı seçin. Aralık en çok 366 gün olabilir.");
         var group = topic.Code is "monthly" || text.Contains("aylık") ? "month" :
@@ -99,9 +139,9 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
         var evidence = await reports.RetailAsync(actor, topic, effective.Select(l => l.Id).ToArray(),
             new ReportQuery { From = topic.Snapshot ? null : start, To = topic.Snapshot ? null : end }, group, stop);
         var advice = evidence.Advice;
-        var mode = "local";
+        var mode = routed ? "gemini" : "local";
         string? notice = null;
-        if (!export && request.UseGemini && advice.Length > 0)
+        if (!routed && !export && request.UseGemini && advice.Length > 0)
         {
             if (!ProviderEnabled) notice = "Gemini kapalı veya yapılandırılmamış. Yerel rapor gösteriliyor.";
             else

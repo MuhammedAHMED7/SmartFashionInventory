@@ -12,6 +12,8 @@ internal static class CatalogEndpoints
     {
         var catalog = app.MapGroup("/api/v1/catalog").RequireAuthorization();
         catalog.MapGet("/options", (CatalogService svc, HttpContext http, CancellationToken stop) => svc.OptionsAsync(Hash(http), stop));
+        catalog.MapGet("/categories", (int? locationId, CatalogService svc, HttpContext http, CancellationToken stop) =>
+            svc.CategoriesAsync(Hash(http), locationId, stop));
         catalog.MapGet("/variants", ([AsParameters] InventoryQuery q, CatalogService svc, HttpContext http, CancellationToken stop) =>
             svc.ProductsAsync(Hash(http), q, stop));
         catalog.MapGet("/variants/{id:int}", (int id, int? locationId, CatalogService svc, HttpContext http, CancellationToken stop) =>

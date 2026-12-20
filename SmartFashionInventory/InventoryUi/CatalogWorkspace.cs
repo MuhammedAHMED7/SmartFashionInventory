@@ -23,6 +23,12 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
     private readonly TextEdit _search = new() { AccessibleName = "Ürün adı veya SKU", Width = 165 };
     private readonly ComboBoxEdit _site = Filter("Konum");
     private readonly ComboBoxEdit _category = Filter("Kategori");
+    private readonly ComboBoxEdit _type = Filter("Alt kategori");
+    private readonly ComboBoxEdit _stockState = Filter("Stok filtresi");
+    private readonly FlowLayoutPanel _categories = new() { AutoSize = true, Margin = Padding.Empty, AccessibleName = "Kategori kartları" };
+    private readonly TextEdit _min = Price("En az ₺"), _max = Price("En çok ₺");
+    private CategorySummary[] _summary = [];
+    private int? _summarySite;
     private readonly ComboBoxEdit _brand = Filter("Marka");
     private readonly ComboBoxEdit _size = Filter("Beden");
     private readonly ComboBoxEdit _color = Filter("Renk");
@@ -47,10 +53,25 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         _client = client;
         _profile = profile;
         _search.Properties.NullValuePrompt = "Ürün adı veya SKU";
-        foreach (var control in new Control[] { _search, _site, _category, _brand, _size, _color, _state })
+        if (Has(InventoryPermissions.CatalogRead))
+        {
+            filters.Controls.Add(_categories);
+            filters.SetFlowBreak(_categories, true);
+        }
+        foreach (var control in new Control[] { _search, _site, _category, _type, _brand, _size, _color, _state, _stockState, _min, _max })
             filters.Controls.Add(control);
+        SetFilter(_stockState, ["Tüm stoklar", "Kritik stok", "Eşik üstü"]);
         SetFilter(_state, ["Tüm durumlar", "Aktif", "Pasif"]);
         CrimsonTheme.WithButton(AddButton(filters, "Ara / Filtrele", async () => { _page = 1; await ReloadAsync(); }), icon: "search");
+        _category.SelectedIndexChanged += (_, _) => { if (_ready && !_busy) ShowCategories(); };
+        AddButton(filters, "Temizle", async () =>
+        {
+            _search.Text = _min.Text = _max.Text = "";
+            foreach (var field in new[] { _category, _site, _type, _brand, _size, _color, _state, _stockState }) field.SelectedIndex = 0;
+            _page = 1;
+            ShowCategories();
+            await ReloadAsync();
+        });
         _search.KeyDown += async (_, args) =>
         {
             if (args.KeyCode != Keys.Enter) return;
@@ -99,6 +120,57 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         LookupFilter(_brand, "Tüm markalar", _options.Brands);
         LookupFilter(_size, "Tüm bedenler", _options.Sizes);
         LookupFilter(_color, "Tüm renkler", _options.Colors);
+        await LoadCategoriesAsync();
+    }
+
+    private async Task LoadCategoriesAsync()
+    {
+        _type.Visible = Has(InventoryPermissions.CatalogRead);
+        if (!Has(InventoryPermissions.CatalogRead)) return;
+        _summary = await Client.GetAsync<CategorySummary[]>("/catalog/categories" +
+            (SelectedSite is int site ? $"?locationId={site}" : ""));
+        _summarySite = SelectedSite;
+        ShowCategories();
+    }
+
+    private void ShowCategories()
+    {
+        var selected = Selection(_category, _options.Categories, x => x.Id);
+        SetFilter(_type, new[] { "Tüm alt kategoriler" }.Concat(_summary.Where(x => selected == null || x.CategoryId == selected)
+            .SelectMany(x => x.Types).Distinct().OrderBy(x => x)));
+        _type.Width = 155;
+        _categories.SuspendLayout();
+        foreach (var child in _categories.Controls.Cast<Control>().ToArray()) child.Dispose();
+        foreach (var name in new[] { "Erkek", "Kadın", "Çocuk" })
+        {
+            var index = Array.FindIndex(_options.Categories, x => x.Name == name);
+            if (index < 0) continue;
+            var category = _options.Categories[index];
+            var count = _summary.FirstOrDefault(x => x.CategoryId == category.Id)?.Models ?? 0;
+            var button = StaffUi.Button($"{name}   ·   {count} ürün");
+            var chosen = selected == category.Id;
+            button.AccessibleName = name + (chosen ? " seçili" : " kategorisi");
+            button.MinimumSize = new Size(CrimsonTheme.Pixels(this, 164), CrimsonTheme.Pixels(this, 44));
+            CrimsonTheme.WithButton(button, chosen, name switch { "Erkek" => "shirt", "Kadın" => "dress", _ => "star" });
+            button.Click += async (_, _) => await RunAsync(async () =>
+            {
+                _category.SelectedIndex = chosen ? 0 : index + 1;
+                _type.SelectedIndex = 0;
+                _page = 1;
+                ShowCategories();
+                await ReloadAsync();
+            });
+            _categories.Controls.Add(button);
+        }
+        _categories.ResumeLayout();
+    }
+
+    private static TextEdit Price(string label)
+    {
+        var field = new TextEdit { AccessibleName = label, Width = 96 };
+        field.Properties.NullValuePrompt = label;
+        field.Properties.MaxLength = 12;
+        return field;
     }
 
     private static void LookupFilter(ComboBoxEdit input, string all, CatalogChoice[] options) =>
@@ -135,7 +207,17 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         Put("sizeId", Selection(_size, _options.Sizes, x => x.Id));
         Put("colorId", Selection(_color, _options.Colors, x => x.Id));
         if (_state.SelectedIndex > 0) q.Add(_state.SelectedIndex == 1 ? "active=true" : "active=false");
+        if (_type.SelectedIndex > 0) q.Add("productType=" + Uri.EscapeDataString(_type.Text));
+        foreach (var (field, key) in new[] { (_min, "minKurus"), (_max, "maxKurus") })
+        {
+            if (string.IsNullOrWhiteSpace(field.Text)) continue;
+            if (!decimal.TryParse(field.Text.Trim().Replace('.', ','), NumberStyles.AllowDecimalPoint, Turkish, out var price)
+                || price < 0 || decimal.Round(price, 2) != price)
+                throw new StaffApiException(HttpStatusCode.BadRequest, "Fiyatı 125,50 biçiminde girin.");
+            q.Add($"{key}={(long)(price * 100)}");
+        }
         if (view.Low) q.Add("low=true");
+        else if (_stockState.Visible && _stockState.SelectedIndex > 0) q.Add(_stockState.SelectedIndex == 1 ? "low=true" : "low=false");
         if (view.Sort is not null) q.Add($"sort={view.Sort}&desc={view.Desc.ToString().ToLowerInvariant()}");
         return "?" + string.Join('&', q);
     }
@@ -145,6 +227,7 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         if (!_ready || tabs.SelectedTabPage is not { } tab || !_views.TryGetValue(tab, out var view)) return;
         _page = 1;
         filters.Visible = view.Paginated;
+        _stockState.Visible = !view.Low && (view == _products || tab.Text == "Stok Durumu");
         foreach (var control in actions.Controls.Cast<Control>().ToArray()) control.Dispose();
         view.Commands(actions);
         if (view.Paginated)
@@ -183,6 +266,7 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
     private async Task ReloadAsync()
     {
         if (!_ready || tabs.SelectedTabPage is not { } tab || !_views.TryGetValue(tab, out var view)) return;
+        if (view.Paginated && _summarySite != SelectedSite) await LoadCategoriesAsync();
         var (rows, total) = await view.Read(Query(view));
         view.Grid.DataSource = rows;
         if (view == _products && _productCards is { Visible: true } cards && rows is CatalogProduct[] products)

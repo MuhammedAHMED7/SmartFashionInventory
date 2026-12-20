@@ -104,8 +104,11 @@ internal sealed partial class ReportService(InventoryDbContext db, StaffIdentity
         var employees = actor.IsOwner ? await db.Set<User>().AsNoTracking().OrderBy(x => x.DisplayName)
             .Select(x => new ReportChoice(x.Id, x.DisplayName)).Take(500).ToArrayAsync(stop) : [];
         var sites = actor.Profile.Locations.Select(x => x.Id).ToArray();
-        var departments = await db.Set<InventoryLocation>().AsNoTracking().Where(x => sites.Contains(x.Id) && x.DepartmentId != null)
-            .Select(x => new ReportChoice(x.DepartmentId!.Value, x.Department!.Name)).Distinct().ToArrayAsync(stop);
+        // Name each filter by the counters this employee can actually access.
+        var counters = await db.Set<InventoryLocation>().AsNoTracking().Where(x => sites.Contains(x.Id) && x.DepartmentId != null)
+            .OrderBy(x => x.Name).Select(x => new { Department = x.DepartmentId!.Value, x.Name }).ToArrayAsync(stop);
+        var departments = counters.GroupBy(x => x.Department)
+            .Select(g => new ReportChoice(g.Key, string.Join(" / ", g.Select(x => x.Name)))).ToArray();
         return new ReportOptions(groups, actor.Profile.Locations, categories, suppliers, employees, departments);
     }
 

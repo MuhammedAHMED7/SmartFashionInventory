@@ -1,11 +1,24 @@
 #Requires -Version 7.0
 [CmdletBinding()]
-param([string]$Dotnet = 'dotnet')
+param([string]$Dotnet = 'dotnet', [switch]$Showcase, [switch]$NoBuild)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $localRoot = Join-Path $env:LOCALAPPDATA 'SmartFashionInventory/academic-demo'
 [void][IO.Directory]::CreateDirectory($localRoot)
+$pointer = Join-Path $localRoot $(if ($Showcase) { 'showcase.local' } else { 'latest.local' })
+if ($Showcase -and (Test-Path -LiteralPath $pointer)) {
+    $existing = (Get-Content -LiteralPath $pointer -Raw).Trim()
+    if ($existing -notmatch '^[a-f0-9]{10}$') { throw 'Invalid showcase label.' }
+    $known = Get-Content -Raw -LiteralPath (Join-Path $localRoot "$existing.dpapi.json") | ConvertFrom-Json
+    if (!$known.verified -or $known.container -ne "sfi-v3-academic-$existing" -or
+        (docker inspect $known.container --format '{{index .Config.Labels "sfi.academic.demo"}}') -ne $existing) {
+        throw 'The existing showcase must be verified. It has not been replaced.'
+    }
+    'Akademik mağaza zaten hazır. Yeni kayıt oluşturulmadı.'
+    return
+}
+$build = if ($Showcase) { 'Release' } else { 'Debug' }
 $tag = [Guid]::NewGuid().ToString('N').Substring(0, 10)
 $container = "sfi-v3-academic-$tag"
 $database = "sfi_v3_test_academic_$tag"
@@ -35,21 +48,22 @@ $ownerPassword = New-Password
 $runtimePassword = New-Password
 $staffPasswords = @(1..7 | ForEach-Object { New-Password })
 $processKeys = @('POSTGRES_PASSWORD', 'ASPNETCORE_ENVIRONMENT', 'SFI_V3_ADMIN_CONNECTION',
-    'SFI_ACADEMIC_DEMO_OWNER', 'SFI_ACADEMIC_DEMO_RUNTIME') + @(1..7 | ForEach-Object {"SFI_ACADEMIC_DEMO_PASSWORD_$_"})
+    'SFI_ACADEMIC_DEMO_OWNER', 'SFI_ACADEMIC_DEMO_RUNTIME', 'SFI_SHOWCASE_DATABASE') + @(1..7 | ForEach-Object {"SFI_ACADEMIC_DEMO_PASSWORD_$_"})
 $original = @{}
 foreach ($key in $processKeys) { $original[$key] = [Environment]::GetEnvironmentVariable($key, 'Process') }
 
 Push-Location $root
 try {
-    & $Dotnet build SmartFashionInventory.slnx --no-restore --nologo 2>&1 |
-        ForEach-Object {
-            if ("$_" -match 'DX1000') {
-                if (-not $trialShown) { 'DevExpress DX1000 (evaluation).'; $trialShown = $true }
+    if (!$NoBuild) {
+        & $Dotnet build SmartFashionInventory.slnx -c $build --no-restore --nologo 2>&1 |
+            ForEach-Object {
+                if ("$_" -match 'DX1000') {
+                    if (-not $trialShown) { 'DevExpress DX1000 (evaluation).'; $trialShown = $true }
+                }
+                elseif ("$_" -notmatch 'License (ID|Source)') { "$_" }
             }
-            elseif ("$_" -notmatch 'License (ID|Source)') { "$_" }
-        }
-    if ($LASTEXITCODE -ne 0) { throw 'Build failed. Restore the solution, then retry.' }
-
+        if ($LASTEXITCODE -ne 0) { throw 'Build failed. Restore the solution, then retry.' }
+    }
     $env:POSTGRES_PASSWORD = New-Password
     $dockerArgs = @('run','--detach','--pull','never','--name',$container,'--label',"sfi.academic.demo=$tag",
         '--publish',"127.0.0.1:${dbPort}:5432",'--mount',"type=volume,source=$volume,destination=/var/lib/postgresql/data",
@@ -74,9 +88,14 @@ try {
     $env:SFI_ACADEMIC_DEMO_OWNER = $connection + "Username=sfi_v3_migrator;Password=$ownerPassword"
     $env:SFI_ACADEMIC_DEMO_RUNTIME = $connection + "Username=sfi_v3_runtime;Password=$runtimePassword"
     $env:SFI_V3_ADMIN_CONNECTION = $env:SFI_ACADEMIC_DEMO_OWNER
+    # Preserve access to this isolated fixture even if migration or verification fails.
+    @{ tag = $tag; container = $container; database = $database; port = $dbPort
+       owner = Protect $ownerPassword; runtime = Protect $runtimePassword; verified = $false
+    } | ConvertTo-Json | Set-Content -LiteralPath $record -Encoding utf8
     $env:ASPNETCORE_ENVIRONMENT = 'Development'
-    $api = 'SmartFashionInventory.Api/bin/Debug/net10.0/SmartFashionInventory.Api.dll'
-    foreach ($verb in 'migrate', 'seed') {
+    $api = "SmartFashionInventory.Api/bin/$build/net10.0/SmartFashionInventory.Api.dll"
+    $verbs = if ($Showcase) { 'migrate' } else { 'migrate', 'seed' }
+    foreach ($verb in $verbs) {
         & $Dotnet $api db $verb
         if ($LASTEXITCODE -ne 0) { throw "The academic database could not complete $verb." }
     }
@@ -96,21 +115,24 @@ try {
        owner = Protect $ownerPassword; runtime = Protect $runtimePassword; staff = @($accounts)
        verified = $false } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $record -Encoding utf8
 
-    & $Dotnet test SmartFashionInventory.Tests/SmartFashionInventory.Tests.csproj --no-build --no-restore --filter 'Phase=12' --logger 'console;verbosity=detailed' 2>&1 |
+    if ($Showcase) { $env:SFI_SHOWCASE_DATABASE = $database }
+    $filter = if ($Showcase) { 'FullyQualifiedName~PrepareUniversityStore' } else { 'Phase=12' }
+    $proof = if ($Showcase) { 'Showcase verified: 60 styles' } else { 'V3-T28: actual HTTPS, seven role dashboards' }
+    & $Dotnet test SmartFashionInventory.Tests/SmartFashionInventory.Tests.csproj -c $build --no-build --no-restore --filter $filter --logger 'console;verbosity=detailed' 2>&1 |
         ForEach-Object {
             $line = "$_".Replace($ownerPassword, '[protected]').Replace($runtimePassword, '[protected]')
             foreach ($value in $staffPasswords) { $line = $line.Replace($value, '[protected]') }
             $line
         } | Set-Content -LiteralPath $log -Encoding utf8
-    if ($LASTEXITCODE -ne 0) { throw "V3-T28 did not pass. Inspect the private test log with fixture ID $tag." }
-    if (-not (Select-String -LiteralPath $log -SimpleMatch 'V3-T28: actual HTTPS, seven role dashboards' -Quiet)) {
-        throw 'V3-T28 did not execute its acceptance case.'
+    if ($LASTEXITCODE -ne 0) { throw "Academic demonstration did not pass. Inspect the private test log with fixture ID $tag." }
+    if (-not (Select-String -LiteralPath $log -SimpleMatch $proof -Quiet)) {
+        throw 'The academic acceptance case did not execute.'
     }
     $state = Get-Content -Raw -LiteralPath $record | ConvertFrom-Json
     $state.verified = $true
     $state | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $record -Encoding utf8
-    Set-Content -LiteralPath (Join-Path $localRoot 'latest.local') -Value $tag
-    'V3-T28 demo fixture verified. Demo credentials are protected with Windows DPAPI.'
+    Set-Content -LiteralPath $pointer -Value $tag
+    'Academic fixture verified. Demo credentials are protected with Windows DPAPI.'
 }
 finally {
     Pop-Location

@@ -25,7 +25,7 @@ internal sealed class SaleRequestForm : CrimsonForm
         var layout = Surface(this);
         var order = detail.Request;
         layout.Controls.Add(DesktopLayout.DocumentSummary(order.Number, SalesWorkspace.StateLabel(order.Status),
-            $"{order.Location} · Satıcı: {order.Seller}" +
+            $"{order.Location} · Satış Danışmanı: {order.Seller}" +
             (order.Status == SaleStatus.NeedsReview ? "\nFiyat veya stok değişti. Talebi yeniden inceleyin." : ""),
             $"{order.EstimatedKurus / 100m:N2} ₺"), 0, 0);
         var tabs = new XtraTabControl { Dock = DockStyle.Fill };

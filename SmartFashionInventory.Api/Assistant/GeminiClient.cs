@@ -26,6 +26,7 @@ internal sealed record ProviderChoice(string Variant, string Size, string Color,
 internal interface IGeminiClient
 {
     Task<ProviderChoice[]> RankAsync(FitInput input, ProviderVariant[] options, CancellationToken stop);
+    Task<string> RouteAsync(string[] terms, string[] allowed, CancellationToken stop);
     Task<int[]> SelectAdviceAsync(string topic, string signal, int options, CancellationToken stop);
 }
 
@@ -56,6 +57,17 @@ internal sealed class GeminiClient(HttpClient http, IOptionsMonitor<GeminiOption
 
     public Task<ProviderChoice[]> RankAsync(FitInput input, ProviderVariant[] options, CancellationToken stop) =>
         SendAsync(Instruction, Schema, new { input, options }, 600, ParseChoices, stop);
+
+    public Task<string> RouteAsync(string[] terms, string[] allowed, CancellationToken stop)
+    {
+        var choices = allowed.Append("unknown").ToArray();
+        var schema = JsonSerializer.SerializeToElement(new { type = "object", additionalProperties = false,
+            required = new[] { "topic" }, properties = new { topic = new { type = "string", @enum = choices } } });
+        return SendAsync("Map these Turkish retail concepts to one read-only report. Return unknown for ambiguous, " +
+            "unsupported or write requests. Do not generate any facts.", schema, new { terms, choices }, 180,
+            root => HasFields(root, "topic") && ReadText(root, "topic", 24) is string code && choices.Contains(code)
+                ? code : throw InvalidReply(), stop);
+    }
 
     private static readonly JsonElement RetailSchema = JsonSerializer.Deserialize<JsonElement>("""
         {"type":"object","additionalProperties":false,"required":["advice"],"properties":{

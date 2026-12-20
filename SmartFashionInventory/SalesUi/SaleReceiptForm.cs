@@ -22,7 +22,7 @@ internal sealed class SaleReceiptForm : CrimsonForm
         _receipt = receipt;
         _logo = logo;
         _header = $"{receipt.StoreName}\nSatış Fişi · {receipt.Number}\n{receipt.SoldAt.ToLocalTime():g} · {receipt.Location}\n" +
-            $"Satıcı: {receipt.Seller} · Kasiyer: {receipt.Cashier}";
+            $"Satış Danışmanı: {receipt.Seller} · Kasiyer: {receipt.Cashier}";
         Text = "Satış Fişi";
         ClientSize = new Size(1030, 590);
         MinimumSize = new Size(730, 430);

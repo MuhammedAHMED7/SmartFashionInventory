@@ -8,6 +8,7 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Showcase.png" LogicalName="Showcase.png" />
     <ProjectReference Include="../SmartFashionInventory.Api/SmartFashionInventory.Api.csproj" />
     <ProjectReference Include="../SmartFashionInventory/SmartFashionInventory.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />

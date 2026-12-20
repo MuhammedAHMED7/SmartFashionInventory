@@ -112,7 +112,7 @@ internal sealed class StaffDashboard : CrimsonForm
         var sites = profile.Locations.Select(x => x.Name).ToArray();
         var employee = new Label
         {
-            Text = $"Çalışan: {profile.DisplayName}   ·   {profile.Role.Name}   ·   {(sites.Length == 0 ? "Konum atanmamış" : string.Join(", ", sites))}",
+            Text = $"Çalışan: {profile.DisplayName}   ·   {profile.Role.Name}   ·   {(sites.Length == 0 ? "Konum atanmamış" : string.Join("  ·  ", sites))}",
             Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, AccessibleName = "Personel, rol ve çalışma konumu"
         };
         var account = StaffUi.Button("Hesap");
@@ -151,6 +151,8 @@ internal sealed class StaffDashboard : CrimsonForm
             Add("İade İşlemleri", "back", () => new SalesWorkspace(client, profile, returnsFirst: true));
         if (Has(StaffPermissions.Review, StaffPermissions.Employees, StaffPermissions.History, StaffPermissions.Delegate))
             Add("Çalışanlar", "staff", () => new StaffManagementForm(client, profile));
+        if (profile.Role.Code == "manager")
+            Add("Onay Merkezi", "approval", () => new ApprovalCenter(client));
         Add("Raporlar", "reports", () => new ReportForm(client));
         Func<Task>? openSizeGuide = AssistantCapabilities.CanUseSizeGuide(profile) && sales is { } sellerPage
             ? async () =>
@@ -192,16 +194,16 @@ internal sealed class StaffDashboard : CrimsonForm
                 if (IsDisposed) return;
                 _inbox.Text = count.Unread == 0 ? "Bildirimler" : $"Bildirimler ({count.Unread})";
                 _inbox.AccessibleName = count.Unread == 0 ? "Bildirimler" : $"{count.Unread} okunmamış bildirim";
-                DesktopLayout.Status(_online, "Mağaza bağlantısı hazır", Tone.Success);
+                DesktopLayout.Status(_online, "Çevrimiçi", Tone.Success);
                 if (noticeView is { Visible: true } inbox) inbox.RefreshFromSignal();
             }
             catch (StaffApiException ex)
             {
                 if (!IsDisposed) DesktopLayout.Status(_online, ex.Status == System.Net.HttpStatusCode.Unauthorized
-                    ? "Oturum doğrulanamadı" : "Sunucuya ulaşılamıyor", Tone.Warning);
+                    ? "Oturum doğrulanamadı" : "Mağazaya ulaşılamıyor", Tone.Warning);
             }
             catch (OperationCanceledException) when (_closed) { }
-            catch (Exception) { if (!IsDisposed) DesktopLayout.Status(_online, "Sunucuya ulaşılamıyor", Tone.Warning); }
+            catch (Exception) { if (!IsDisposed) DesktopLayout.Status(_online, "Mağazaya ulaşılamıyor", Tone.Warning); }
             finally { checking = false; }
         });
         void Arrived(int id) => OnUi(async () =>
@@ -348,8 +350,11 @@ internal sealed class StaffDashboard : CrimsonForm
 
     private void SizeRailItems()
     {
+        var count = Math.Max(1, _rail.Controls.Count);
+        var height = Math.Clamp(_rail.ClientSize.Height / count - 3, CrimsonTheme.Pixels(this, 32), CrimsonTheme.Pixels(this, 40));
         foreach (var button in _rail.Controls.OfType<SimpleButton>())
         {
+            button.Height = height;
             var permitted = CrimsonTheme.Pixels(this, (_compact ? CrimsonTheme.CompactSidebarWidth : CrimsonTheme.SidebarWidth) - 19);
             button.Width = Math.Max(28, Math.Min(permitted, _rail.ClientSize.Width) - (_rail.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0));
             button.Appearance.TextOptions.HAlignment = _compact ? DevExpress.Utils.HorzAlignment.Center : DevExpress.Utils.HorzAlignment.Near;
@@ -402,7 +407,7 @@ internal sealed class StaffDashboard : CrimsonForm
         "manager" => "Yönetim Paneli",
         "assistant-manager" => "Yönetici Yardımcısı Paneli",
         "department-supervisor" => "Reyon Paneli",
-        "salesperson" => "Satıcı Paneli",
+        "salesperson" => "Satış Danışmanı Paneli",
         "cashier" => "Kasa Paneli",
         "warehouse-supervisor" => "Depo Paneli",
         "purchasing-officer" => "Satın Alma Paneli",

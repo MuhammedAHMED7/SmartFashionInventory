@@ -20,10 +20,18 @@ internal static class DesktopLayout
         var identity = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
         CrimsonTheme.WithSurface(identity, Surface.Sidebar);
         var brand = StaffUi.Layout(identity);
-        brand.Padding = new Padding(CrimsonTheme.Gutter + CrimsonTheme.Unit, 40, CrimsonTheme.SectionGap, CrimsonTheme.Gutter);
+        var signature = new PictureBox { Image = CrimsonForm.Mark.ToBitmap(), Size = new Size(54, 54),
+            SizeMode = PictureBoxSizeMode.Zoom, AccessibleName = "SmartFashionInventory Pro" };
+        signature.Disposed += (_, _) => signature.Image?.Dispose();
+        brand.Add(signature);
+        signature.Dock = DockStyle.None;
+        signature.Anchor = AnchorStyles.Left;
+        brand.Add(CrimsonTheme.Label("SmartFashionInventory Pro", CrimsonTheme.Strong));
+        brand.Add(Rule(Surface.Sidebar, 20));
         var mark = new BrandMark(60, CrimsonTheme.Champagne) { Anchor = AnchorStyles.Left };
         brand.Add(mark);
         mark.Dock = DockStyle.None;
+        mark.Visible = DesktopAppearance.Current.HasLogo;
         static string EntryName(string name) => name == DesktopPreferences.ApplicationName ? "SmartFashion\nInventory" : name;
         var name = CrimsonTheme.Label(EntryName(DesktopAppearance.Current.StoreName), CrimsonTheme.Brand);
         brand.Add(name);
@@ -33,6 +41,7 @@ internal static class DesktopLayout
             name.Text = EntryName(DesktopAppearance.Current.StoreName);
             name.AccessibleName = DesktopAppearance.Current.StoreName;
             mark.Reload();
+            mark.Visible = DesktopAppearance.Current.HasLogo;
         }
         var settings = DesktopAppearance.Current;
         settings.BrandingChanged += UpdateBrand;
@@ -42,7 +51,19 @@ internal static class DesktopLayout
         var content = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
         CrimsonTheme.WithSurface(content, Surface.Card);
         var fields = StaffUi.Layout(content);
-        fields.Padding = new Padding(28, 24, 28, CrimsonTheme.Gutter);
+        void PositionContent()
+        {
+            var dpi = form.DeviceDpi / 96d;
+            var margin = (int)(24 * dpi);
+            var inset = Math.Max(margin, (content.Width - (int)(520 * dpi)) / 2);
+            var top = Math.Max(margin, (content.Height - (int)((form is ServerConnectionForm ? 350 : normal.Height - 40) * dpi)) / 2);
+            fields.Padding = new Padding(inset, top, inset, margin);
+            var left = Math.Max(margin, (identity.Width - (int)(350 * dpi)) / 2);
+            brand.Padding = new Padding(left, Math.Max(margin, (identity.Height - (int)(300 * dpi)) / 2), left, margin);
+        }
+        content.SizeChanged += (_, _) => PositionContent();
+        identity.SizeChanged += (_, _) => PositionContent();
+        PositionContent();
         fields.Add(CrimsonTheme.Label(title, CrimsonTheme.Title));
         fields.Add(CrimsonTheme.Label(detail, CrimsonTheme.Body, muted: true));
         fields.Add(Rule());

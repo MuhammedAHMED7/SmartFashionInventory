@@ -1,5 +1,16 @@
 # Phase tracker
 
+## 20 Aralık 2026 · Üniversite gösterimi için son iyileştirmeler
+
+Phase 00–17 onayı korundu. Yeni aşama ve ticari çalışma açılmadı. [Teknik sonuçlar, önce/sonra görselleri ve sınırlar](FINAL_REFINEMENT_REPORT.md) · [Günlük kullanım](SETUP_GUIDE_TR.md).
+
+- 4.17.5 istemci, normal sunucu ve ayrı akademik demo kısayolları Windows'ta doğrulandı. Gerçek mağazanın 1 yönetici, 72 stok satırı ve 936 adet başlangıç ve bitiş ölçümü eşleşti. İlk kurulum gizli kaldı.
+- 12 farklı hedefli xUnit vakasının son sonuçları **12 PASS / 0 FAIL / 0 SKIP**. Yedi görev, 50 menü ziyareti, oturumlar, kesinti ve geri dönüş, filtreler, karar geçmişi ve stok zinciri kontrol edildi. Gerçek sağlayıcı tek Gemini yönlendirme sorusunda kullanıldı.
+- Demo mağazası 60 model, 180 SKU, 8 tedarikçi, 100 satış ve fiş, 10 kasa bekleyeni, 10 iade, 15 sipariş ve 20 sevkiyatla hazırlandı. Demo işlemleri gerçek mağazadan ayrıdır.
+- **NOT RUN** kapsamına ikinci fiziksel cihaz, ayrı Full HD monitör, farklı fiziksel DPI değerleri, bu turdaki Designer/F5 ve tam regresyon girer. DX1000 değerlendirme uyarısı açık. Dönem raporu ve slaytlar ayrıca hazırlanacak.
+
+## Önceki doğrulamalar
+
 Phase 00–17 local development results are student-approved. Current scope is academic finalization of MVP V4, with commercial development paused and no new phase. [Academic finalization report](ACADEMIC_FINALIZATION_REPORT.md). [MVP V3 with PostgreSQL and central API](MVP_V3_DRAFT.md) is student-approved. The student approved Phases 02 and 03 for their local test scopes. Independent Windows-device verification remains open, as documented in Phase 11. Earlier entries preserve historical checkpoints.
 
 | Phase | Status | Evidence / student approval |

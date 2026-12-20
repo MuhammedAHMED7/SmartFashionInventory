@@ -14,6 +14,7 @@
     <PackageReference Include="DevExpress.Win.Design" Version="26.1.7" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.13" />
     <ProjectReference Include="../SmartFashionInventory.Contracts/SmartFashionInventory.Contracts.csproj" />
+    <EmbeddedResource Include="Assets/SmartFashionInventory.ico" LogicalName="Crimson.ico" />
     <InternalsVisibleTo Include="SmartFashionInventory.Tests" />
   </ItemGroup>
 

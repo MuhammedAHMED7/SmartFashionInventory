@@ -54,14 +54,15 @@ public sealed partial class StaffWinFormsTests
                 dialog.Close();
                 return Task.CompletedTask;
             });
-            await EventuallyAsync(() => transport.ReadinessChecks > checks && Button(form, "Bağlantıyı Kontrol Et").CanFocus,
+            await EventuallyAsync(() => transport.ReadinessChecks > checks && Button(form, "İlk Kurulum").CanFocus,
                 "setup cancellation returns to entry after rechecking the connection");
 
             await server.StopAsync();
-            Click(form, "Bağlantıyı Kontrol Et");
-            await EventuallyAsync(() => Elements(form).Any(c => c.Text == "Sunucuya ulaşılamıyor."), "manual retry during outage");
-            Assert.Contains(Elements(form), control => control.AccessibleName == "Sunucuya ulaşılamıyor.");
+            await form.RefreshStoreAsync();
+            await EventuallyAsync(() => Elements(form).Any(c => c.Text == "Mağazaya şu anda ulaşılamıyor. Lütfen tekrar deneyin."), "manual retry during outage");
+            Assert.Contains(Elements(form), control => control.AccessibleName == "Mağazaya şu anda ulaşılamıyor. Lütfen tekrar deneyin.");
             Assert.False(Button(form, "İlk Kurulum").Visible);
+            Assert.True(Button(form, "Yeniden Dene").CanFocus);
             await EvidenceAsync(evidence, "03-yeniden-baglaniliyor", form);
 
             watch.Restart();
@@ -73,7 +74,7 @@ public sealed partial class StaffWinFormsTests
             using var scope = server.Services.CreateScope();
             await scope.ServiceProvider.GetRequiredService<StaffIdentity>()
                 .BootstrapAsync("Örnek Yönetici", "Desktop.Owner", password, password, default);
-            Click(form, "Bağlantıyı Kontrol Et");
+            await form.RefreshStoreAsync();
             await EventuallyAsync(() => Button(form, "Personel Girişi").Enabled && Button(form, "Yönetim Girişi").Enabled,
                 "entry switches to existing-store login");
             Assert.False(Button(form, "İlk Kurulum").Visible);
@@ -88,7 +89,7 @@ public sealed partial class StaffWinFormsTests
                 dialog.Close();
                 return Task.CompletedTask;
             });
-            await EventuallyAsync(() => transport.ReadinessChecks > checks && Button(form, "Bağlantıyı Kontrol Et").CanFocus,
+            await EventuallyAsync(() => transport.ReadinessChecks > checks && Button(form, "Personel Girişi").CanFocus,
                 "login cancellation returns to entry after rechecking the connection");
         });
     }

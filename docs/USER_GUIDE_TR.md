@@ -2,11 +2,17 @@
 
 ## İlk bağlantı ve hesap
 
-1. **Sunucu Bağlantısı** ekranında **Bağlantıyı Kontrol Et** seçeneğini kullanın. Sunucu hazır olunca giriş düğmeleri açılır. Bağlantı koparsa işlemin sonucunu yeniden bağlanınca ilgili listeden kontrol edin.
-2. Çalışan, **Personel Girişi → Kaydol** yoluyla adı, kullanıcı adı, parolası, talep ettiği görev ve konumu girer. Başvuru beklerken personel hesabı açılmaz. Yönetici **Yönetim Girişi** kullanır. İlk yönetici kurulumunu mağaza sahibi bir kez tamamlar. Kurulmuş mağazada **İlk Kurulum** görünmez.
+1. **Hoş Geldiniz** ekranında mağaza adını kontrol edin. Uygulama bağlantıyı kendisi kurar. Sorun olursa otomatik denemeyi bekleyin veya **Yeniden Dene**'yi seçin. Bağlantı bir işlem sırasında kesildiyse yeniden göndermeden önce ilgili listeyi kontrol edin.
+2. Çalışan, **Kaydol** yoluyla adı, kullanıcı adı, parolası, talep ettiği görev ve konumu girer. Başvuru beklerken personel hesabı açılmaz. Yönetici **Yönetim Girişi** kullanır. İlk yönetici kurulumunu mağaza sahibi bir kez tamamlar. Kurulmuş mağazada **İlk Kurulum** görünmez.
 3. İşiniz bitince oturumu kapatın. Askıya alınan hesapla işlemler devam etmez. Parolanızı veya kurtarma kodunuzu paylaşmayın.
 
-![Personel girişi](screenshots/phase09/personnel-login.png)
+**Şifremi Unuttum** güvenli kurtarma yolunu açıklar. Çalışan mağaza yöneticisine, mağaza sahibi yetkili sunucu görevlisine başvurur. Kod ve parola yalnız korumalı kurtarma ekranında girilir.
+
+![Karşılama](screenshots/refinement/welcome.png)
+
+## Üniversite gösterimi
+
+**SmartFashionInventory Akademik Demo** kısayolunda **Atölye Moda · Demo** başlığını doğrulayın. Görevi seçin, görünen giriş yolunu ve **Giriş Yap** düğmesini kullanın. Örnek hesaplar hazırdır. Bu oturumdaki işlemler de demo mağazasında kalıcıdır. Gerçek mağazada işlem yapmayın.
 
 ## Görevler ve çalışma yolları
 
@@ -15,14 +21,20 @@
 | Mağaza Yöneticisi | **Çalışanlar** ekranında başvuruları ve yardımcı önerilerini inceleyin. Rol ve konum atayıp son kararı verin. Etkin hesabı askıya alabilir, yeniden etkinleştirebilir ve tanımlı yetkileri delege edebilirsiniz. Stok düzeltmesi, satın alma ve iade için yetkili kararı verin. |
 | Yönetici Yardımcısı | **Çalışanlar** bölümünde bekleyen başvuruyu inceleyin ve öneri gönderin. Atanmış yetkilerle çalışın. Yöneticiye ayrılmış son kararlar yönetici oturumunda tamamlanır. |
 | Reyon Sorumlusu | **Stok Yönetimi** ile kendi konumundaki mevcut, rezerve ve kullanılabilir miktarı inceleyin. **Stok Talepleri** ekranından reyon için kalem ve miktar ekleyip talep oluşturun. Teslim alınan miktarı girin. Kısmi teslimde kalan miktarı aynı belge üzerinden izleyin. |
-| Satıcı | **Ürünler** ekranında SKU, renk, beden ve görseli inceleyin. **Satışlar** bölümünde sepeti hazırlayın, taslağı kaydedin ve kasaya gönderin. **Yapay Zekâ Asistanı → Beden Rehberi** ile uygun beden önerilerini kendi konumunuzdaki kullanılabilir stokla inceleyin. |
+| Satış Danışmanı | **Ürünler** ekranında SKU, renk, beden ve görseli inceleyin. **Satışlar** bölümünde sepeti hazırlayın, taslağı kaydedin ve kasaya gönderin. **Yapay Zekâ Asistanı → Beden Rehberi** ile uygun beden önerilerini kendi konumunuzdaki kullanılabilir stokla inceleyin. |
 | Kasiyer | **Kasa** bölümünde sıradaki satış talebini açın. Kalemleri ve toplamı kontrol edip satışı onaylayın. Fişi görüntüleyin. **İade İşlemleri** üzerinden satışa bağlı iade talebi oluşturun. Onay durumunu takip edin. |
 | Depo Sorumlusu | **Stok Talepleri** bölümünde yetkili talepleri karşılayın. Ayrılan miktarı kontrol edin ve sevk kaydını oluşturun. **Satın Alma** belgelerinde gelen mal için gerçek teslim miktarını girip varsa açık kalan miktarı takip edin. |
 | Satın Alma Görevlisi | **Tedarikçiler** bölümünde firmaları yönetip **Satın Alma** bölümünde tedarikçi, hedef depo ve sipariş kalemlerini ekleyin. Onaya gönderin. Sipariş ve mal kabul durumunu izleyin. |
 
-Ekranlar rol, etkin izin ve konuma göre açılır. Ürün adı ile varyantın SKU'su farklı kavramlardır. Katalog yöneticisi **Ürünler** üzerinden kategori, ürün, görsel ve varyant kaydı yapabilir. Hareket geçmişi miktarın değişme nedenini gösterir. Satıcı taslağı ve kasaya gönderim bakiyeyi düşürmez. Kasa onayı stok hareketi ve fiş oluşturur.
+Ekranlar rol, etkin izin ve konuma göre açılır. Ürün adı ile varyantın SKU'su farklı kavramlardır. Katalog yöneticisi **Ürünler** üzerinden kategori, ürün, görsel ve varyant kaydı yapabilir. Hareket geçmişi miktarın değişme nedenini gösterir. Satış taslağı ve kasaya gönderim bakiyeyi düşürmez. Kasa onayı stok hareketi ve fiş oluşturur.
 
 ![Kasaya gelen satışlar](screenshots/phase11/cashier-queue.png)
+
+## Ürün arama, onaylar ve sohbet
+
+- **Ürünler** içinde bir kategori kartı seçin. Kart sayısı model sayısını, filtre sonucu varyantları gösterir. Örneğin **Kadın** ve **Elbise** ile fiyat alt sınırını belirleyip **Ara / Filtrele** düğmesine basın.
+- Yönetici **Onay Merkezi** içinde bekleyen, onaylanan, reddedilen veya tüm işlemleri açabilir. Tarih talep tarihidir. Türü ve arama metnini girip **Filtrele**'yi seçin. Bir satırı seçerek **Detayları Görüntüle** ile kararı inceleyin. Kararı değiştirmek için geçmiş ekranı kullanılmaz.
+- **Yapay Zekâ Asistanı** içinde sorunuzu yazın. Enter gönderir, Shift+Enter alt satıra geçer. Öneriyi kullanmak için **Soruyu Ekle** seçeneğine basın. **İptal Et**, **Yanıtı Kopyala** ve **Yeni Sohbet** konuşmayı yönetir. Tablo içeren uygun yanıtlarda **PDF Olarak Kaydet** açılır. Sohbet pencereye özeldir. Yetkili konum ve tarih aralığını kontrol edin.
 
 ## Bildirimler, raporlar ve görünüm
 

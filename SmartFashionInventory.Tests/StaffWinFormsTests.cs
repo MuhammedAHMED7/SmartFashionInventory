@@ -511,7 +511,7 @@ public sealed partial class StaffWinFormsTests
             var sellerProfile = await sellerClient.SignInAsync(false, new StaffLogin(seller.Username, password));
             using var sellerPanel = new StaffDashboard(sellerClient, sellerProfile);
             sellerPanel.Show();
-            Assert.Equal("Satıcı Paneli", sellerPanel.Text);
+            Assert.Equal("Satış Danışmanı Paneli", sellerPanel.Text);
             Click(sellerPanel, "Çıkış Yap");
             await sellerClient.SignOutAsync();
 
@@ -519,19 +519,21 @@ public sealed partial class StaffWinFormsTests
             using var connection = new ServerConnectionForm(new DesktopApiClient(desktopHttp), new StaffApiClient(desktopHttp));
             connection.Show();
             await EventuallyAsync(() => Button(connection, "Yönetim Girişi").Enabled, "initial ready");
-            Assert.Contains(Elements(connection), control => control.Text == "Sunucu bağlantısı hazır.");
+            Assert.True(Button(connection, "Kaydol").CanFocus);
+            Assert.False(Button(connection, "Yeniden Dene").Visible);
             AssertButtonsFit(connection);
             var display = Screen.FromControl(connection).Bounds;
             Console.WriteLine($"WinForms layout: {display.Width}x{display.Height}, {connection.DeviceDpi} DPI, {Screen.AllScreens.Length} display(s)");
             await api.StopAsync();
-            Click(connection, "Bağlantıyı Kontrol Et");
+            await connection.RefreshStoreAsync();
             await EventuallyAsync(() => Elements(connection).Any(control =>
-                control.Text.StartsWith("Sunucuya ulaşılamıyor.", StringComparison.Ordinal)), "disconnect state");
+                control.Text.StartsWith("Mağazaya şu anda ulaşılamıyor.", StringComparison.Ordinal)), "disconnect state");
             Assert.False(Button(connection, "Personel Girişi").Enabled);
             await api.RestartAsync();
-            Click(connection, "Bağlantıyı Kontrol Et");
+            Click(connection, "Yeniden Dene");
             await EventuallyAsync(() => Button(connection, "Personel Girişi").Enabled, "same-window reconnection");
-            Assert.Contains(Elements(connection), control => control.Text == "Sunucu bağlantısı hazır.");
+            Assert.True(Button(connection, "Kaydol").CanFocus);
+            Assert.False(Button(connection, "Yeniden Dene").Visible);
             Click(connection, "Çıkış");
             Assert.True(connection.IsDisposed);
         });

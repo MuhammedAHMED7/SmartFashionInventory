@@ -22,7 +22,9 @@ internal static class Program
 
         try
         {
-            var address = AppSettings.GetApiBaseAddress(args.Contains("--managed", StringComparer.Ordinal));
+            var showcase = args is ["--academic-demo"];
+            var address = showcase ? new Uri("https://localhost:7247") :
+                AppSettings.GetApiBaseAddress(args.Contains("--managed", StringComparer.Ordinal));
             using var transport = new HttpClientHandler { AllowAutoRedirect = false };
             using var httpClient = new HttpClient(transport, disposeHandler: false)
             {
@@ -36,9 +38,9 @@ internal static class Program
                 Timeout = TimeSpan.FromSeconds(25),
                 MaxResponseContentBufferSize = 16_384
             };
-            using var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             using var desktop = new ServerConnectionForm(new DesktopApiClient(httpClient), new StaffApiClient(httpClient, assistantHttp));
-            if (icon is not null) desktop.Icon = icon;
+            using var store = showcase ? new ShowcaseSession() : null;
+            if (store is not null) desktop.UseShowcase(store);
             Application.Run(desktop);
         }
         catch (AppConfigurationException ex)

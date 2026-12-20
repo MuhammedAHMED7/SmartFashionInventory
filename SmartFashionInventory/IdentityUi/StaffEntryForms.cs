@@ -14,7 +14,7 @@ internal sealed class StaffLoginForm : CrimsonForm
 
     public StaffLoginForm() : this(null, false) { }
 
-    public StaffLoginForm(StaffApiClient? client, bool management)
+    public StaffLoginForm(StaffApiClient? client, bool management, StaffLogin? showcase = null)
     {
         _client = client;
         _management = management;
@@ -23,15 +23,27 @@ internal sealed class StaffLoginForm : CrimsonForm
             new Size(900, 512), new Size(690, 440));
         var username = StaffUi.Field(layout, "Kullanıcı Adı", max: 80);
         var password = StaffUi.Field(layout, "Şifre", password: true, max: 128);
-        DesktopLayout.PasswordToggle(layout, password);
+        if (showcase is null) DesktopLayout.PasswordToggle(layout, password);
+        else
+        {
+            username.Text = showcase.Username;
+            username.ReadOnly = true;
+            password.Properties.NullValuePrompt = "Korumalı demo hesabı";
+            password.ReadOnly = true;
+            layout.Add(CrimsonTheme.Label("Akademik demo · Örnek hesap", muted: true));
+        }
         layout.Add(_feedback);
         var actions = StaffUi.Actions(layout);
         var enter = StaffUi.Button("Giriş Yap", primary: true);
         actions.Controls.Add(enter);
-        enter.Click += async (_, _) => await LoginAsync(enter, username.Text, password);
+        enter.Click += async (_, _) => await LoginAsync(enter, username.Text, password, showcase);
         AcceptButton = enter;
-        Shown += (_, _) => username.Focus();
-        if (!management)
+        Shown += (_, _) => { if (showcase is null) username.Focus(); else enter.Focus(); };
+        var recover = StaffUi.Button("Şifremi Unuttum");
+        recover.Click += (_, _) => RecoveryHelp(this);
+        if (showcase is null) actions.Controls.Add(recover);
+        else recover.Dispose();
+        if (!management && showcase is null)
         {
             var register = StaffUi.Button("Kaydol");
             register.Click += async (_, _) => await OpenRegistrationAsync(register);
@@ -49,12 +61,17 @@ internal sealed class StaffLoginForm : CrimsonForm
         };
     }
 
+    internal static void RecoveryHelp(Form parent) => StaffUi.Note(parent,
+        "Personel hesabınız için mağaza yöneticinize başvurun.\n\n" +
+        "Mağaza sahibiyseniz yetkili sunucu görevlisiyle hesap kurtarmayı başlatın. " +
+        "Tek kullanımlık kurtarma kodunu ve yeni parolayı yalnızca güvenli yönetim ekranında kendiniz girin. Kodunuzu paylaşmayın.");
+
     public StaffProfile? Profile { get; private set; }
 
-    private async Task LoginAsync(SimpleButton button, string username, TextEdit password)
+    private async Task LoginAsync(SimpleButton button, string username, TextEdit password, StaffLogin? showcase)
     {
         if (_client is null || _signingIn) return;
-        if (string.IsNullOrWhiteSpace(username) || password.Text.Length == 0)
+        if (string.IsNullOrWhiteSpace(username) || (showcase is null && password.Text.Length == 0))
         {
             DesktopLayout.Status(_feedback, "Kullanıcı adınızı ve şifrenizi girin.", Tone.Warning);
             if (!string.IsNullOrWhiteSpace(username)) password.Focus();
@@ -65,7 +82,7 @@ internal sealed class StaffLoginForm : CrimsonForm
         DesktopLayout.Status(_feedback, "Giriş doğrulanıyor…", Tone.Info);
         try
         {
-            Profile = await _client.SignInAsync(_management, new StaffLogin(username, password.Text));
+            Profile = await _client.SignInAsync(_management, showcase ?? new StaffLogin(username, password.Text));
         }
         catch (Exception error)
         {

@@ -43,7 +43,8 @@ public sealed partial class StaffWinFormsTests
                             (physical.Height - 48) * connection.DeviceDpi / dpi);
                         connection.Size = new Size(Math.Min(available.Width, 885), Math.Min(available.Height, 480));
                         await Task.Yield();
-                        AssertControlsFit(connection, "Bağlantıyı Kontrol Et",
+                        Assert.False(Button(connection, "Yeniden Dene").Visible);
+                        AssertControlsFit(connection,
                             dark ? "Açık temaya geç" : "Koyu temaya geç", "Çıkış");
                     }
 

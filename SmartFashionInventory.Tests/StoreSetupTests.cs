@@ -164,7 +164,7 @@ public sealed partial class StaffWinFormsTests
             wizard.Hide();
 
             connection.Show();
-            Click(connection, "Bağlantıyı Kontrol Et");
+            await connection.RefreshStoreAsync();
             await EventuallyAsync(() => Button(connection, "Yönetim Girişi").Enabled, "management entry enabled");
             Assert.False(Button(connection, "İlk Kurulum").Visible);
             connection.Hide();

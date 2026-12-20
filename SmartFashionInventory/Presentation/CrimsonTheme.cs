@@ -363,6 +363,12 @@ internal static class CrimsonTheme
 public class CrimsonForm : XtraForm
 {
     private bool _followingTheme;
+    private static readonly Lazy<Icon> ApplicationMark = new(() =>
+    {
+        using var stream = typeof(CrimsonForm).Assembly.GetManifestResourceStream("Crimson.ico")!;
+        return new Icon(stream, 64, 64);
+    });
+    internal static Icon Mark => ApplicationMark.Value;
 
     public CrimsonForm()
     {
@@ -375,6 +381,7 @@ public class CrimsonForm : XtraForm
     {
         if (LicenseManager.UsageMode != LicenseUsageMode.Designtime && !DesignMode)
         {
+            Icon = Mark;
             _followingTheme = true;
             CrimsonTheme.Changed += RefreshAppearance;
             RefreshAppearance();

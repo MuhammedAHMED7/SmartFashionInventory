@@ -183,12 +183,24 @@ try {
     $temp = Join-Path $desktop ("." + [guid]::NewGuid().ToString('N') + ".lnk")
     try {
         $shortcut = $shell.CreateShortcut($temp)
-        $shortcut.TargetPath = $exe
-        $shortcut.WorkingDirectory = $target
+        # A packaged installer and Explorer can have different LocalAppData views.
+        # Resolve once, before assigning either the target or the icon.
+        $resolved = Get-FinalFilePath $exe
+        if ($resolved.StartsWith('\\?\') -and $resolved.Substring(4) -match '^[A-Za-z]:\\') {
+            $resolved = $resolved.Substring(4)
+        }
+        if (!(Test-Path -LiteralPath $resolved -PathType Leaf) -or
+            (Get-FileHash -LiteralPath $resolved).Hash -ne (Get-FileHash -LiteralPath $exe).Hash) {
+            throw 'Kısayol hedefi doğrulanamadı.'
+        }
+        $shortcut.TargetPath = $resolved
         $shortcut.Arguments = if ($LocalEvaluation) { '' } else { '--managed' }
-        $shortcut.IconLocation = "$exe,0"
+        $shortcut.WorkingDirectory = Split-Path $resolved -Parent
+        $shortcut.IconLocation = "$resolved,0"
         $shortcut.Description = 'SmartFashionInventory Pro'
         $shortcut.Save()
+        $check = $shell.CreateShortcut($temp)
+        if ($check.IconLocation -ne "$($check.TargetPath),0") { throw 'Uygulama simgesi doğrulanamadı.' }
         [IO.File]::Move($temp, $shortcutPath, $true)
     }
     finally { if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp } }
