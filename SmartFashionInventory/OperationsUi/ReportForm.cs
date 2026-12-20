@@ -209,6 +209,7 @@ internal sealed class ReportForm : CrimsonForm
 
     internal static void FillGrid(GridControl grid, GridView view, ReportPage data, bool compact = false)
     {
+        view.OptionsBehavior.AutoPopulateColumns = false;
         view.Columns.Clear();
         foreach (var (field, label) in new (string, string)[]
         {

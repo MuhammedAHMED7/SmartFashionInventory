@@ -8,6 +8,7 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Fashion?.png" LogicalName="%(Filename).png" />
     <EmbeddedResource Include="Showcase.png" LogicalName="Showcase.png" />
     <ProjectReference Include="../SmartFashionInventory.Api/SmartFashionInventory.Api.csproj" />
     <ProjectReference Include="../SmartFashionInventory/SmartFashionInventory.csproj" />

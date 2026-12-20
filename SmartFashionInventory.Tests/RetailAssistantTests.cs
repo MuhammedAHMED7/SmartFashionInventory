@@ -121,17 +121,17 @@ public sealed partial class StaffWinFormsTests
             Assert.DoesNotContain(product.Sku, provider.LastPayload);
             Assert.DoesNotContain("tools", provider.LastPayload, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("responseJsonSchema", provider.LastPayload);
-            Assert.Equal("gemini", (await manager.RetailReportAsync(question, false, default)).Mode);
+            Assert.Equal("cached", (await manager.RetailReportAsync(question, false, default)).Mode);
             Assert.Equal(1, provider.Calls);
 
             provider.Reply = """{"advice":[99],"sales":999999}""";
             var fallback = await manager.RetailReportAsync(question with { Topic = "sales" }, false, default);
-            Assert.Equal("local", fallback.Mode);
+            Assert.Equal("offline", fallback.Mode);
             Assert.NotNull(fallback.Notice);
             Assert.Contains(fallback.Metrics, m => m.Label == "Brüt satış" && m.Value == expected);
             provider.Offline = true;
             var offline = await manager.RetailReportAsync(question with { Topic = "performance" }, false, default);
-            Assert.Equal("local", offline.Mode);
+            Assert.Equal("offline", offline.Mode);
             Assert.NotNull(offline.Notice);
             Assert.Contains(offline.Metrics, m => m.Label == "Adet" && m.Value == 4);
             provider.Offline = false;
@@ -139,7 +139,7 @@ public sealed partial class StaffWinFormsTests
             var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow,
                 TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul")).DateTime);
             var timeout = await manager.RetailReportAsync(question with { Topic = "performance", From = today }, false, default);
-            Assert.Equal("local", timeout.Mode);
+            Assert.Equal("offline", timeout.Mode);
             Assert.NotNull(timeout.Notice);
             using (var cancel = new CancellationTokenSource())
             {

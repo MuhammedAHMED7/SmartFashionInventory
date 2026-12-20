@@ -232,7 +232,7 @@ public sealed partial class StaffWinFormsTests
             await EventuallyAsync(() => !Button(chat, "Gönder").Enabled || Button(chat, "Yanıtı Kopyala").Enabled, "Enter submitted");
             for (var n = 0; n < 300 && !Button(chat, "Gönder").Enabled; n++) await Task.Delay(100);
             await EvidenceAsync(gallery, "live-routing", chat);
-            Assert.Contains(Elements(chat), x => x.Visible && x.Text == "Rapor hazır · Gemini destekli.");
+            Assert.Contains(Elements(chat), x => x.Visible && x.Text == "Gemini AI");
             Assert.Contains(Elements(chat), x => x.Visible && x.Text.StartsWith("En çok satanlar"));
             Assert.True(Button(chat, "PDF Olarak Kaydet").Enabled);
             Assert.Equal(1, Field<RichTextBox>(chat, "Asistan Konuşması").Text.Split("Siz\n").Length - 1);

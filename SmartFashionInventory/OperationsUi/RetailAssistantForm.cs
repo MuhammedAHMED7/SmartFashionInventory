@@ -43,6 +43,8 @@ internal sealed class RetailAssistantForm : CrimsonForm
     private readonly SimpleButton _guide = StaffUi.Button("Beden Rehberi");
     private RetailTopic[] _available = [];
     private WorkLocation[] _locations = [];
+    private FitContext? _fit;
+    private Action<bool> _preview = _ => { };
     private RetailQuestion? _last;
     private CancellationTokenSource? _operation;
     private bool _closed;
@@ -113,6 +115,13 @@ internal sealed class RetailAssistantForm : CrimsonForm
         chat.Margin = new Padding(0, 0, CrimsonTheme.Gap, 0);
         content.Controls.Add(chat, 0, 0);
         content.Controls.Add(report, 1, 0);
+        _preview = show =>
+        {
+            report.Visible = show;
+            content.ColumnStyles[0].Width = show ? 48 : 100;
+            content.ColumnStyles[1].Width = show ? 52 : 0;
+        };
+        _preview(false);
         root.Controls.Add(content, 0, 1);
         _table.MainView = _rows;
         _table.ViewCollection.Add(_rows);
@@ -134,6 +143,7 @@ internal sealed class RetailAssistantForm : CrimsonForm
         commands.Controls.AddRange([_new, _copy, _export, _guide, _provider, _cancel, _retryOptions]);
         _new.Click += (_, _) =>
         {
+            _fit = null;
             _conversation.Clear();
             _dialog.Text = _question.Text = "";
             _topics.SelectedIndex = -1;
@@ -247,6 +257,7 @@ internal sealed class RetailAssistantForm : CrimsonForm
 
     private void ResetReport()
     {
+        _preview(false);
         _last = null;
         _answer = null;
         _export.Enabled = _copy.Enabled = false;
@@ -265,7 +276,7 @@ internal sealed class RetailAssistantForm : CrimsonForm
         var matchedTopic = SelectedTopic is { } topic && text == topic.Question ? topic.Code : null;
         var input = new RetailQuestion(text, matchedTopic, _sites.SelectedIndex > 0 ? _locations[_sites.SelectedIndex - 1].Id : null,
             _dates.Checked ? DateOnly.FromDateTime(_from.DateTime) : null, _dates.Checked ? DateOnly.FromDateTime(_to.DateTime) : null,
-            _provider.Enabled && _provider.Checked);
+            _provider.Enabled && _provider.Checked, _fit);
         await RunAsync(async stop =>
         {
             ResetReport();
@@ -274,6 +285,8 @@ internal sealed class RetailAssistantForm : CrimsonForm
             if (_closed) return;
             stop.ThrowIfCancellationRequested();
             if (_question.Text.Trim() == text) _question.Text = "";
+            _fit = result.Fit;
+            _preview(result.Table != null);
             var period = RangeText(result);
             _source.Text = $"{result.Title} · {result.Scope}\n{period}\n{result.Source.Replace("PostgreSQL · ", "")}";
             _metrics.Text = string.Join("   ·   ", result.Metrics.Select(m => m.Label + " " +
@@ -291,10 +304,18 @@ internal sealed class RetailAssistantForm : CrimsonForm
                     Environment.NewLine + Environment.NewLine : "";
             _answer = highlights + result.Summary + (result.Metrics.Length == 0 ? "" : Environment.NewLine + _metrics.Text) +
                 (advice.Length == 0 ? "" : Environment.NewLine + advice);
-            Append("Asistan", _answer);
+            var source = result.Mode switch
+            {
+                "gemini" => "Gemini AI",
+                "cached" => "PostgreSQL yerel raporu · Önceki öneri",
+                "offline" when result.Table != null || result.Metrics.Length > 0 => "Gemini bağlantısı kullanılamıyor · PostgreSQL yerel raporu",
+                "offline" => "Gemini bağlantısı kullanılamıyor · Yerel değerlendirme",
+                _ when result.Table != null || result.Metrics.Length > 0 => "PostgreSQL yerel raporu",
+                _ => "Yerel değerlendirme"
+            };
+            Append("Asistan", _answer + "\n" + source);
             _copy.Enabled = true;
-            DesktopLayout.Status(_status, result.Notice ?? (result.Table is null && result.Metrics.Length == 0 ? "Yanıt hazır." : result.Mode == "gemini" ? "Rapor hazır · Gemini destekli." :
-                "Rapor hazır · Yerel değerlendirme."), result.Notice is null ? Tone.Success : Tone.Info);
+            DesktopLayout.Status(_status, result.Notice ?? source, result.Mode == "offline" || result.Notice != null ? Tone.Warning : Tone.Success);
         });
     }
 

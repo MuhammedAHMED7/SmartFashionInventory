@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using SmartFashionInventory.Api.Infrastructure;
 using Microsoft.Extensions.Options;
@@ -58,7 +59,11 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
 
         var topic = request.Topic is null ? RetailTopics.Match(request.Question) :
             RetailTopics.Catalog.FirstOrDefault(t => t.Code == request.Topic);
+        var normalized = RetailTopics.Normalize(request.Question);
+        if (request.Topic is null && topic is null && request.Fit != null && FitConversation.FollowUp(normalized))
+            topic = RetailTopics.Catalog.Single(x => x.Code == "guide");
         var routed = false;
+        var offline = false;
         if (topic is null && request.Topic is null && request.UseGemini && !export && ProviderEnabled
             && RetailTopics.Signals(request.Question) is { Length: >= 2 } terms)
         {
@@ -73,14 +78,14 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
                     topic = RetailTopics.Catalog.SingleOrDefault(t => t.Code == code && allowed.Contains(code));
                     routed = topic is not null;
                 }
-                catch (StaffFailure) { /* Ask for a clearer question without exposing provider diagnostics. */ }
+                catch (StaffFailure) { offline = true; }
             }
         }
         if (topic is null)
         {
             if (request.Topic is not null) throw StaffFailure.Invalid("Geçerli bir rapor konusu seçin.");
             return new("unknown", "Soru önerileri", "Hangi konuyu inceleyelim? Önerilen sorulardan bir konu seçin veya mağaza işlemini ve dönemi belirtin.",
-                "Uygulama rehberi", actor.Profile.Role.Name, null, null, clock.GetUtcNow(), [], null, [], "local");
+                "Uygulama rehberi", actor.Profile.Role.Name, null, null, clock.GetUtcNow(), [], null, [], offline ? "offline" : "local");
         }
 
         var locations = RetailTopics.Locations(actor, topic);
@@ -92,7 +97,14 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
         if (locations.Length == 0 || request.LocationId is int target && !locations.Any(l => l.Id == target))
             throw StaffFailure.Denied();
         if (topic.Code == "guide")
-            return Guidance(actor, topic, "Beden Rehberi’ni açın. Ölçüleri ve kalıp tercihini girin. Öneriyi inceledikten sonra mevcut satış sepetine ekleyebilirsiniz.");
+        {
+            if (export) throw StaffFailure.Denied();
+            var answer = await FitAsync(actor, request, normalized, locations, stop);
+            db.ChangeTracker.Clear();
+            if (NoticePolicy.SessionScope(await identity.InventoryActorAsync(hash, stop)) != NoticePolicy.SessionScope(actor))
+                throw StaffFailure.Denied();
+            return answer;
+        }
 
         var effective = locations.Where(l => request.LocationId is null || l.Id == request.LocationId).ToArray();
         var text = RetailTopics.Normalize(request.Question);
@@ -152,18 +164,20 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
                 var key = (actor.User.Id, scope, topic.Code, request.LocationId, start, end, group, signal, advice.Length);
                 try
                 {
-                    if (!cache.TryGet(key, out var choices))
+                    var cached = cache.TryGet(key, out var choices);
+                    if (!cached)
                     {
                         using (budget.Begin(actor.User.Id))
                             choices = await gemini.SelectAdviceAsync(topic.Code, signal, advice.Length, stop);
                         cache.Set(key, choices);
                     }
                     advice = choices!.Select(id => advice[id - 1]).ToArray();
-                    mode = "gemini";
+                    mode = cached ? "cached" : "gemini";
                 }
                 catch (StaffFailure)
                 {
-                    notice = "Gemini yanıtı kullanılamadı. Kaynak veriler ve yerel öneriler gösteriliyor.";
+                    mode = "offline";
+                    notice = "Gemini bağlantısı kullanılamıyor · PostgreSQL yerel raporu";
                 }
             }
         }
@@ -183,6 +197,72 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
 
     private bool ProviderEnabled => settings.CurrentValue.EnableRetailProvider &&
         !string.IsNullOrWhiteSpace(settings.CurrentValue.ApiKey);
+
+    private async Task<RetailAnswer> FitAsync(StaffActor actor, RetailQuestion question, string text, WorkLocation[] sites, CancellationToken stop)
+    {
+        var fit = FitConversation.Parse(text, question.Fit);
+        RetailAnswer Reply(string message, string mode = "local") =>
+            new("guide", "Beden danışmanlığı", message, "Beden danışmanlığı", actor.Profile.Role.Name,
+                null, null, clock.GetUtcNow(), [], null, [], mode, Fit: fit);
+        if (fit.Garment is null)
+        {
+            var origin = "local";
+            if (question.UseGemini && ProviderEnabled && fit.Height != null && fit.Weight != null)
+            {
+                try
+                {
+                    using var lease = budget.Begin(actor.User.Id);
+                    // Only semantic signals go out. A measurement cannot be routed to a financial report.
+                    var intent = await gemini.RouteAsync(["boy", "kilo", "beden", "uyum"], ["guide"], stop);
+                    if (intent == "guide") origin = "gemini";
+                }
+                catch (StaffFailure) { origin = "offline"; }
+            }
+            return Reply("Hangi tür kıyafet için beden önerisi istiyorsunuz? Örneğin gömlek veya pantolon yazabilirsiniz.", origin);
+        }
+        if (fit.Height is not int height || fit.Weight is not int weight)
+            return Reply($"{fit.Garment} için boyunuzu cm, kilonuzu kg olarak paylaşır mısınız?");
+
+        if (height < 145 || weight < 40 || text.Contains("çocuk"))
+            return Reply("Bu ölçüler için yetişkin beden tahmini güvenilir olmaz. Ürünün kendi beden tablosunu kontrol edin.");
+        var lower = fit.Garment is "Pantolon" or "Etek";
+        var measure = lower ? fit.Waist : fit.Chest;
+        string[] sizes = ["XS","S","M","L","XL","XXL"];
+        // Indicative adult fitting range only. No invented brand-specific fit chart.
+        var start = measure is int girth ? (girth - (lower ? 66 : 78)) / 7 : (weight - 48) / 12;
+        var candidates = sizes.Skip(Math.Clamp(start, 0, sizes.Length - 2)).Take(2).ToArray();
+        var mode = "local";
+        if (question.UseGemini)
+        {
+            mode = "offline";
+            if (ProviderEnabled)
+            {
+                static string Band(int n) => $"{n / 5 * 5}-{n / 5 * 5 + 4}";
+                var options = sizes.Select((s, i) => new ProviderVariant($"v{i}", s, "c1")).ToArray();
+                try
+                {
+                    using var lease = budget.Begin(actor.User.Id);
+                    var ranked = await gemini.RankAsync(new(fit.Garment, "regular", null, Band(height), Band(weight),
+                        fit.Chest is int chest ? Band(chest) : null, fit.Waist is int waist ? Band(waist) : null, null), options, stop);
+                    var valid = ranked.Where(r => options.Any(o => o.Variant == r.Variant && r.Size == o.Size && r.Color == o.Color))
+                        .Select(r => r.Size).Distinct().Take(2).ToArray();
+                    if (valid.Length > 0) { candidates = valid; mode = "gemini"; }
+                }
+                catch (StaffFailure) { /* Keep the estimate and disclose fallback. */ }
+            }
+        }
+        var authorized = sites.Where(l => question.LocationId == null || question.LocationId == l.Id).Select(l => l.Id)
+            .Intersect(actor.Scope(InventoryPermissions.InventoryRead)).Intersect(actor.Scope(InventoryPermissions.CatalogRead)).ToArray();
+        var matches = await db.Stocks.AsNoTracking().Where(s => authorized.Contains(s.LocationId) && s.OnHand > s.Reserved &&
+                s.Product.IsActive && s.Product.ProductType == fit.Garment && !s.Product.Name.StartsWith("Çocuk") &&
+                candidates.Contains(s.Product.Size)).OrderBy(s => s.ProductId)
+            .Select(s => new { s.Product.Sku, s.Product.Size, s.Product.Color }).Take(6).ToListAsync(stop);
+        var available = string.Join(", ", matches.Distinct().Take(3).Select(x => $"{x.Sku} ({x.Color}, {x.Size})"));
+        return Reply($"{height} cm ve {weight} kg için {RetailTopics.Normalize(fit.Garment)} denemesinde yaklaşık {string.Join(" veya ", candidates)} ile başlayabilirsiniz. " +
+            "Bu bir yetişkin tahminidir. Marka ve kalıp değiştiğinden kesin uyum garanti edilemez. " +
+            (measure == null ? $"{(lower ? "Bel" : "Göğüs")} çevrenizi cm olarak paylaşabilir misiniz?" : "Ölçünüzü markanın beden tablosuyla doğrulayın.") +
+            (available.Length > 0 ? "\nYetkili stoktan seçenekler: " + available : ""), mode);
+    }
 
     private RetailAnswer Guidance(StaffActor actor, RetailTopicDefinition topic, string text) =>
         new(topic.Code, topic.Title, text, "SmartFashionInventory Pro · Uygulama rehberi", actor.Profile.Role.Name,

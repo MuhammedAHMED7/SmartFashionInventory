@@ -63,7 +63,7 @@ internal sealed class GeminiClient(HttpClient http, IOptionsMonitor<GeminiOption
         var choices = allowed.Append("unknown").ToArray();
         var schema = JsonSerializer.SerializeToElement(new { type = "object", additionalProperties = false,
             required = new[] { "topic" }, properties = new { topic = new { type = "string", @enum = choices } } });
-        return SendAsync("Map these Turkish retail concepts to one read-only report. Return unknown for ambiguous, " +
+        return SendAsync("Map these Turkish concepts to a permitted intent. guide means garment fit, height and weight, not a financial report. Return unknown for ambiguous, " +
             "unsupported or write requests. Do not generate any facts.", schema, new { terms, choices }, 180,
             root => HasFields(root, "topic") && ReadText(root, "topic", 24) is string code && choices.Contains(code)
                 ? code : throw InvalidReply(), stop);

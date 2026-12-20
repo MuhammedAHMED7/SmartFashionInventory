@@ -17,8 +17,9 @@ public sealed record CatalogOptions(CatalogChoice[] Categories, CatalogChoice[] 
 public sealed record CatalogProduct(int Id, string StyleCode, string Sku, string Name, string? Barcode, int CategoryId, string Category,
     int? BrandId, string Brand, string ProductType, int? SizeId, string Size, int? ColorId, string Color, string? Description,
     long SalePriceKurus, bool Active, bool HasImage, DateTimeOffset CreatedAt, DateTimeOffset? UpdatedAt, uint Version, int? AvailableAtLocation = null);
+public sealed record CatalogCost(long Kurus);
 public sealed record SaveCatalogProduct(string StyleCode, string Sku, string Name, string? Barcode, int CategoryId, int BrandId,
-    string ProductType, int SizeId, int ColorId, string? Description, long SalePriceKurus, uint? ExpectedVersion);
+    string ProductType, int SizeId, int ColorId, string? Description, long SalePriceKurus, uint? ExpectedVersion, long? PurchasePriceKurus = null, byte[]? Image = null);
 public sealed record SetCatalogStatus(bool Active, uint ExpectedVersion);
 public sealed record ProductImagePayload(byte[] Png);
 public sealed record StockRow(int ProductId, string Sku, string Product, int LocationId, string Location, int OnHand, int Reserved,

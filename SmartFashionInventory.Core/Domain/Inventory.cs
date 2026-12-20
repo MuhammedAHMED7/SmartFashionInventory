@@ -38,7 +38,7 @@ public sealed class Product : Entity
     public required string Color { get; set; }
     public Category Category { get; set; } = null!;
     public int CategoryId { get; set; }
-    public long PurchasePriceKurus { get; init; }
+    public long PurchasePriceKurus { get; set; }
     public long SalePriceKurus { get; set; }
     public bool IsActive { get; private set; } = true;
     public string StyleCode { get; set; } = "";

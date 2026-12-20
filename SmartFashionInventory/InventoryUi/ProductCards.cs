@@ -8,7 +8,7 @@ using SmartFashionInventory.Services;
 
 namespace SmartFashionInventory.InventoryUi;
 
-internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct> open) : FlowLayoutPanel
+internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct> select, Action<CatalogProduct> open) : FlowLayoutPanel
 {
     private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
     private const int Batch = 6;
@@ -20,6 +20,19 @@ internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct>
     private SimpleButton? _more;
     private int? _site;
     private int _shown;
+    private int? _selected;
+    internal void SelectProduct(int? id)
+    {
+        _selected = id;
+        while (_shown < _pageItems.Length && _pageItems.Skip(_shown).Any(p => p.Id == id)) AddTiles();
+        foreach (var tile in _tiles.Values)
+        {
+            bool chosen = tile.Row.Id == id;
+            tile.Frame.BackColor = chosen ? (CrimsonTheme.IsDark ? Color.FromArgb(77, 33, 42) : Color.FromArgb(255, 224, 227)) : CrimsonTheme.Palette.Card;
+            tile.Frame.Invalidate(true);
+            if (chosen && Visible) ScrollControlIntoView(tile.Frame);
+        }
+    }
     private int _generation;
     private bool _loading;
     private bool _loadQueued;
@@ -135,6 +148,29 @@ internal sealed class ProductCards(StaffApiClient client, Action<CatalogProduct>
         show.AccessibleName = row.Name + " · Ürün Detayları";
         show.Click += (_, _) => open(row);
         fields.Add(show);
+        void Wire(Control control)
+        {
+            if (control != show) control.Click += (_, _) => select(row);
+            foreach (Control child in control.Controls) Wire(child);
+        }
+        Wire(frame);
+        frame.Paint += (_, e) =>
+        {
+            if (_selected != row.Id) return;
+            using var pen = new Pen(Color.FromArgb(185, 28, 53), 3);
+            e.Graphics.DrawRectangle(pen, 1, 1, frame.Width - 3, frame.Height - 3);
+        };
+        void Mark(object? sender, PaintEventArgs e)
+        {
+            if (_selected != row.Id || sender is not Control canvas) return;
+            var x = canvas.Width - 28;
+            using var red = new SolidBrush(Color.FromArgb(185, 28, 53));
+            e.Graphics.FillEllipse(red, x, 4, 24, 24);
+            using var check = new Pen(Color.White, 2);
+            e.Graphics.DrawLines(check, new Point[] { new(x + 5,16), new(x + 10,21), new(x + 19,11) });
+        }
+        image.Paint += Mark;
+        placeholder.Paint += Mark;
         frame.Disposed += (_, _) => { image.Image?.Dispose(); };
         return new ProductTile(row, frame, image, placeholder);
     }

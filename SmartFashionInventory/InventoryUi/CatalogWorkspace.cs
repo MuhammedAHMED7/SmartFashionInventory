@@ -246,7 +246,10 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
                 {
                     cards.BringToFront();
                     if (view.Grid.DataSource is CatalogProduct[] products)
+                    {
                         cards.Bind(products, Has(InventoryPermissions.InventoryRead) ? SelectedSite : null);
+                        cards.SelectProduct((view.Rows.GetFocusedRow() as CatalogProduct)?.Id);
+                    }
                     cards.Focus();
                 }
                 else view.Grid.Focus();
@@ -268,9 +271,15 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         if (!_ready || tabs.SelectedTabPage is not { } tab || !_views.TryGetValue(tab, out var view)) return;
         if (view.Paginated && _summarySite != SelectedSite) await LoadCategoriesAsync();
         var (rows, total) = await view.Read(Query(view));
+        var previous = view.Rows.GetFocusedRow() as CatalogProduct;
         view.Grid.DataSource = rows;
+        if (previous != null && rows is CatalogProduct[] list && list.Any(p => p.Id == previous.Id))
+            view.Rows.FocusedRowHandle = view.Rows.LocateByValue(nameof(CatalogProduct.Id), previous.Id);
         if (view == _products && _productCards is { Visible: true } cards && rows is CatalogProduct[] products)
+        {
             cards.Bind(products, Has(InventoryPermissions.InventoryRead) ? SelectedSite : null);
+            cards.SelectProduct((view.Rows.GetFocusedRow() as CatalogProduct)?.Id);
+        }
         _total = total;
         status.Text = total == 0 ? "Kayıt bulunamadı." : view.Paginated
             ? $"Sayfa {_page} · {rows.Length} gösterilen · {total} sonuç" : $"{total} sonuç";

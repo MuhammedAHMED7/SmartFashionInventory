@@ -43,13 +43,25 @@ public sealed partial class StaffWinFormsTests
         return new InventoryDbContext(config.Options);
     }
 
+    private static bool Fashion => Environment.GetEnvironmentVariable("SFI_FASHION_FIXTURE") == "1";
+
     private static async Task OpenCollectionAsync(InventoryDbContext db, DateTimeOffset start)
     {
         Assert.False(await db.Products.AnyAsync() || await db.Set<User>().AnyAsync() ||
             await db.Set<InventoryLocation>().AnyAsync() || await db.Set<StoreSettings>().AnyAsync());
         await using var tx = await db.Database.BeginTransactionAsync();
+        if (Fashion)
+            await db.Database.ExecuteSqlRawAsync("""
+                DO $block$ DECLARE seq record;
+                BEGIN
+                  FOR seq IN SELECT sequencename FROM pg_sequences WHERE schemaname='sfi_v3'
+                    AND sequencename NOT LIKE 'InventoryLocations%' AND sequencename NOT LIKE 'Categories%'
+                    AND sequencename NOT LIKE 'Departments%'
+                  LOOP EXECUTE format('ALTER SEQUENCE sfi_v3.%I RESTART WITH 10001',seq.sequencename); END LOOP;
+                END $block$;
+                """);
         var settings = new StoreSettings();
-        settings.Update("Atölye Moda · Demo", null, null, null, null, false);
+        settings.Update(Fashion ? "Fashion · Akademik" : "Atölye Moda · Demo", null, null, null, null, false);
         db.Add(settings);
         var depot = new InventoryLocation { Code = "MERKEZ", Name = "Merkez Depo", Kind = LocationKind.Warehouse };
         string[] types = ["Gömlek", "Tişört", "Pantolon", "Ceket", "Elbise", "Bluz", "Pantolon", "Etek",
@@ -65,28 +77,39 @@ public sealed partial class StaffWinFormsTests
         var photos = new List<(Product Product, byte[] Image)>();
         using var stream = typeof(StaffWinFormsTests).Assembly.GetManifestResourceStream("Showcase.png")!;
         using var sheet = new Bitmap(stream);
-        var cell = sheet.Width / 4;
         foreach (var (dept, code, label) in new[] { (0, "E", "Erkek"), (1, "K", "Kadın"), (2, "C", "Çocuk") })
         {
             var category = new Category { Name = label, NameKey = CatalogText.Key(label) };
             var rack = new InventoryLocation { Code = code + "-REYON", Name = label + " Reyonu", Kind = LocationKind.Department,
                 Department = new Department { Code = code, Name = label } };
-            for (var line = 0; line < 5; line++)
+            using var catalog = Fashion ? typeof(StaffWinFormsTests).Assembly.GetManifestResourceStream($"Fashion{code}.png") : null;
+            using var fabric = catalog is null ? null : new Bitmap(catalog);
+            if (Fashion)
             {
-                var index = line == 4 ? 12 + dept : dept * 4 + line;
-                using var photo = sheet.Clone(new Rectangle(index % 4 * cell, index / 4 * cell, cell, cell), PixelFormat.Format24bppRgb);
+                types = ["Tişört","Tişört","Gömlek","Gömlek","Pantolon","Pantolon","Kazak","Kazak","Ceket","Ceket","Mont","Mont"];
+                colors = ["Lacivert","Siyah","Siyah","Bordo","Bej","Bej","Lacivert","Lacivert","Siyah","Bordo","Bordo","Bej"];
+            }
+            for (var line = 0; line < (Fashion ? 12 : 5); line++)
+            {
+                var index = Fashion ? line : line == 4 ? 12 + dept : dept * 4 + line;
+                var source = fabric ?? sheet;
+                var width = source.Width / 4;
+                var height = source.Height / (Fashion ? 3 : 4);
+                using var photo = source.Clone(new Rectangle(index % 4 * width, index / 4 * height, width, height), PixelFormat.Format24bppRgb);
                 using var output = new MemoryStream();
                 photo.Save(output, ImageFormat.Png);
                 var bytes = CatalogPng.Clean(output.ToArray());
-                for (var style = 0; style < 4; style++)
-                for (var fit = 0; fit < 3; fit++)
+                for (var style = 0; style < (Fashion ? 1 : 4); style++)
+                for (var fit = 0; fit < (Fashion ? 4 : 3); fit++)
                 {
                     string[] brands = ["Atlas", "Kuzey", "Vadi", "İpek"];
                     string[] series = ["Pera", "Boğaz", "Ada", "Ege"];
                     string[] sizes = line == 4 ? dept switch { 0 => ["41","42","43"], 1 => ["37","38","39"], _ => ["30","31","32"] } :
                         dept == 2 ? ["6-7", "8-9", "10-11"] : ["S", "M", "L"];
+                    if (Fashion) sizes = ["S","M","L","XL"];
                     var name = $"{label} {series[style]} {types[index]}";
-                    var serial = $"{code}-{line + 1:00}-{style + 1:00}";
+                    var serial = (Fashion ? "AKD-" : "") + $"{code}-{line + 1:00}-{style + 1:00}";
+                    if (Fashion) name = $"{label} Akademi {types[index]} {line + 1:00}";
                     var p = new Product
                     {
                         Name = name, NameKey = CatalogText.Key(name), Sku = $"{serial}-{fit + 1}", StyleCode = serial,
@@ -98,8 +121,8 @@ public sealed partial class StaffWinFormsTests
                     };
                     foreach (var site in new[] { depot, rack })
                     {
-                        var stock = new InventoryStock(p, site, site == depot ? (style == 3 && fit == 2 ? 3 : 20) :
-                            fit == 2 && style == 3 ? 2 : 18, 4);
+                        var stock = new InventoryStock(p, site, site == depot ? ((Fashion ? line % 2 == 0 && fit == 3 : style == 3 && fit == 2) ? 3 : 20) :
+                            (Fashion ? line % 2 == 0 && fit == 3 : fit == 2 && style == 3) ? 2 : 18, 4);
                         db.Stocks.Add(stock);
                         db.Movements.Add(new StockMovement(stock, $"showcase:{p.Sku}:{site.Code}", start));
                     }
@@ -133,7 +156,7 @@ public sealed partial class StaffWinFormsTests
             var suppliers = new List<int>();
             for (var period = 0; period < 10; period++)
             {
-                var date = now.AddDays(-81 + period * 9);
+                var date = now.AddDays(Fashion ? new[] { -81,-63,-51,-38,-26,-15,-8,-5,-2,0 }[period] : -81 + period * 9);
                 var clock = new ShowcaseClock(date);
                 await using var api = await TestApi.StartAsync("Development", runtime, clock, settings: ["--Gemini:ApiKey="]);
                 var clients = DemoUsers.Select(_ => api.CreateClient()).ToArray();
@@ -195,17 +218,20 @@ public sealed partial class StaffWinFormsTests
                         }
                         po = await Purchase(manager, path + "/approve", new PurchaseOrderCommand(po.Version));
                         po = await Purchase(buyer, path + "/order", new PurchaseOrderCommand(po.Version));
+                        if (Fashion && j == 1 && period > 0) continue;
                         await Purchase(warehouse, path + "/receipts", new PurchaseOrderCommand(po.Version, Document: $"MAL-{n:000}",
                             Lines: [new(product, period == 8 ? 4 : 8)]));
                     }
-                    for (var j = 0; j < 2; j++)
+                    for (var j = 0; j < (Fashion ? 3 : 2); j++)
                     {
                         var product = products[period * 2 + j];
                         var request = await Transfer(section, "/stock-requests", new OpenStockRequest(depot.Id, site.Id,
                             "Reyon takviyesi", [new(product, 3)]));
                         var path = $"/stock-requests/{request.Id}";
                         request = await Transfer(section, path + "/submit", new StockRequestCommand(request.Version));
+                        if (j == 2 && period % 2 == 0) continue;
                         request = await Transfer(warehouse, path + "/decision", new StockRequestCommand(request.Version, Lines: [new(product, 3)]));
+                        if (j == 2) continue;
                         request = await Transfer(warehouse, path + "/prepare", new StockRequestCommand(request.Version));
                         request = await Transfer(warehouse, path + "/shipments", new StockRequestCommand(request.Version,
                             Reference: $"SEVK-{period}-{j}", Lines: [new(product, 3)]));
@@ -222,7 +248,7 @@ public sealed partial class StaffWinFormsTests
                         if (j >= 10) continue;
                         sale = await Sale(cashier, path + "/confirm", new SaleCommand(sale.Version));
                         Assert.Equal(SaleStatus.Completed, sale.Status);
-                        if (j != 0) continue;
+                        if (j >= (Fashion ? 3 : 1)) continue;
                         var slip = await cashier.GetAsync<SaleReceipt>($"/sales/{sale.SaleId}/receipt");
                         var refund = await Sale(cashier, $"/sales/{sale.SaleId}/returns", new OpenSaleReturn(
                             [new ReturnLineInput(slip.Items[0].Id, 1, ReturnCondition.Sellable)], "Beden değişikliği"));
@@ -238,6 +264,12 @@ public sealed partial class StaffWinFormsTests
                             var password = NewFixturePassword();
                             await section.RegisterAsync(new(name, username, null, 4, site.Id, password, password));
                         }
+                        if (Fashion)
+                            foreach (var label in new[] { "Bir", "İki", "Üç", "Dört" })
+                            {
+                                var pass = NewFixturePassword();
+                                await section.RegisterAsync(new("Akademi Aday " + label, "Demo.Aday" + label.Length + (int)label[0], null, 4, site.Id, pass, pass));
+                            }
                         var row = (await manager.GetAsync<StaffRequest[]>("/staff/requests")).Single(x => x.Username == "Demo.Basvuru");
                         await manager.SendAsync(HttpMethod.Post, $"/staff/requests/{row.Id}/decision",
                             new DecideAccount(false, null, null, "Açık pozisyon bulunmuyor"));
@@ -254,18 +286,18 @@ public sealed partial class StaffWinFormsTests
             await db.SaveChangesAsync();
         }
         await ReconcileAsync(db);
-        Console.WriteLine("Showcase verified: 60 styles, 180 SKUs, 100 sales, 10 queued, 10 returns, 15 orders, 20 transfers.");
+        Console.WriteLine(Fashion ? "Fashion verified: 36 styles, 144 SKUs" : "Showcase verified: 60 styles, 180 SKUs, 100 sales, 10 queued, 10 returns, 15 orders, 20 transfers.");
     }
 
     private static async Task ReconcileAsync(InventoryDbContext db)
     {
-        Assert.Equal(60, await db.Products.Select(x => x.StyleCode).Distinct().CountAsync());
-        Assert.Equal(180, await db.Products.CountAsync());
-        Assert.Equal(180, await db.Set<ProductImage>().CountAsync());
+        Assert.Equal(Fashion ? 36 : 60, await db.Products.Select(x => x.StyleCode).Distinct().CountAsync());
+        Assert.Equal(Fashion ? 144 : 180, await db.Products.CountAsync());
+        Assert.Equal(Fashion ? 144 : 180, await db.Set<ProductImage>().CountAsync());
         Assert.Equal(8, await db.Set<Supplier>().CountAsync());
         Assert.Equal(15, await db.Set<PurchaseOrder>().CountAsync());
         Assert.Equal(20, await db.Set<StockTransfer>().CountAsync(x => x.Kind == StockWorkflowAction.Ship));
-        Assert.Equal(10, await db.Set<SaleRefund>().CountAsync());
+        Assert.Equal(Fashion ? 30 : 10, await db.Set<SaleRefund>().CountAsync());
         Assert.Equal(100, await db.Set<RegisterSale>().CountAsync());
         Assert.Equal(100, await db.Set<SaleSlip>().CountAsync());
         Assert.Equal(10, await db.Set<SaleOrder>().CountAsync(x => x.Status == CheckoutState.Queued));

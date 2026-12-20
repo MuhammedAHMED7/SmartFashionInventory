@@ -19,15 +19,26 @@ internal static class CatalogEndpoints
         catalog.MapGet("/variants/{id:int}", (int id, int? locationId, CatalogService svc, HttpContext http, CancellationToken stop) =>
             svc.ProductAsync(Hash(http), id, locationId, stop));
         catalog.MapPost("/variants", (SaveCatalogProduct dto, CatalogService svc, HttpContext http, CancellationToken stop) =>
-            svc.SaveProductAsync(Hash(http), null, dto, stop));
+            svc.SaveProductAsync(Hash(http), null, dto, stop)).WithMetadata(new ProductImageUpload());
         catalog.MapPut("/variants/{id:int}", (int id, SaveCatalogProduct dto, CatalogService svc, HttpContext http, CancellationToken stop) =>
-            svc.SaveProductAsync(Hash(http), id, dto, stop));
+            svc.SaveProductAsync(Hash(http), id, dto, stop)).WithMetadata(new ProductImageUpload());
         catalog.MapPut("/variants/{id:int}/status", (int id, SetCatalogStatus dto, CatalogService svc, HttpContext http, CancellationToken stop) =>
             svc.ProductStatusAsync(Hash(http), id, dto, stop));
         catalog.MapPost("/lookups/{kind}", (string kind, SaveCatalogChoice dto, CatalogService svc, HttpContext http, CancellationToken stop) =>
             svc.SaveChoiceAsync(Hash(http), kind, null, dto, stop));
         catalog.MapPut("/lookups/{kind}/{id:int}", (string kind, int id, SaveCatalogChoice dto, CatalogService svc, HttpContext http, CancellationToken stop) =>
             svc.SaveChoiceAsync(Hash(http), kind, id, dto, stop));
+        catalog.MapGet("/variants/{id:int}/cost", (int id, CatalogService svc, HttpContext http, CancellationToken stop) =>
+            svc.CostAsync(Hash(http), id, stop));
+        foreach (var imageOnly in new[] { false, true })
+        {
+            catalog.MapDelete("/variants/{id:int}" + (imageOnly ? "/image" : ""), async (int id, uint version,
+                CatalogService svc, HttpContext http, CancellationToken stop) =>
+            {
+                await svc.RemoveAsync(Hash(http), id, version, imageOnly, stop);
+                return Results.NoContent();
+            });
+        }
         catalog.MapGet("/variants/{id:int}/image", (int id, int? locationId, CatalogService svc, HttpContext http, CancellationToken stop) =>
             svc.ImageAsync(Hash(http), id, locationId, stop));
         catalog.MapPut("/variants/{id:int}/image", async (int id, ProductImagePayload dto, CatalogService svc, HttpContext http, CancellationToken stop) =>

@@ -159,9 +159,20 @@ internal sealed partial class CatalogService(InventoryDbContext db, StaffIdentit
             (product.Brand, product.Size, product.Color) = (brand.Name, size.Name, color.Name);
             product.ProductType = type;
             product.Description = notes;
+            if (input.PurchasePriceKurus is < 0 or > 100_000_000_000)
+                throw StaffFailure.Invalid("Alış fiyatı geçersiz.");
+            if (input.PurchasePriceKurus is long cost) product.PurchasePriceKurus = cost;
             product.SalePriceKurus = input.SalePriceKurus;
             product.UpdatedAt = Now;
             await db.SaveChangesAsync(stop);
+            if (input.Image != null)
+            {
+                var photo = await db.Set<ProductImage>().FindAsync([product.Id], stop);
+                if (photo == null) db.Add(photo = new ProductImage { ProductId = product.Id });
+                photo.Replace(CatalogPng.Clean(input.Image));
+                await db.SaveChangesAsync(stop);
+                Audit("catalog-image-saved", actor, $"catalog:product:{product.Id}");
+            }
             Audit(id.HasValue ? "catalog-product-edited" : "catalog-product-created", actor, $"catalog:product:{product.Id}");
             return await ProductReadAsync(actor, product.Id, null, stop);
         }, stop);
@@ -219,6 +230,45 @@ internal sealed partial class CatalogService(InventoryDbContext db, StaffIdentit
         return new ProductImagePayload(await query.SingleOrDefaultAsync(stop) ?? throw StaffFailure.Missing());
     }
 
+    internal async Task<CatalogCost> CostAsync(string hash, int id, CancellationToken stop)
+    {
+        var actor = await identity.InventoryActorAsync(hash, stop);
+        actor.DemandOwner();
+        actor.Scope(InventoryPermissions.ManageCatalog);
+        return new((await FindProductAsync(id, stop)).PurchasePriceKurus);
+    }
+
+    internal async Task RemoveAsync(string hash, int id, uint version, bool imageOnly, CancellationToken stop)
+    {
+        await WriteAsync(hash, async actor =>
+        {
+            actor.DemandOwner();
+            actor.Scope(InventoryPermissions.ManageCatalog);
+            var product = await FindProductAsync(id, stop);
+            if (product.Version != version) throw Stale();
+            var image = await db.Set<ProductImage>().FindAsync([id], stop);
+            if (imageOnly)
+            {
+                if (image is null) throw StaffFailure.Missing();
+                db.Remove(image);
+                product.UpdatedAt = Now;
+            }
+            else
+            {
+                if (await db.Stocks.AnyAsync(x => x.ProductId == id, stop) ||
+                    await db.Set<InventoryAdjustment>().AnyAsync(x => x.ProductId == id, stop) ||
+                    await db.Set<StockRequestLine>().AnyAsync(x => x.ProductId == id, stop) ||
+                    await db.Set<PurchaseOrderLine>().AnyAsync(x => x.ProductId == id, stop) ||
+                    await db.Set<SaleOrderLine>().AnyAsync(x => x.ProductId == id, stop))
+                    throw StaffFailure.Conflict("Stok veya belge geçmişi var. Ürünü arşivleyebilirsiniz.");
+                if (image != null) throw StaffFailure.Conflict("Önce ürüne ait görseli ayrı olarak kaldırın.");
+                db.Remove(product);
+            }
+            Audit(imageOnly ? "catalog-image-removed" : "catalog-product-deleted", actor, $"catalog:product:{id}");
+            return true;
+        }, stop);
+    }
+
     internal async Task SaveImageAsync(string hash, int id, ProductImagePayload input, CancellationToken stop)
     {
         // CPU-bound inspection runs before acquiring the shared database write lock.
@@ -245,6 +295,10 @@ internal sealed partial class CatalogService(InventoryDbContext db, StaffIdentit
     private async Task<T> WriteAsync<T>(string hash, Func<StaffActor, Task<T>> action, CancellationToken stop)
     {
         try { return await identity.InventoryWriteAsync(hash, action, stop); }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23503" })
+        {
+            throw StaffFailure.Conflict("Bağlı kayıt bulundu. Ürünü arşivleyebilirsiniz.");
+        }
         catch (DbUpdateConcurrencyException) { throw Stale(); }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" })
         {

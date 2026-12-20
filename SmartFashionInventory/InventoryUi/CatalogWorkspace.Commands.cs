@@ -32,7 +32,16 @@ internal sealed partial class CatalogWorkspace
                 {
                     if (Selected<CatalogProduct>(view) is { } item) await EditProductAsync(item, null);
                 });
-                AddButton(panel, "Görsel Yükle", async () =>
+                AddButton(panel, "Varyant Düzenle", async () =>
+                {
+                    if (Selected<CatalogProduct>(view) is { } item) await EditProductAsync(item, null);
+                });
+                foreach (var caption in new[] { "Ürün Sil", "Varyant Sil", "Görsel Kaldır" })
+                    AddButton(panel, caption, async () =>
+                    {
+                        if (Selected<CatalogProduct>(view) is { } item) await RemoveAsync(item, caption);
+                    });
+                AddButton(panel, "Görsel Yükle / Değiştir", async () =>
                 {
                     if (Selected<CatalogProduct>(view) is { } item) await UploadAsync(item.Id);
                 });
@@ -54,9 +63,26 @@ internal sealed partial class CatalogWorkspace
         (nameof(CatalogProduct.Color), "Renk", null), (nameof(CatalogProduct.SalePriceKurus), "Satış Fiyatı", "price"),
         (nameof(CatalogProduct.Active), "Aktif", null));
         _products = listing;
-        var cards = new ProductCards(Client, async item =>
+        listing.Rows.OptionsSelection.EnableAppearanceFocusedCell = false;
+        listing.Rows.RowStyle += (_, e) =>
+        {
+            if (e.RowHandle < 0 || e.RowHandle != listing.Rows.FocusedRowHandle) return;
+            e.HighPriority = true;
+            e.Appearance.BackColor = Color.FromArgb(185, 28, 53);
+            e.Appearance.ForeColor = Color.White;
+        };
+        void SelectItem(CatalogProduct item)
         {
             listing.Rows.FocusedRowHandle = listing.Rows.LocateByValue(nameof(CatalogProduct.Id), item.Id);
+            _productCards?.SelectProduct(item.Id);
+        }
+        listing.Rows.FocusedRowChanged += (_, _) =>
+        {
+            if (_productCards is { Visible: true }) _productCards.SelectProduct((listing.Rows.GetFocusedRow() as CatalogProduct)?.Id);
+        };
+        var cards = new ProductCards(Client, SelectItem, async item =>
+        {
+            SelectItem(item);
             await RunAsync(() => ProductDetailsAsync(item));
         }) { Dock = DockStyle.Fill, AutoScroll = true, Visible = false, AccessibleName = "Ürün Kartları" };
         _productCards = cards;
@@ -151,22 +177,39 @@ internal sealed partial class CatalogWorkspace
         var style = TextField(editor, "Model Kodu", original?.StyleCode, 48);
         var barcode = TextField(editor, "Barkod", item?.Barcode, 32);
         var type = TextField(editor, "Ürün Türü", original?.ProductType, 80);
+        type.Properties.NullValuePrompt = "Alt kategori · Örneğin Gömlek";
         var category = Choice(editor, "Kategori", _options.Categories, original?.CategoryId);
         var brand = Choice(editor, "Marka", _options.Brands, original?.BrandId);
         var size = Choice(editor, "Beden", _options.Sizes, item?.SizeId);
         var color = Choice(editor, "Renk", _options.Colors, item?.ColorId);
         var price = TextField(editor, "Satış Fiyatı (TL)", original is null ? "0,00" : (original.SalePriceKurus / 100m).ToString("0.00", Turkish), 22);
+        var purchase = original == null ? 0 : (await Client.GetAsync<CatalogCost>($"/catalog/variants/{original.Id}/cost")).Kurus;
+        var cost = TextField(editor, "Alış Fiyatı (TL)", (purchase / 100m).ToString("0.00", Turkish), 22);
+        byte[]? photo = null;
+        var pick = StaffUi.Button(item?.HasImage == true ? "Görsel Değiştir" : "Görsel Yükle");
+        pick.Click += async (_, _) =>
+        {
+            pick.Enabled = false;
+            try
+            {
+                if (await PickImageAsync(editor) is { } data) { photo = data; pick.Text = "Görsel seçildi · Değiştir"; }
+            }
+            catch (Exception error) { StaffUi.Note(editor, StaffUi.ErrorMessage(error)); }
+            finally { if (!pick.IsDisposed) pick.Enabled = true; }
+        };
+        editor.Fields.Add(pick);
         var description = TextField(editor, "Açıklama", original?.Description, 1000);
         if (!editor.Confirm(DialogOwner)) return;
-        if (!decimal.TryParse(price.Text, NumberStyles.Number, Turkish, out var lira) || lira is < 0 or > 1_000_000_000
+        if (!decimal.TryParse(cost.Text, NumberStyles.Number, Turkish, out var paid) || paid is < 0 or > 1_000_000_000 || decimal.Truncate(paid * 100) != paid * 100 ||
+            !decimal.TryParse(price.Text, NumberStyles.Number, Turkish, out var lira) || lira is < 0 or > 1_000_000_000
             || decimal.Truncate(lira * 100) != lira * 100 || category() is not int c || brand() is not int b ||
             size() is not int s || color() is not int colorId)
         {
-            StaffUi.Note(this, "Kategori, marka, beden, renk ve geçerli bir satış fiyatı belirtin.");
+            StaffUi.Note(this, "Kategori, marka, beden, renk ve geçerli alış ve satış fiyatları belirtin.");
             return;
         }
         var dto = new SaveCatalogProduct(style.Text, sku.Text, name.Text, barcode.Text, c, b, type.Text, s, colorId,
-            description.Text, (long)(lira * 100), item?.Version);
+            description.Text, (long)(lira * 100), item?.Version, (long)(paid * 100), photo);
         _ = await Client.CommandAsync<CatalogProduct>(item is null ? HttpMethod.Post : HttpMethod.Put,
             item is null ? "/catalog/variants" : $"/catalog/variants/{item.Id}", dto);
         await ReloadAsync();
@@ -187,8 +230,8 @@ internal sealed partial class CatalogWorkspace
         editor.Fields.Add(new LabelControl { Text = $"Barkod: {item.Barcode ?? "—"} · {(item.Active ? "Aktif" : "Pasif")}", AutoSizeMode = LabelAutoSizeMode.Vertical });
         editor.Fields.Add(new LabelControl { Text = $"Oluşturulma (UTC): {item.CreatedAt:u} · Güncelleme: {item.UpdatedAt:u}", AutoSizeMode = LabelAutoSizeMode.Vertical });
         editor.Fields.Add(new LabelControl { Text = item.Description ?? "", AutoSizeMode = LabelAutoSizeMode.Vertical });
-        var picture = new PictureEdit { Height = 180, ReadOnly = true, AccessibleName = "Ürün Görseli" };
-        picture.Properties.SizeMode = DevExpress.XtraEditors.Controls.PictureSizeMode.Squeeze;
+        var picture = new PictureEdit { Height = 340, ReadOnly = true, AccessibleName = "Ürün Görseli" };
+        picture.Properties.SizeMode = DevExpress.XtraEditors.Controls.PictureSizeMode.Zoom;
         using var stored = await ReadImageAsync(path, loc, item.HasImage);
         using var placeholder = stored is null ? ProductPlaceholder() : null;
         picture.Image = stored ?? placeholder;
@@ -227,14 +270,40 @@ internal sealed partial class CatalogWorkspace
         catch (StaffApiException error) when (error.Status == HttpStatusCode.NotFound) { return null; }
     }
 
-    private async Task UploadAsync(int id)
+    private static async Task<byte[]?> PickImageAsync(Form owner)
     {
         using var dialog = new OpenFileDialog { Filter = "PNG Görselleri (*.png)|*.png", CheckFileExists = true, Multiselect = false };
-        if (dialog.ShowDialog(DialogOwner) != DialogResult.OK) return;
+        if (dialog.ShowDialog(owner) != DialogResult.OK) return null;
         await using var file = File.OpenRead(dialog.FileName);
-        if (file.Length is < 45 or > 1_048_576) { StaffUi.Note(this, "PNG boyutu en fazla 1 MB olmalıdır."); return; }
+        if (file.Length is < 45 or > 1_048_576) { StaffUi.Note(owner, "PNG boyutu en fazla 1 MB olmalıdır."); return null; }
         var bytes = new byte[file.Length];
         await file.ReadExactlyAsync(bytes);
+        return bytes;
+    }
+
+    private async Task RemoveAsync(CatalogProduct item, string caption)
+    {
+        var image = caption == "Görsel Kaldır";
+        var target = image ? "Yalnızca görsel kaldırılacak." : "Yalnızca seçilen SKU silinecek. Diğer varyantlar korunur.";
+        if (XtraMessageBox.Show(this, $"{item.Name} · {item.Sku}\n{target} Devam edilsin mi?", caption,
+            MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+        try
+        {
+            await Client.SendAsync(HttpMethod.Delete, $"/catalog/variants/{item.Id}{(image ? "/image" : "")}?version={item.Version}", new { });
+        }
+        catch (StaffApiException e) when (!image && e.Status == HttpStatusCode.Conflict && e.Message.Contains("arşiv", StringComparison.OrdinalIgnoreCase))
+        {
+            StaffUi.Note(this, "Stok veya işlem geçmişi korunmalıdır. Kalıcı silme yerine arşivleme kullanılabilir.");
+            if (item.Active) await ChangeStatusAsync(item);
+            return;
+        }
+        await ReloadAsync();
+        status.Text = image ? "Görsel kaldırıldı." : "Seçilen SKU silindi.";
+    }
+
+    private async Task UploadAsync(int id)
+    {
+        if (await PickImageAsync(DialogOwner) is not { } bytes) return;
         await Client.SendAsync(HttpMethod.Put, $"/catalog/variants/{id}/image", new ProductImagePayload(bytes));
         await ReloadAsync();
         status.Text = "Görsel kaydedildi.";

@@ -32,6 +32,12 @@ Ekranlar rol, etkin izin ve konuma göre açılır. Ürün adı ile varyantın S
 
 ## Ürün arama, onaylar ve sohbet
 
+- **Fashion** mağazasındaki akademik ürünleri **AKD-** koduyla ayırt edebilirsiniz. Bunların satışları, iadeleri ve stokları rapor toplamlarına dahildir. Ayrı demo mağazası da korundu.
+- Yönetici hesabında kartın fotoğrafına veya metnine tıklayarak seçim yapın. Seçili kartta kırmızı çerçeve ve onay işareti vardır. Tabloda ok tuşlarıyla seçimi taşıyabilirsiniz.
+- **Ürün Ekle** ile yeni SKU kaydedin. **Varyant Ekle** aynı modelden başlar. **Ürün Türü** alt kategoridir. Fiyatlar TL olarak girilir. PNG görseller en fazla 1 MB olabilir. Detaylar daha büyük fotoğraf gösterir.
+- **Ürün Sil** ve **Varyant Sil** yalnızca seçili SKU'yu hedefler. Kullanılmamış bir SKU'ya bağlı görsel varsa önce **Görsel Kaldır** ile ayrıca doğrulayın. Geçmişi olan üründe **Arşivle / Etkinleştir** kullanın.
+- “Boyum 185 cm, kilom 80 kg. Hangi beden uygun gelir?” sorusuna ürün türüyle devam edebilirsiniz. **Yeni Sohbet** ölçüleri temizler. Marka ve kalıba göre beden değişebilir. Yanıt altındaki kaynak bilgisini kontrol edin.
+
 - **Ürünler** içinde bir kategori kartı seçin. Kart sayısı model sayısını, filtre sonucu varyantları gösterir. Örneğin **Kadın** ve **Elbise** ile fiyat alt sınırını belirleyip **Ara / Filtrele** düğmesine basın.
 - Yönetici **Onay Merkezi** içinde bekleyen, onaylanan, reddedilen veya tüm işlemleri açabilir. Tarih talep tarihidir. Türü ve arama metnini girip **Filtrele**'yi seçin. Bir satırı seçerek **Detayları Görüntüle** ile kararı inceleyin. Kararı değiştirmek için geçmiş ekranı kullanılmaz.
 - **Yapay Zekâ Asistanı** içinde sorunuzu yazın. Enter gönderir, Shift+Enter alt satıra geçer. Öneriyi kullanmak için **Soruyu Ekle** seçeneğine basın. **İptal Et**, **Yanıtı Kopyala** ve **Yeni Sohbet** konuşmayı yönetir. Tablo içeren uygun yanıtlarda **PDF Olarak Kaydet** açılır. Sohbet pencereye özeldir. Yetkili konum ve tarih aralığını kontrol edin.

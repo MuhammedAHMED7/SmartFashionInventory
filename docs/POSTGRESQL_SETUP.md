@@ -103,6 +103,8 @@ GRANT INSERT ("ProductId","LocationId","Reference","Kind","Before","After","Delt
 GRANT UPDATE ("Name","NameKey","IsActive") ON sfi_v3."Categories", sfi_v3."CatalogValues" TO sfi_v3_runtime;
 GRANT UPDATE ("Sku","Name","NameKey","Barcode","StyleCode","CategoryId","Brand","Size","Color","BrandOptionId","SizeOptionId","ColorOptionId","ProductType","Description","SalePriceKurus","IsActive","UpdatedAt") ON sfi_v3."Products" TO sfi_v3_runtime;
 GRANT UPDATE ("Png") ON sfi_v3."ProductImages" TO sfi_v3_runtime;
+GRANT UPDATE ("PurchasePriceKurus") ON sfi_v3."Products" TO sfi_v3_runtime;
+GRANT DELETE ON sfi_v3."Products", sfi_v3."ProductImages" TO sfi_v3_runtime;
 GRANT UPDATE ("OnHand","LowStockThreshold") ON sfi_v3."InventoryStocks" TO sfi_v3_runtime;
 GRANT UPDATE ("Status","DecidedBy","DecidedAt","DecisionKey","DecisionReason","MovementId","ResultOnHand") ON sfi_v3."InventoryAdjustments" TO sfi_v3_runtime;
 GRANT USAGE ON SEQUENCE sfi_v3."Products_Id_seq", sfi_v3."Categories_Id_seq", sfi_v3."CatalogValues_Id_seq", sfi_v3."StockMovements_Id_seq", sfi_v3."InventoryAdjustments_Id_seq" TO sfi_v3_runtime;

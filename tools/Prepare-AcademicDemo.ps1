@@ -1,12 +1,13 @@
 #Requires -Version 7.0
 [CmdletBinding()]
-param([string]$Dotnet = 'dotnet', [switch]$Showcase, [switch]$NoBuild)
+param([string]$Dotnet = 'dotnet', [switch]$Showcase, [switch]$Fashion, [switch]$NoBuild)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $localRoot = Join-Path $env:LOCALAPPDATA 'SmartFashionInventory/academic-demo'
 [void][IO.Directory]::CreateDirectory($localRoot)
-$pointer = Join-Path $localRoot $(if ($Showcase) { 'showcase.local' } else { 'latest.local' })
+if ($Fashion) { $Showcase = $true }
+$pointer = Join-Path $localRoot $(if ($Fashion) { 'fashion.local' } elseif ($Showcase) { 'showcase.local' } else { 'latest.local' })
 if ($Showcase -and (Test-Path -LiteralPath $pointer)) {
     $existing = (Get-Content -LiteralPath $pointer -Raw).Trim()
     if ($existing -notmatch '^[a-f0-9]{10}$') { throw 'Invalid showcase label.' }
@@ -48,7 +49,7 @@ $ownerPassword = New-Password
 $runtimePassword = New-Password
 $staffPasswords = @(1..7 | ForEach-Object { New-Password })
 $processKeys = @('POSTGRES_PASSWORD', 'ASPNETCORE_ENVIRONMENT', 'SFI_V3_ADMIN_CONNECTION',
-    'SFI_ACADEMIC_DEMO_OWNER', 'SFI_ACADEMIC_DEMO_RUNTIME', 'SFI_SHOWCASE_DATABASE') + @(1..7 | ForEach-Object {"SFI_ACADEMIC_DEMO_PASSWORD_$_"})
+    'SFI_ACADEMIC_DEMO_OWNER', 'SFI_ACADEMIC_DEMO_RUNTIME', 'SFI_SHOWCASE_DATABASE','SFI_FASHION_FIXTURE') + @(1..7 | ForEach-Object {"SFI_ACADEMIC_DEMO_PASSWORD_$_"})
 $original = @{}
 foreach ($key in $processKeys) { $original[$key] = [Environment]::GetEnvironmentVariable($key, 'Process') }
 
@@ -116,8 +117,9 @@ try {
        verified = $false } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $record -Encoding utf8
 
     if ($Showcase) { $env:SFI_SHOWCASE_DATABASE = $database }
+    if ($Fashion) { $env:SFI_FASHION_FIXTURE = '1' }
     $filter = if ($Showcase) { 'FullyQualifiedName~PrepareUniversityStore' } else { 'Phase=12' }
-    $proof = if ($Showcase) { 'Showcase verified: 60 styles' } else { 'V3-T28: actual HTTPS, seven role dashboards' }
+    $proof = if ($Fashion) { 'Fashion verified: 36 styles' } elseif ($Showcase) { 'Showcase verified: 60 styles' } else { 'V3-T28: actual HTTPS, seven role dashboards' }
     & $Dotnet test SmartFashionInventory.Tests/SmartFashionInventory.Tests.csproj -c $build --no-build --no-restore --filter $filter --logger 'console;verbosity=detailed' 2>&1 |
         ForEach-Object {
             $line = "$_".Replace($ownerPassword, '[protected]').Replace($runtimePassword, '[protected]')

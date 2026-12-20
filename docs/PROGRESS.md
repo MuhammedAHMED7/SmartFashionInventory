@@ -1,5 +1,11 @@
 # Phase tracker
 
+## 20 Aralık 2026 · Kullanıcı kabul düzeltmeleri · 4.17.6
+
+Yeni aşama açılmadı. [Sonuçlar ve görseller](FINAL_CORRECTIONS_REPORT.md). Fashion mağazasında 72 model, 179 aktif SKU ve 180 görsel, 100 tamamlanmış satış, 30 iade, 15 rezerve ve 5.748 kullanılabilir adet doğrulandı. Önceki yönetici, arşiv durumu, kasa talebi ve ayrı demo korundu. İzole prova ve şifreli yedekten sonra tek seferlik aktarım uygulandı.
+
+Hedefli son sonuç **9 PASS / 0 FAIL / 0 SKIP**. Gerçek Gemini ile yönetici sohbeti ve ayrı kesinti testi geçti. Başta atlanan bağımsız katalog testi için ayrı PostgreSQL hazırlanarak test tamamlandı. Ürün, görsel ve seçim davranışları, pano mutabakatı ve masaüstü sürümü doğrulandı. DX1000 sürüyor. Ticari kapsam, dönem raporu ve slaytlar açılmadı.
+
 ## 20 Aralık 2026 · Üniversite gösterimi için son iyileştirmeler
 
 Phase 00–17 onayı korundu. Yeni aşama ve ticari çalışma açılmadı. [Teknik sonuçlar, önce/sonra görselleri ve sınırlar](FINAL_REFINEMENT_REPORT.md) · [Günlük kullanım](SETUP_GUIDE_TR.md).

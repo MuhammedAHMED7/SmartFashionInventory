@@ -40,6 +40,12 @@ C# · .NET 10 · Visual Studio 2026 · WinForms · DevExpress 26.1.7 · ASP.NET 
 
 Yerel mağaza bilgisayarında Docker Desktop'ı açın ve mevcut `sfi-v3-dev` konteynerinin çalıştığını doğrulayın. API kapalıysa **SmartFashionInventory Sunucu** kısayolunu, ardından **SmartFashionInventory Pro** kısayolunu açın. Visual Studio gerekmez. Bağlantı kesilirse istemci otomatik yeniden dener. Kurulumu tamamlanan mağazada **Personel Girişi** veya **Yönetim Girişi** kullanılabilir. Yeni mağazada ilk yönetici kurulumunu sahibi tamamlar. [Türkçe kurulum kılavuzu](docs/SETUP_GUIDE_TR.md)
 
+## Fashion mağazası · 4.17.6
+
+**SmartFashionInventory Pro** kısayolundan mevcut yönetici hesabıyla giriş yapın. Fashion mağazasında **AKD-** kodlu akademik koleksiyon ve örnek işlemler artık gerçek kayıtlarla aynı raporlarda görünür. Demo ekleme aracını yeniden çalıştırmanız gerekmez. Ürün ve görsel yönetimi yöneticiye özeldir. Beden danışmanlığı için ölçüleri yazın, ardından örneğin **Gömlek** diye yanıtlayın.
+
+[Son kabul düzeltmeleri, test sonuçları ve ekranlar](docs/FINAL_CORRECTIONS_REPORT.md)
+
 ## Üniversite gösterimi
 
 Docker Desktop hazırken **SmartFashionInventory Akademik Demo** kısayolunu açın. **Atölye Moda · Demo** yazısını kontrol edin. Listeden bir görev seçin, görünen giriş düğmesine ve ardından **Giriş Yap** düğmesine basın. Demo, korumalı örnek hesapları kullanır. Gerçek parolanızı girmeyin. Rol değiştirmek için oturumu kapatın. Ayrı veritabanında 60 model, 180 SKU, 100 tamamlanmış satış, 10 kasa bekleyeni ve üç aylık hareket örnekleri bulunur.
@@ -57,7 +63,7 @@ Docker Desktop hazırken **SmartFashionInventory Akademik Demo** kısayolunu aç
 
 ## Durum
 
-**4.17.5 · Akademik sürüm** — Phase 00–17 yerel sonuçları onaylıdır. Yeni karşılama ekranı, yedi görev için sohbet, kategori kartları ve yöneticinin Onay Merkezi yerel Windows ortamında doğrulandı. Gerçek Gemini yönlendirmesi bir soruyla sınandı. Ücretsiz kota ve ağ bağlantısı gerekir. DevExpress DX1000 ve bağımsız ikinci cihaz sınırlamaları sürüyor. [Son kontroller](docs/FINAL_REFINEMENT_REPORT.md) · [Önceki hazırlık](docs/ACADEMIC_FINALIZATION_REPORT.md) · [Phase 17](docs/PHASE_17_REPORT.md)
+**4.17.6 · Akademik sürüm** — Phase 00–17 yerel sonuçları onaylıdır. Yeni karşılama ekranı, yedi görev için sohbet, kategori kartları ve yöneticinin Onay Merkezi yerel Windows ortamında doğrulandı. Gerçek Gemini yönlendirmesi bir soruyla sınandı. Ücretsiz kota ve ağ bağlantısı gerekir. DevExpress DX1000 ve bağımsız ikinci cihaz sınırlamaları sürüyor. [Son kontroller](docs/FINAL_REFINEMENT_REPORT.md) · [Önceki hazırlık](docs/ACADEMIC_FINALIZATION_REPORT.md) · [Phase 17](docs/PHASE_17_REPORT.md)
 
 Phase 11 yerel doğrulaması öğrenci tarafından onaylandı: **30 PASS / 0 FAIL / 0 SKIP**. Phase 12 ayrı V3-T28 kabulü **1 PASS / 0 FAIL / 0 SKIP**: HTTPS, yedi gerçek rol paneli ve geri yükleme. Akademik kaynak teslimi, daha sonra öğretim elemanının örneğine göre hazırlanacak dönem raporu ve sunum ile tamamlanacaktır. Fiziksel ikinci cihaz, fiziksel aksesuarlar ve Windows Service doğrulaması açıklanan kapsamda bekliyor. DevExpress DX1000 değerlendirme uyarısı ile dağıtım izni ayrı takip edilir. [Phase 12 raporu](docs/PHASE_12_REPORT.md) · [Ticari hazırlık](docs/COMMERCIAL_READINESS.md)
 
