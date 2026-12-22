@@ -16,7 +16,7 @@ internal static class RetailTopics
     internal static readonly RetailTopicDefinition[] Catalog =
     [
         new("performance", "Yönetim özeti", "Mağaza performansını özetle.", false, [Manager], []),
-        new("best", "En çok satanlar", "Bu ay en çok hangi ürünler satıldı?", false, [Manager, Assistant, Department], [SalesPermissions.Review]),
+        new("best", "En çok satanlar", "Bu ay en çok hangi ürünler satıldı?", false, [Manager, Assistant, Department, Seller], [SalesPermissions.Review, SalesPermissions.Sell]),
         new("slow", "Yavaş hareket edenler", "En az satılan ürünler hangileri?", false, [Manager, Assistant, Department], [SalesPermissions.Review]),
         new("mix", "Beden ve renk performansı", "Beden ve renk satışlarını karşılaştır.", false, [Manager, Assistant, Department], [SalesPermissions.Review]),
         new("sales", "Satış özeti", "Bu haftanın satışlarını özetle.", false, [Manager, Assistant, Department, Cashier], [SalesPermissions.Checkout, SalesPermissions.Review]),
@@ -82,13 +82,17 @@ internal static class RetailTopics
         if (exact is not null) return exact;
         var code = q switch
         {
+            _ when FitConversation.Garment(q)!=null && (q.Contains("kaldı") || q.Contains("var mı") ||
+                q.Contains("kaç") && q.Contains("var") || q.Contains("stokta") && q.Contains("beden")) => "products",
             _ when FitConversation.IsFit(q) => "guide",
             _ when q.Contains("beden") && (q.Contains("renk") || q.Contains("performans")) => "mix",
             _ when q.Contains("beden") && (q.Contains("öner") || q.Contains("müşteri")) => "guide",
             _ when q.Contains("eksik") || q.Contains("tüken") || q.Contains("azalan stok") || q.Contains("stok açığ") => "shortage",
             _ when q.Contains("yeniden sipariş") || q.Contains("tekrar sipariş") || q.Contains("sipariş ver") => "replenish",
-            _ when q.Contains("sat") && (q.Contains("en çok") || q.Contains("en fazla") || q.Contains("en iyi")) => "best",
-            _ when q.Contains("en az") && q.Contains("sat") || q.Contains("yavaş") || q.Contains("satılmayan") => "slow",
+            _ when q.Contains("sat") && (q.Contains("çok sat") || q.Contains("en çok") || q.Contains("en fazla") || q.Contains("en iyi")) || q.Contains("en popüler ürün") => "best",
+            _ when q.Contains("en az") && q.Contains("sat") || q.Contains("yavaş") || q.Contains("yavas") ||
+                q.Contains("satılmayan") || q.Contains("az satan") || q.Contains("hareketsiz") || q.Contains("elde kalan") ||
+                q.Contains("hareket") && (q.Contains("yav") || q.Contains("yva")) => "slow",
             _ when q.Contains("kâr") || q.Contains("kar marj") || (q.Contains("gelir") && !q.Contains("uygun gelir") && (q.Contains("satış") || q.Contains("toplam") || q.Contains("rapor") || q.Contains("gelirimiz") || q.Contains("mağaza"))) || q.Contains("ciro") => "profit",
             _ when q.Contains("iade") => "returns",
             _ when q.Contains("fiş") => "receipts",

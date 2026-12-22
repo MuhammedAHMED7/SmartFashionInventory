@@ -191,10 +191,36 @@ internal sealed class StoreSettingsForm : CrimsonForm
         MinimumSize = new Size(480, 420);
         StartPosition = FormStartPosition.CenterParent;
         var surface = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
-        Controls.Add(surface);
+        var host=Studio.Line(100);
+        host.Padding=new Padding(14);
+        Controls.Add(host);
+        host.Controls.Add(surface,0,0);
+        var preview=new Panel {Dock=DockStyle.Fill,Margin=new Padding(14,0,0,0)};
+        CrimsonTheme.WithCard(preview);
+        var brand=StaffUi.Layout(preview,themedScroll:true);
+        var visual=new CollectionBanner {Height=CrimsonTheme.Pixels(this,168)};
+        brand.Add(visual);
+        var logo=new PictureBox {SizeMode=PictureBoxSizeMode.Zoom,Height=115,AccessibleName="Mağaza logosu"};
+        logo.Disposed+=(_,_)=>logo.Image?.Dispose();
+        brand.Add(logo);
+        var name=CrimsonTheme.Label("",Studio.Display);
+        var info=CrimsonTheme.Label("",CrimsonTheme.Body,true);
+        brand.Add(name);
+        brand.Add(DesktopLayout.Rule());
+        brand.Add(info);
+        void RefreshIdentity(StoreDetails store)
+        {
+            logo.Image?.Dispose();
+            logo.Image=DesktopAppearance.OpenRemoteLogo(store.Logo);
+            logo.Visible=logo.Image!=null;
+            visual.Set(1,store.Name,"M A Ğ A Z A");
+            name.Text="Mağaza kimliği";
+            info.Text=string.Join("\n\n",new[]{store.Phone,store.Email,store.Address}.Where(t=>!string.IsNullOrWhiteSpace(t)));
+        }
+        Studio.Pair(host,surface,0,preview,37);
         CrimsonTheme.WithCard(surface);
         var layout = StaffUi.Layout(surface, themedScroll: true);
-        StaffUi.Heading(layout, Text);
+        StaffUi.Heading(layout, "Mağaza bilgileri");
         layout.Add(DesktopLayout.Rule());
         var fields = new StoreFields(layout);
         var status = CrimsonTheme.Label("");
@@ -219,6 +245,7 @@ internal sealed class StoreSettingsForm : CrimsonForm
                 var details = await client.GetAsync<StoreDetails>("/store/settings");
                 if (IsDisposed) return;
                 fields.Fill(details);
+                RefreshIdentity(details);
                 save.Enabled = true;
                 DesktopLayout.Status(status, "");
             }
@@ -237,6 +264,7 @@ internal sealed class StoreSettingsForm : CrimsonForm
                 var updated = await client.CommandAsync<StoreDetails>(System.Net.Http.HttpMethod.Put, "/store/settings", fields.Value);
                 if (IsDisposed) return;
                 fields.Fill(updated);
+                RefreshIdentity(updated);
                 DesktopAppearance.Current.SetCentralBrand(new(updated.Name, updated.Logo));
                 DesktopLayout.Status(status, "Mağaza ayarları kaydedildi.", Tone.Success);
             }

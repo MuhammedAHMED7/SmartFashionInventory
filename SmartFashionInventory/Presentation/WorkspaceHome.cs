@@ -21,6 +21,9 @@ internal sealed class WorkspaceHome : Panel
     private readonly Panel _top = new() { Dock = DockStyle.Fill, AutoScroll = true };
     private readonly Panel _news = new() { Dock = DockStyle.Fill, AutoScroll = true };
     private readonly Panel _tips = new() { Dock = DockStyle.Fill, AutoScroll = true };
+    private ReportMetric[] _managerMetrics=[];
+    private bool _expanded;
+    private readonly SimpleButton _expand = StaffUi.Button("Tüm göstergeler");
     private ReportType[] _charts = [];
     private bool _loading, _changingOptions;
     private int _chartVersion;
@@ -31,7 +34,7 @@ internal sealed class WorkspaceHome : Panel
         _profile = profile;
         AutoScroll = true;
         AccessibleName = title;
-        _body.Padding = new Padding(10, 4, 10, 0);
+        _body.Padding = new Padding(16, 5, 16, 0);
         _body.RowCount = 5;
         _body.RowStyles.Add(new(SizeType.AutoSize));
         _body.RowStyles.Add(new(SizeType.Absolute, 88));
@@ -39,14 +42,23 @@ internal sealed class WorkspaceHome : Panel
         _body.RowStyles.Add(new(SizeType.Percent, 49));
         _body.RowStyles.Add(new(SizeType.AutoSize));
         var tools = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, Margin = Padding.Empty };
-        var greeting = CrimsonTheme.Label("Merhaba, " + profile.DisplayName.Split(' ')[0], CrimsonTheme.Section);
+        var greeting = CrimsonTheme.Label(profile.Role.Code=="manager"?"Yönetim özeti":"Merhaba, " + profile.DisplayName.Split(' ')[0], Studio.Display);
         greeting.AutoSizeMode = LabelAutoSizeMode.Default;
         greeting.Margin = new Padding(6, 8, 18, 4);
         tools.Controls.Add(greeting);
+        if (profile.Role.Code=="manager")
+        {
+            _expand.Click+=(_,_)=>{
+                _expanded=!_expanded;
+                _expand.Text=_expanded?"Özet görünüm":"Tüm göstergeler";
+                RenderMetrics(_managerMetrics);
+            };
+            tools.Controls.Add(_expand);
+        }
         foreach (var action in actions)
         {
             var button = StaffUi.Button(action.Text);
-            CrimsonTheme.WithButton(button, tools.Controls.Count == 1, action.Icon);
+            CrimsonTheme.WithButton(button, action.Text=="Raporlar", action.Icon);
             button.Click += (_, _) => action.Open();
             tools.Controls.Add(button);
         }
@@ -58,17 +70,26 @@ internal sealed class WorkspaceHome : Panel
         _body.Controls.Add(_metrics, 0, 1);
         var middle = Columns(59, 41);
         var ownSales = profile.Role.Code is "salesperson" or "cashier";
-        var chart = Card(ownSales ? "Son 7 gün  ·  Satılan adet" : "Operasyon görünümü", _chartHost);
+        var chart = Card(ownSales ? "Son 7 gün  ·  Satılan adet" : "Satış ve hareket trendi", _chartHost);
         _chartOptions.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
         _chartOptions.SelectedIndexChanged += async (_, _) => { if (!_changingOptions) await LoadChartAsync(); };
         if (!ownSales) chart.Controls.Add(_chartOptions, 1, 0);
         middle.Controls.Add(chart, 0, 0);
-        middle.Controls.Add(Card("Kategoriye göre stok", _distribution), 1, 0);
+        middle.Controls.Add(Card("Reyonlara göre stok", _distribution), 1, 0);
         _body.Controls.Add(middle, 0, 2);
         var bottom = Columns(36, 34, 30);
         bottom.Controls.Add(Card(profile.Role.Code is "salesperson" or "manager" ? "Çok satanlar  ·  30 gün" : "İşlem özeti", _top), 0, 0);
         bottom.Controls.Add(Card("Son işlemler ve bildirimler", _news), 1, 0);
-        bottom.Controls.Add(Card("Asistan önerileri", _tips), 2, 0);
+        var assistantCard=Card("Asistan önerileri",_tips);
+        CrimsonTheme.WithSurface(assistantCard,Surface.Wine);
+        var chat=actions.FirstOrDefault(a=>a.Text=="Yapay Zekâ Asistanı");
+        if (chat.Open!=null)
+        {
+            var button=new HomeAction("Sohbet","sparkle",true) { Size=new Size(108,32) };
+            button.Click+=(_,_)=>chat.Open();
+            assistantCard.Controls.Add(button,1,0);
+        }
+        bottom.Controls.Add(assistantCard, 2, 0);
         _body.Controls.Add(bottom, 0, 3);
         _body.Controls.Add(_status, 0, 4);
         _body.Dock = DockStyle.None;
@@ -116,7 +137,7 @@ internal sealed class WorkspaceHome : Panel
         card.Padding = new Padding(10, 7, 10, 6);
         card.Margin = new Padding(5);
         CrimsonTheme.WithCard(card);
-        var label = CrimsonTheme.Label(title, CrimsonTheme.Strong);
+        var label = CrimsonTheme.Label(title, Studio.Subtitle);
         label.Margin = new Padding(3, 4, 3, 7);
         card.Controls.Add(label, 0, 0);
         card.Controls.Add(body, 0, 1);
@@ -145,7 +166,9 @@ internal sealed class WorkspaceHome : Panel
             else
             {
                 var selected = _chartOptions.Text;
-                _charts = data.Charts;
+                _charts = _profile.Role.Code=="manager" ?
+                    [new ReportType("sales-week-local","Satışlar · Son 7 gün",false),..data.Charts] : data.Charts;
+                _week=overview.Week;
                 _changingOptions = true;
                 StaffUi.Fill(_chartOptions, _charts.Select(x => x.Label));
                 _chartOptions.Visible = _charts.Length > 0;
@@ -178,6 +201,15 @@ internal sealed class WorkspaceHome : Panel
 
     private void RenderMetrics(ReportMetric[] metrics)
     {
+        if (_profile.Role.Code=="manager")
+        {
+            _managerMetrics=metrics;
+            if (!_expanded)
+            {
+                string[] priority=["Net Satış","Kullanılabilir Stok","Kritik Stok","Bekleyen Personel Onayları","Bekleyen Stok Talepleri"];
+                metrics=metrics.OrderBy(m=>Array.IndexOf(priority,m.Label) is int i && i>=0 ? i : 9).Take(4).ToArray();
+            }
+        }
         _metrics.SuspendLayout();
         DisposeChildren(_metrics);
         _metrics.ColumnStyles.Clear();
@@ -185,7 +217,7 @@ internal sealed class WorkspaceHome : Panel
         _metrics.ColumnCount = count;
         for (var i = 0; i < count; i++) _metrics.ColumnStyles.Add(new(SizeType.Percent, 100f / count));
         var rows = Math.Max(1, (metrics.Length + count - 1) / count);
-        _body.RowStyles[1].Height = CrimsonTheme.Pixels(this, rows * 84);
+        _body.RowStyles[1].Height = CrimsonTheme.Pixels(this, rows * (ClientSize.Height>725?100:82));
         _metrics.RowCount = rows;
         _metrics.RowStyles.Clear();
         for (var i = 0; i < rows; i++) _metrics.RowStyles.Add(new(SizeType.Percent, 100f / rows));
@@ -193,17 +225,8 @@ internal sealed class WorkspaceHome : Panel
         {
             var metric = metrics[i];
             var value = Value(metric);
-            var amount = CrimsonTheme.Label(value, value.Length > 9 ? CrimsonTheme.Section : CrimsonTheme.Metric);
-            amount.Margin = Padding.Empty;
-            var card = Card(metric.Label == "Kasada Bekleyen Talepler" ? "Kasada bekleyen" : metric.Label, amount);
-            card.Padding = new Padding(9, 2, 3, 1);
-            card.AccessibleName = metric.Label;
-            var caption = (LabelControl)card.GetControlFromPosition(0, 0)!;
-            caption.Appearance.Font = CrimsonTheme.Caption;
-            caption.Margin = new Padding(1, 4, 0, 1);
-            var icon = metric.Money || metric.Label.Contains("satış") ? "sale" : metric.Label.Contains("Bekleyen") ? "bell" : "stock";
-            card.Controls.Add(new SvgImageBox { Size = new Size(19,19), SizeMode = SvgImageSizeMode.Zoom,
-                SvgImage = CrimsonIcons.Image(icon, CrimsonTheme.IsDark ? CrimsonTheme.Champagne : CrimsonTheme.Crimson) }, 1, 0);
+            var icon=metric.Money || metric.Label.Contains("Satış") ? "sale" : metric.Label.Contains("Kritik") ? "warning" : metric.Label.Contains("Bekleyen") ? "bell" : "stock";
+            var card=new SummaryTile(metric.Label,value,icon);
             _metrics.Controls.Add(card, i % count, i / count);
         }
         _metrics.ResumeLayout();
@@ -226,10 +249,11 @@ internal sealed class WorkspaceHome : Panel
             row.Controls.Add(CrimsonTheme.Label(category.Label), 0, 0);
             row.Controls.Add(CrimsonTheme.Label(category.Value.ToString("N0", Turkish) + " adet", CrimsonTheme.Strong), 1, 0);
             var bar = new Panel { Dock = DockStyle.Fill, Height = 8 };
+            int colorIndex=Array.IndexOf(categories,category)%3;
             bar.Paint += (_, e) =>
             {
                 e.Graphics.Clear(CrimsonTheme.Palette.Raised);
-                using var ink = new SolidBrush(CrimsonTheme.IsDark ? CrimsonTheme.Champagne : CrimsonTheme.Crimson);
+                using var ink = new SolidBrush(colorIndex==1?CrimsonTheme.Champagne:colorIndex==2?Color.FromArgb(62,148,129):CrimsonTheme.Crimson);
                 if (total > 0) e.Graphics.FillRectangle(ink, 0, 0, (float)category.Value / total * bar.Width, bar.Height);
             };
             row.Controls.Add(bar, 0, 1);
@@ -317,12 +341,18 @@ internal sealed class WorkspaceHome : Panel
         catch (Exception) { if (!IsDisposed) Line(_tips, "Öneriler şu anda alınamıyor."); }
     }
 
+    private TrendPoint[] _week=[];
     private async Task LoadChartAsync()
     {
         var index = _chartOptions.SelectedIndex;
         var version = ++_chartVersion;
         if (index < 0 || index >= _charts.Length || IsDisposed) return;
         var kind = _charts[index];
+        if(kind.Code=="sales-week-local")
+        {
+            ReplaceChart(OperationsChart.Create(new("sales-daily","Son 7 gün · Adet",false),_week,area:true));
+            return;
+        }
         ReplaceChart(CrimsonTheme.Label("Grafik yükleniyor…", muted: true));
         try
         {
@@ -353,15 +383,27 @@ internal sealed class WorkspaceHome : Panel
 
 internal static class OperationsChart
 {
-    internal static Control Create(ReportType kind, TrendPoint[] values)
+    internal static Control Create(ReportType kind, TrendPoint[] values, bool area = false)
     {
         if (values.Length == 0) return CrimsonTheme.Label("Grafik için veri bulunamadı.", muted: true);
         var timeSeries = kind.Code is "net-sales" or "sales-daily" or "sales-weekly" or "sales-monthly" or "purchase-trend" or "return-trend";
         var chart = new ChartControl { Dock = DockStyle.Fill, AccessibleName = kind.Label, CrosshairEnabled = DevExpress.Utils.DefaultBoolean.True };
-        var series = new Series(kind.Financial ? "TRY" : "Adet", timeSeries && values.Length >= 4 ? ViewType.Line : ViewType.Bar)
+        var series = new Series(kind.Financial ? "TRY" : "Adet", area ? ViewType.Area : timeSeries && values.Length >= 4 ? ViewType.Line : ViewType.Bar)
         {
             CrosshairLabelPattern = kind.Financial ? "{A}: {V:N2} ₺" : "{A}: {V:N0} adet"
         };
+        if (area && series.View is AreaSeriesView fill)
+        {
+            series.ArgumentScaleType = ScaleType.Qualitative;
+            fill.Transparency = 185;
+            fill.MarkerVisibility = DevExpress.Utils.DefaultBoolean.True;
+            if (fill.LineMarkerOptions is { } marker) marker.Size = 8;
+            fill.Border.Thickness = 3;
+            fill.Border.Visibility = DevExpress.Utils.DefaultBoolean.True;
+            chart.BorderOptions.Visibility = DevExpress.Utils.DefaultBoolean.False;
+            chart.Padding.All = 3;
+            chart.AutoLayout = false;
+        }
         if (kind.Code == "sales-daily" && !kind.Financial && series.View is LineSeriesView line)
         {
             series.ArgumentScaleType = ScaleType.Qualitative;
@@ -373,9 +415,26 @@ internal static class OperationsChart
         foreach (var value in sorted)
             series.Points.Add(new SeriesPoint(value.Label, kind.Financial ? (double)(value.Value / 100m) : value.Value));
         chart.Series.Add(series);
+        if (area)
+        {
+            // A separate stroke keeps the line opaque when the area fill is translucent.
+            var stroke = new Series("Adet", ViewType.Line) { ArgumentScaleType = ScaleType.Qualitative };
+            foreach (var point in values.Reverse()) stroke.Points.Add(new SeriesPoint(point.Label, (double)point.Value));
+            var lineView = (LineSeriesView)stroke.View;
+            lineView.LineStyle.Thickness = 3;
+            lineView.MarkerVisibility = DevExpress.Utils.DefaultBoolean.True;
+            lineView.LineMarkerOptions.Size = 7;
+            series.CrosshairEnabled = DevExpress.Utils.DefaultBoolean.False;
+            chart.Series.Add(stroke);
+        }
         chart.Legend.Visibility = DevExpress.Utils.DefaultBoolean.False;
         if (chart.Diagram is XYDiagram diagram)
         {
+            if (area)
+            {
+                diagram.AxisX.WholeRange.SideMarginsValue = 0.2;
+                diagram.AxisX.Label.Visible = true;
+            }
             diagram.AxisY.Label.TextPattern = kind.Financial ? "{V:N0} ₺" : "{V:N0}";
             if (kind.Code is "stock-by-location" or "sales-by-location") diagram.AxisX.Label.Visible = false;
         }

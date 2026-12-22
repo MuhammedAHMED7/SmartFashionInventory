@@ -38,7 +38,23 @@ internal sealed class PersonalSettings : Panel
         CrimsonTheme.Changed += SyncTheme;
         Disposed += (_, _) => CrimsonTheme.Changed -= SyncTheme;
 
-        grid.Controls.Add(Section("Görünüm", theme, compact, large), 0, 0);
+        Control Sample(int mode)
+        {
+            var tile = new HomeAction(mode==0?"Açık temayı seç":"Koyu temayı seç",paint:(g,r,hot)=>{
+                var p=CrimsonTheme.Palette;
+                var card=mode==0?Color.FromArgb(255,249,240):Color.FromArgb(39,37,38);
+                var ink=mode==0?Color.FromArgb(45,39,33):CrimsonTheme.Ivory;
+                HomePaint.Box(g,r,card,hot||theme.SelectedIndex==mode?Studio.Accent:p.Border,10);
+                HomePaint.Box(g,new(9,9,23,r.Height-18),Color.FromArgb(23,22,22),p.Border,5);
+                HomePaint.Box(g,new(12,19,17,9),CrimsonTheme.Crimson,CrimsonTheme.Crimson,3);
+                for(int i=0;i<3;i++) HomePaint.Box(g,new(40+i*31,11,26,20),Studio.Tint(ink,card,12),card,4);
+                HomePaint.Text(g,(theme.SelectedIndex==mode?"✓  ":"")+(mode==0?"Açık":"Koyu"),CrimsonTheme.Strong,ink,new(39,33,r.Width-40,r.Height-37));
+            }) { Size = new Size(147,73) };
+            theme.SelectedIndexChanged+=(_,_)=>tile.Invalidate();
+            tile.Click+=(_,_)=>theme.SelectedIndex=mode;
+            return tile;
+        }
+        grid.Controls.Add(Section("Görünüm", Row(Sample(0), Sample(1)),theme, compact, large), 0, 0);
         var sites = string.Join(" • ", profile.Locations.Select(l => l.Name));
         grid.Controls.Add(Section("Hesap ve Güvenlik", TextLine(profile.DisplayName + "  ·  " + profile.Role.Name),
             TextLine(sites.Length == 0 ? "Konum atanmamış" : sites),

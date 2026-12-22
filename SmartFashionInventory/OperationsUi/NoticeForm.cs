@@ -53,6 +53,7 @@ internal sealed class NoticeForm : CrimsonForm
         var preview = new Panel { Dock = DockStyle.Fill, MinimumSize = new Size(0, 0), Margin = new Padding(10, 0, 0, 0) };
         CrimsonTheme.WithCard(preview);
         var details = StaffUi.Layout(preview);
+        details.Add(Studio.Badge("bell","BİLDİRİM"));
         details.Add(_detailTitle);
         details.Add(_detailBody);
         split.Controls.Add(preview, 1, 0);

@@ -23,9 +23,10 @@ internal sealed partial class SalesWorkspace : CrimsonForm
     private WorkLocation[] _sites = [];
     private int _page = 1;
     private int _total;
-    private bool _busy;
+    private bool _busy, _queueRequested, _ready;
     private SimpleButton? _retry;
     private Panel? _preview;
+    private readonly bool _showCollection;
     private int _previewVersion;
     private (HttpMethod Method, string Path, object Input, Guid Key)? _pending;
 
@@ -38,9 +39,10 @@ internal sealed partial class SalesWorkspace : CrimsonForm
     internal SalesWorkspace(StaffApiClient client, StaffProfile profile, bool returnsFirst = false) : this()
     {
         _client = client;
+        _showCollection=profile.Permissions.Contains(InventoryPermissions.CatalogRead) && profile.Permissions.Contains(InventoryPermissions.InventoryRead);
         var seller = profile.Permissions.Contains(SalesPermissions.Sell);
         Text = seller ? "Satış Danışmanı Paneli" : profile.Permissions.Contains(SalesPermissions.Checkout) ? "Kasa Paneli" : "Satış ve İade Denetimi";
-        StaffUi.Fill(_mode, seller ? ["Satış Taleplerim"] :
+        StaffUi.Fill(_mode, seller ? ["Satış Taleplerim", "Bekleyen Satış Talepleri"] :
             ["Bekleyen Satış Talepleri", "Tüm Satış Talepleri", "Satış Geçmişi", "Bekleyen İade Talepleri", "İade İşlemleri"]);
         _mode.SelectedIndex = returnsFirst && !seller ? 3 : 0;
         _term.Properties.NullValuePrompt = "Fiş, talep, SKU veya ürün";
@@ -77,14 +79,33 @@ internal sealed partial class SalesWorkspace : CrimsonForm
         };
         _mode.SelectedIndexChanged += async (_, _) => await RunAsync(async () => { _page = 1; await LoadAsync(); });
         if (profile.Permissions.Contains(SalesPermissions.Checkout)) AddCashierPreview();
+        else Studio.Pair(layout,grid,1,Studio.Inspector(grid,_rows,returnsFirst?"İade özeti":"Satış özeti",returnsFirst?"back":"sale",async()=>await RunAsync(OpenAsync)),30);
         _rows.DoubleClick += async (_, _) => await RunAsync(OpenAsync);
         Shown += async (_, _) => await RunAsync(async () =>
         {
             _sites = await Client.GetAsync<WorkLocation[]>(Orders + "/locations");
             StaffUi.Fill(_site, new[] { "Tüm konumlar" }.Concat(_sites.Select(x => x.Name)));
             _site.SelectedIndex = 0;
-            await LoadAsync();
+            _ready = true;
+            if (_queueRequested) await LoadQueueAsync();
+            else await LoadAsync();
         });
+    }
+
+    internal void ShowQueue()
+    {
+        _queueRequested = true;
+        if (_ready && !_busy) _ = RunAsync(LoadQueueAsync);
+    }
+
+    private async Task LoadQueueAsync()
+    {
+        _queueRequested = false;
+        _term.Text = "";
+        _site.SelectedIndex = 0;
+        _mode.SelectedItem = "Bekleyen Satış Talepleri";
+        _page = 1;
+        await LoadAsync();
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -203,7 +224,7 @@ internal sealed partial class SalesWorkspace : CrimsonForm
             foreach (Control child in panel.Controls.Cast<Control>().ToArray()) child.Dispose();
             var body = StaffUi.Layout(panel);
             body.Padding = new Padding(CrimsonTheme.SectionGap, CrimsonTheme.Gap, CrimsonTheme.SectionGap, CrimsonTheme.Gap);
-            body.Add(CrimsonTheme.Label("Satış Özeti", CrimsonTheme.Caption, muted: true));
+            body.Add(Studio.Badge("sale",_rows.GetFocusedRow() is RefundView?"İADE ÖZETİ":"SATIŞ ÖZETİ"));
             if (total is not null) body.Add(CrimsonTheme.Label($"{total:N2} ₺", CrimsonTheme.Metric));
             body.Add(DesktopLayout.DocumentReference(title));
             body.Add(CrimsonTheme.Label(detail, CrimsonTheme.Body, muted: true));
@@ -255,7 +276,7 @@ internal sealed partial class SalesWorkspace : CrimsonForm
 
     private async Task EditAsync(SaleRequestDetail? existing, SizeGuideSelection? recommendation = null)
     {
-        using var editor = new SaleCartForm(Client, _sites, existing, recommendation);
+        using var editor = new SaleCartForm(Client, _sites, existing, recommendation, _showCollection);
         if (editor.ShowDialog(DialogOwner) != DialogResult.OK || editor.Result is not { } cart) return;
         await SendAsync(existing is null ? HttpMethod.Post : HttpMethod.Put,
             existing is null ? Orders : Orders + "/" + existing.Request.Id, cart, Guid.NewGuid());
@@ -357,6 +378,7 @@ internal sealed partial class SalesWorkspace : CrimsonForm
             _busy = false;
             if (!IsDisposed)
             {
+                if (_ready && _queueRequested) BeginInvoke(() => _ = RunAsync(LoadQueueAsync));
                 if (status.Text == "Yükleniyor…") status.Text = before;
                 filters.Enabled = buttons.Enabled = grid.Enabled = true;
                 if (_retry is not null) _retry.Enabled = _pending.HasValue;

@@ -19,6 +19,7 @@ internal sealed class ReportForm : CrimsonForm
     private readonly StaffApiClient? _client;
     private readonly GridControl _grid = new() { Dock = DockStyle.Fill };
     private readonly GridView _rows = new();
+    private readonly Panel _overview = new() {Dock=DockStyle.Top,Height=0,Visible=false};
     private readonly XtraTabControl _view = new() { Dock = DockStyle.Fill, AccessibleName = "Rapor görünümü" };
     private readonly XtraTabPage _dataTab = new() { Text = "Rapor Verileri" };
     private readonly XtraTabPage _chartTab = new() { Text = "Grafik", PageVisible = false };
@@ -58,6 +59,15 @@ internal sealed class ReportForm : CrimsonForm
         DesktopLayout.StyleToolbar(_filters);
         layout.Controls.Add(_filters, 0, 0);
         _dataTab.Controls.Add(_grid);
+        _dataTab.Controls.Add(_overview);
+        void FitOverview()
+        {
+            bool roomy=_dataTab.Height>CrimsonTheme.Pixels(this,286) && _dataTab.Width>CrimsonTheme.Pixels(this,710);
+            _overview.Visible=roomy && _overview.Controls.Count!=0;
+            _overview.Height=Math.Min(CrimsonTheme.Pixels(this,230),_dataTab.Height/2);
+        }
+        _dataTab.Resize+=(_,_)=>FitOverview();
+        _overview.ControlAdded+=(_,_)=>FitOverview();
         _view.TabPages.AddRange([_dataTab, _chartTab]);
         layout.Controls.Add(_view, 0, 1);
         layout.Controls.Add(_actions, 0, 2);
@@ -108,6 +118,28 @@ internal sealed class ReportForm : CrimsonForm
             if (_types.Length > 0) _name.SelectedIndex = 1;
             FillStates();
             await LoadAsync();
+            try
+            {
+                var overview=await Client.GetAsync<WorkspaceOverview>("/reports/overview");
+                if(IsDisposed)return;
+                bool sales=overview.Week is {Length:>1};
+                bool stocks=overview.Categories is {Length:>1};
+                if(!sales && !stocks)return;
+                var columns=sales&&stocks?Studio.Line(60,40):Studio.Line(100);
+                void Plot(string code,string title,TrendPoint[] points,int column)
+                {
+                    var section=new HomeSection(title){Dock=DockStyle.Fill};
+                    section.Body.Controls.Add(OperationsChart.Create(new ReportType(code,title,false),points));
+                    columns.Controls.Add(section,column,0);
+                }
+                if(sales)Plot("sales-daily","Satış adedi  ·  Son 7 gün",overview.Week,0);
+                if(stocks)Plot("stock-by-location","Kategoriye göre stok",overview.Categories,sales?1:0);
+                _overview.Controls.Add(columns);
+            }
+            catch(Exception error) when(error is StaffApiException or System.Net.Http.HttpRequestException or OperationCanceledException)
+            {
+                // A failed general summary does not invalidate the selected report.
+            }
         });
     }
 

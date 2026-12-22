@@ -15,7 +15,25 @@ namespace SmartFashionInventory.InventoryUi;
 
 internal sealed partial class CatalogWorkspace : CrimsonForm
 {
-    private const int PageSize = 25;
+    private int PageSize => GalleryActive ? CollectionIndex>=0 ? 5 : 6 : 25;
+    private CollectionBanner? _collection;
+    private int CollectionIndex => !GalleryActive ? -1 : _category.Text switch { "Erkek"=>0,"Kadın"=>1,"Çocuk"=>2,_=>-1 };
+    private void ShowCollection()
+    {
+        var index=CollectionIndex;
+        if(index<0) { _collection?.Hide(); return; }
+        if(_collection==null)
+        {
+            _collection=new CollectionBanner {Dock=DockStyle.Top};
+            Controls.Add(_collection);
+            _collection.SendToBack();
+            void ResizeBanner()=>_collection.Height=CrimsonTheme.Pixels(this,Height>CrimsonTheme.Pixels(this,720)?134:86);
+            Resize+=(_,_)=>ResizeBanner();
+            ResizeBanner();
+        }
+        _collection.Set(index,_category.Text+" koleksiyonu");
+        _collection.Show();
+    }
     private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
     private readonly StaffApiClient? _client;
     private readonly StaffProfile? _profile;
@@ -48,16 +66,52 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         DesktopLayout.StyleToolbar(filters);
     }
 
-    internal void FocusSearch() => _search.Focus();
+    // Requests can arrive while the embedded form is still loading its filter options.
+    private (string Query, bool Low, int? Category)? _pendingSearch;
+
+    internal void FindProducts(string query, bool low, int? category = null)
+    {
+        _pendingSearch = (query.Trim(), low, category);
+        if (_ready && !_busy) _ = RunAsync(ApplySearchAsync);
+    }
+
+    private async Task ApplySearchAsync()
+    {
+        if (_pendingSearch is not { } search) return;
+        _pendingSearch = null;
+        var target = search.Low ? _views.FirstOrDefault(x => x.Value.Low).Key : _products?.Grid.Parent;
+        if (target is not XtraTabPage page) return;
+        tabs.SelectedTabPage = page;
+        ResetFilters();
+        if (search.Category is int category)
+        {
+            _gallery=true;
+            _category.SelectedIndex=Array.FindIndex(_options.Categories,x=>x.Id==category)+1;
+            ShowCategories();
+        }
+        _search.Text = search.Query;
+        await SwitchPageAsync();
+        if (!IsDisposed && !search.Low) BeginInvoke(() => { if (Visible) { _search.Focus(); _search.SelectAll(); } });
+    }
+
+    private void ResetFilters()
+    {
+        _search.Text = _min.Text = _max.Text = "";
+        _styleFilter = null;
+        foreach (var field in new[] { _category, _site, _type, _brand, _size, _color, _state, _stockState }) field.SelectedIndex = 0;
+        _page = 1;
+        ShowCategories();
+    }
     private readonly Func<SalesUi.SizeGuideSelection?, Task>? _cart;
 
     internal CatalogWorkspace(StaffApiClient client, StaffProfile profile, bool stockFirst = false,
         Func<SalesUi.SizeGuideSelection?, Task>? cart = null) : this()
     {
+        _gallery = !stockFirst;
         _cart = cart;
         _client = client;
         _profile = profile;
-        _search.Properties.NullValuePrompt = "Ürün adı veya SKU";
+        _search.Properties.NullValuePrompt = "Ad, SKU, barkod";
         if (Has(InventoryPermissions.CatalogRead))
         {
             filters.Controls.Add(_categories);
@@ -71,10 +125,7 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         _category.SelectedIndexChanged += (_, _) => { if (_ready && !_busy) ShowCategories(); };
         AddButton(filters, "Temizle", async () =>
         {
-            _search.Text = _min.Text = _max.Text = "";
-            foreach (var field in new[] { _category, _site, _type, _brand, _size, _color, _state, _stockState }) field.SelectedIndex = 0;
-            _page = 1;
-            ShowCategories();
+            ResetFilters();
             await ReloadAsync();
         });
         _search.KeyDown += async (_, args) =>
@@ -94,9 +145,10 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         }
         if (Has(InventoryPermissions.InventoryRead))
         {
-            AddStock("Stok Durumu", false);
+            AddModels("Stok Durumu",false);
+            AddStock("Beden ve Konum", false);
             AddMovements();
-            AddStock("Kritik Stok", true);
+            AddModels("Kritik Stok",true);
         }
         if (Has(InventoryPermissions.Propose))
             AddAdjustments();
@@ -104,11 +156,13 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         if (stockFirst && tabs.TabPages.Cast<XtraTabPage>().FirstOrDefault(x => x.Text == "Stok Durumu") is { } stock)
             tabs.SelectedTabPage = stock;
 
+        InstallGalleryFilters();
         Shown += async (_, _) => await RunAsync(async () =>
         {
             await RefreshOptionsAsync();
             _ready = true;
-            await SwitchPageAsync();
+            if (_pendingSearch != null) await ApplySearchAsync();
+            else await SwitchPageAsync();
         });
         tabs.SelectedPageChanged += async (_, _) => await RunAsync(SwitchPageAsync);
     }
@@ -130,7 +184,7 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
 
     private async Task LoadCategoriesAsync()
     {
-        _type.Visible = Has(InventoryPermissions.CatalogRead);
+        _type.Visible = Has(InventoryPermissions.CatalogRead) && (!GalleryActive || _advanced);
         if (!Has(InventoryPermissions.CatalogRead)) return;
         _summary = await Client.GetAsync<CategorySummary[]>("/catalog/categories" +
             (SelectedSite is int site ? $"?locationId={site}" : ""));
@@ -204,6 +258,8 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
     private string Query(View view)
     {
         var q = new List<string> { $"page={_page}", $"pageSize={PageSize}" };
+        if (GalleryActive) q.Add("byStyle=true");
+        if (view == _breakdown && _styleFilter != null) q.Add("styleCode="+Uri.EscapeDataString(_styleFilter));
         if (_search.Text.Trim() is { Length: > 0 } term) q.Add("q=" + Uri.EscapeDataString(term));
         void Put(string key, int? id) { if (id.HasValue) q.Add($"{key}={id.Value}"); }
         Put("locationId", SelectedSite);
@@ -222,7 +278,7 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
             q.Add($"{key}={(long)(price * 100)}");
         }
         if (view.Low) q.Add("low=true");
-        else if (_stockState.Visible && _stockState.SelectedIndex > 0) q.Add(_stockState.SelectedIndex == 1 ? "low=true" : "low=false");
+        else if ((GalleryActive || _stockState.Visible) && _stockState.SelectedIndex > 0) q.Add(_stockState.SelectedIndex == 1 ? "low=true" : "low=false");
         if (view.Sort is not null) q.Add($"sort={view.Sort}&desc={view.Desc.ToString().ToLowerInvariant()}");
         else if (view == _products && _type.SelectedIndex <= 0) q.Add("sort=collection");
         return "?" + string.Join('&', q);
@@ -241,34 +297,16 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
             AddButton(actions, "Önceki", async () => { if (_page > 1) { _page--; await ReloadAsync(); } });
             AddButton(actions, "Sonraki", async () => { if (_page * PageSize < _total) { _page++; await ReloadAsync(); } });
         }
-        if (view == _products && _productCards is { } cards)
+        if (view == _products && _productCards != null)
         {
-            var toggle = AddButton(actions, cards.Visible ? "Tablo Görünümü" : "Kart Görünümü", () =>
-            {
-                var tiles = !cards.Visible;
-                cards.Visible = tiles;
-                view.Grid.Visible = !tiles;
-                if (tiles)
-                {
-                    cards.BringToFront();
-                    if (view.Grid.DataSource is CatalogProduct[] products)
-                    {
-                        cards.Bind(products, Has(InventoryPermissions.InventoryRead) ? SelectedSite : null);
-                        cards.SelectProduct((view.Rows.GetFocusedRow() as CatalogProduct)?.Id);
-                    }
-                    cards.Focus();
-                }
-                else view.Grid.Focus();
-                var button = actions.Controls.OfType<SimpleButton>().Single(b => b.AccessibleName == "Ürün görünümünü değiştir");
-                button.Text = tiles ? "Tablo Görünümü" : "Kart Görünümü";
-                return Task.CompletedTask;
-            });
+            var toggle = AddButton(actions, "Kart Görünümü", ToggleGalleryAsync);
             toggle.AccessibleName = "Ürün görünümünü değiştir";
-            CrimsonTheme.WithButton(toggle, icon: "catalog");
+            _toggle = toggle;
         }
         AddButton(actions, "Yenile", ReloadAsync);
         var retry = AddButton(actions, "Bekleyen işlemi yinele", RetryAsync);
         retry.Enabled = _retry is not null;
+        ArrangeGallery();
         await ReloadAsync();
     }
 
@@ -277,18 +315,36 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
         if (!_ready || tabs.SelectedTabPage is not { } tab || !_views.TryGetValue(tab, out var view)) return;
         if (view.Paginated && _summarySite != SelectedSite) await LoadCategoriesAsync();
         var (rows, total) = await view.Read(Query(view));
+        if (IsDisposed) return;
+        ShowCollection();
         var previous = view.Rows.GetFocusedRow() as CatalogProduct;
         view.Grid.DataSource = rows;
         if (previous != null && rows is CatalogProduct[] list && list.Any(p => p.Id == previous.Id))
             view.Rows.FocusedRowHandle = view.Rows.LocateByValue(nameof(CatalogProduct.Id), previous.Id);
-        if (view == _products && _productCards is { Visible: true } cards && rows is CatalogProduct[] products)
+        if (GalleryActive && _productCards is { } cards && rows is CatalogProduct[] products)
         {
+            cards.Collection = CollectionIndex>=0;
             cards.Bind(products, Has(InventoryPermissions.InventoryRead) ? SelectedSite : null);
-            cards.SelectProduct((view.Rows.GetFocusedRow() as CatalogProduct)?.Id);
+            var selected = products.FirstOrDefault(p => p.Id == _restoreProduct) ??
+                products.FirstOrDefault(p => p.Id == previous?.Id) ?? products.FirstOrDefault();
+            if (selected != null && (!cards.Collection || _restoreProduct.HasValue)) SelectGalleryItem(selected);
+            else ClearGallery();
         }
+        if (!GalleryActive && _restoreProduct is int restore && rows is CatalogProduct[] result && result.Any(x => x.Id == restore))
+            view.Rows.FocusedRowHandle = view.Rows.LocateByValue(nameof(CatalogProduct.Id), restore);
+        _restoreProduct = null;
         _total = total;
+        if (rows is StockModel[])
+        {
+            status.Text = total == 0 ? "Eşleşen model yok." :
+                $"Sayfa {_page} · {total} model   |   Beden ve renk: stokta / tanımlı   |   Seçili konumlarda model toplamı · Ayrıntı için çift tıklayın.";
+            return;
+        }
+        if (GalleryActive) RefreshGalleryFooter();
         status.Text = total == 0 ? "Kayıt bulunamadı." : view.Paginated
-            ? $"Sayfa {_page} · {rows.Length} gösterilen · {total} sonuç" : $"{total} sonuç";
+            ? GalleryActive ? $"{(_page-1)*PageSize+1}–{(_page-1)*PageSize+rows.Length} / {total} model"
+                : $"Sayfa {_page} · {rows.Length} gösterilen · {total} sonuç" : $"{total} sonuç";
+        if (view==_breakdown && _styleFilter!=null) status.Text = $"Model: {_styleFilter} · {status.Text} · Tüm modeller için Temizle";
     }
 
     private View AddView<T>(string title, string path, bool low, Action<FlowLayoutPanel, View> commands,
@@ -400,8 +456,9 @@ internal sealed partial class CatalogWorkspace : CrimsonForm
             {
                 filters.Enabled = actions.Enabled = tabs.Enabled = true;
                 foreach (Control control in actions.Controls)
-                    if (control.Text == "Bekleyen işlemi yinele") control.Enabled = _retry is not null;
+                    if (control.Text == "Bekleyen işlemi yinele") { control.Enabled = _retry is not null; control.Visible = !GalleryActive || _retry != null; }
                 if (status.Text == "Yükleniyor…") status.Text = "Hazır.";
+                if (_ready && _pendingSearch != null) BeginInvoke(() => _ = RunAsync(ApplySearchAsync));
             }
         }
     }

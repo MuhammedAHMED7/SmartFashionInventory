@@ -51,6 +51,7 @@ internal sealed class ApprovalCenter : CrimsonForm
         foreach (var name in ApprovalLabels.States.Append("Tüm"))
             _tabs.TabPages.Add(new XtraTabPage { Text = name + " İşlemler" });
         layout.Controls.Add(_tabs, 0, 1);
+        Studio.Pair(layout,_tabs,1,Studio.Inspector(_grid,_view,"Başvuru ayrıntıları","approval",Details));
         _grid.MainView = _view;
         _grid.ViewCollection.Add(_view);
         _view.OptionsBehavior.Editable = false;

@@ -13,20 +13,21 @@ internal sealed partial class ReportService
     private const int RetailRows = 25;
 
     internal async Task<RetailEvidence> RetailAsync(StaffActor actor, RetailTopicDefinition topic, int[] sites,
-        ReportQuery query, string step, CancellationToken stop) => topic.Code switch
+        ReportQuery query, string step, CancellationToken stop, string? garment=null) => topic.Code switch
     {
         "sales" or "daily" or "weekly" or "monthly" or "performance" or "profit" or "receipts" or "returns" or "best" or "slow" or "mix" =>
-            await RetailSalesAsync(actor, topic.Code, sites, query, step, stop),
+            await RetailSalesAsync(actor, topic.Code, sites, query, step, stop, garment),
         "stock" or "products" or "shortage" or "overstock" or "reservations" or "replenish" =>
-            await RetailStockAsync(topic.Code, sites, stop),
+            await RetailStockAsync(topic.Code, sites, stop, garment),
         "supplier" => await RetailSupplierAsync(sites, query, stop),
         "demand" => await RetailDemandAsync(sites, query, stop),
         _ => await RetailWorkflowAsync(actor, topic.Code, sites, query, stop)
     };
 
-    private async Task<RetailEvidence> RetailStockAsync(string topic, int[] sites, CancellationToken stop)
+    private async Task<RetailEvidence> RetailStockAsync(string topic, int[] sites, CancellationToken stop,string? garment)
     {
         var data = db.Stocks.AsNoTracking().Where(x => sites.Contains(x.LocationId));
+        if (garment!=null) data=data.Where(x=>x.Product.ProductType.Contains(garment));
         if (topic is "products" or "replenish" or "shortage" or "overstock") data = data.Where(x => x.Product.IsActive);
         data = topic switch
         {
@@ -81,7 +82,7 @@ internal sealed partial class ReportService
     }
 
     private async Task<RetailEvidence> RetailSalesAsync(StaffActor actor, string topic, int[] sites, ReportQuery query,
-        string step, CancellationToken stop)
+        string step, CancellationToken stop,string? garment)
     {
         var departments = actor.Profile.Role.Code == "department-supervisor";
         var (first, until) = Range(query);
@@ -108,6 +109,7 @@ internal sealed partial class ReportService
                 x.OnHand > x.Reserved && x.Product.IsActive).Select(x => x.ProductId);
             var products = db.Products.AsNoTracking().Where(p => sold.Any(s => s.Product == p.Id) ||
                 topic == "slow" && stocked.Contains(p.Id));
+            if(garment!=null) products=products.Where(p=>p.ProductType.Contains(garment));
             var list = from product in products
                        join count in sold on product.Id equals count.Product into stats
                        from count in stats.DefaultIfEmpty()
@@ -126,7 +128,8 @@ internal sealed partial class ReportService
                 topic == "slow" ? "Dönemde 0–2 satış" : null, x.Units, 0, null, null, null, null)).ToArray();
             return new("PostgreSQL · Kesinleşmiş satış satırları ve ürün kataloğu",
                 topic == "slow" ? "Dönemde 0–2 adet satılan SKU’lar gösterilir. Sıfır satış için yetkili konumda kullanılabilir stok gerekir. Satış adetleri iade düşülmeden gösterilir."
-                    : "Kesinleşmiş satış adetleri SKU bazında sıralanır. İadeler ayrı raporlanır.",
+                : actor.Profile.Role.Code=="salesperson" ? "Yalnızca kendi kesinleşmiş satışlarınız gösterilir. İadeler ayrı raporlanır."
+                : "Kesinleşmiş satış adetleri SKU bazında sıralanır. İadeler ayrı raporlanır.",
                 [new("Uygun SKU", number)], RetailPage(rows, number),
                 rows.Length == 0 ? [] : [new("Dönem ve konum kapsamını kontrol ederek ilk sıralardaki çeşitleri inceleyin.", "Satış adedi")]);
         }

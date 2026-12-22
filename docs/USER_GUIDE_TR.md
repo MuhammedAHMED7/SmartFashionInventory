@@ -59,8 +59,33 @@ Ekranlar rol, etkin izin ve konuma göre açılır. Ürün adı ile varyantın S
 
 ## Satış danışmanı paneli
 
-**Yeni Satış**, **Ürün Ara** ve **Beden Rehberi** mevcut işlemleri açar. Bugünkü satışlar tamamlanmış kendi fişlerinizdeki adet ve brüt tutardır. Dönem İstanbul saatine göredir. Henüz satış yoksa sıfır görürsünüz. Son 30 günün çok satanlarında güncel satış fiyatı görünür. Asistan önerisi yerel stok verilerini kullanır.
+**Ctrl+K** ile üst arama alanına geçin. Ürün adı, SKU veya barkod yazıp **Enter** tuşuna basın. **F5** ana sayfa verilerini yeniler. **Yeni Satış** ve **Beden Rehberi** doğrudan ilgili işlemi açar.
 
-**Ürünler** veya **Stok Yönetimi → Stok Durumu** satırına bir kez tıklayın. Kırmızı seçim ve sağda ürün bilgileri görünür. Ayrıntı penceresi için çift tıklayın veya Enter tuşuna basın. **Sepete Ekle** için yetkili konumda satılabilir stok gerekir. Sepeti açmak stoktan düşmez. Fiyat sütunu yatay kaydırmada sabittir.
+- **Kritik stok** veya **Çok satanlar** içindeki ürünü seçerek ayrıntılarını inceleyin. Pencereyi kapatınca ana sayfada kalırsınız.
+- **Tümünü gör** ile yetkili konumlardaki kritik stokları listeleyin.
+- **Kasada bekleyen** ile kendi bekleyen satış taleplerinizi açın. Bunlar onaylanmadan satış toplamına eklenmez.
+
+Bugünkü satışlar tamamlanmış kendi fişlerinizdeki adet ve brüt tutardır. Dönem İstanbul saatine göredir. Henüz satış yoksa sıfır görürsünüz. Son 30 günün çok satanlarında güncel satış fiyatı görünür. Asistan önerisi yerel stok verilerini kullanır.
+
+Ana sayfadaki **Yapay Zekâ Asistanı** mevcut yetkilerinizle mağaza sohbetini açar. **Asistan önerisi** kartında stok kayıtlarından hesaplanan kısa bilgi gösterilir.
+
+### Ürün kartları
+
+**Ürünler** ilk açılışta kartları gösterir. Konum, kategori, beden, renk ve sıralama üsttedir. Fiyat aralığı ve diğer seçenekler için **Fiyat ve filtreler** bölümünü açın, ardından **Ara / Filtrele** ile uygulayın. **Tablo Görünümü** ayrıntılı listeyi, **Kart Görünümü** fotoğrafları açar.
+
+- Kartı seçerek sağ paneli açın. Fotoğrafın üzerine gelerek yakınlaştırın. Klavyede Tab ile karta gelin, Boşluk ile seçin, Enter ile ayrıntıları açın.
+- Modelde kayıtlı renk ve bedenleri kullanın. Seçili renkte olmayan veya tükenen bedenlerin üzeri çizilidir. Konum satırı seçilen reyondaki stok miktarını gösterir.
+- Yetkili satış konumunda **−** ve **+** ile adedi ayarlayıp **Sepete Ekle** seçin. Sepet fiyat ve stok bilgisini tekrar kontrol eder. Nihai stok hareketi kasada satış onaylandığında gerçekleşir.
+- Katalog yönetimi yetkisi olan personel **Ürün Ekle** ve **Ürün Düzenle** işlemlerine kartlardan, diğer işlemlere tablodan ulaşabilir.
+
+**Ürünler** tablosunda bir satıra tıklayın. Kırmızı seçim ve sağda ürün bilgileri görünür. Ayrıntı penceresi için çift tıklayın veya Enter tuşuna basın. **Sepete Ekle** için yetkili konumda satılabilir stok gerekir. Sepeti açmak stoktan düşmez. Fiyat sütunu yatay kaydırmada sabittir.
+
+### Mağaza ve yönetim
+
+**Ana Sayfa → Mağaza** ortak vitrindir. Fotoğraflı koleksiyona tıklayarak yetkiniz olan ürünleri, ürün kartına tıklayarak ayrıntıları açın. **Asistana sor** sohbeti açar. **Yönetim** yalnızca mağaza yöneticisine açıktır. Sağdaki **Sohbet** ve **Tüm göstergeler** ile çalışma alanını genişletebilirsiniz. Diğer çalışanlar **Görevim** ile kendi ekranına döner.
+
+**Stok Yönetimi → Stok Durumu** ve **Kritik Stok** ekranlarında her model kodu tek satırdır. Beden 3 / 4, seçili konumlarda tanımlı dört bedenden üçünün aktif ve kullanılabilir stoğu olduğu anlamına gelir. Renk de aynı şekilde okunur. Payda bir satın alma hedefi değildir. Beden ve renk filtreleri modeli bulur, toplamlar o modelin seçilen konumlardaki tüm çeşitlerini kapsar. Satıra çift tıklayın veya **Beden ve konumları aç** seçin. Düzeltme ve kritik limit için önce doğru beden, renk ve konumu seçin. **Temizle** modeli kaldırır.
+
+**Yapay Zekâ Asistanı** içinde hazır soru seçmeniz gerekmez. “Erkek reyonunda kaç pantolon kaldı?”, “Bu ay en çok hangi ürünler satıldı?” ve ardından “Peki geçen ay?” yazabilirsiniz. Satış danışmanı yalnız kendi satışlarını görür. Gemini açıkken serbest sorunuz ve varsa önceki sohbet sorunuz Google'a gönderilebilir. Kişisel bilgileri, parolaları ve ticari sırları yazmayın. Yerel kullanım için **Gemini kullan** seçimini kaldırın. **Yeni Sohbet** ile bağlamı temizleyin.
 
 [Kısa personel kılavuzu](STAFF_GUIDE_TR.md) · [Panel değişiklikleri ve testler](PREMIUM_DASHBOARD_REPORT.md)

@@ -71,6 +71,7 @@ public sealed partial class StaffWinFormsTests
             NavigateRail(shell, "Ana Sayfa");
             await HomeReadyAsync(shell);
             Click(shell, "Ürün Ara");
+            await SwitchToProductTableAsync(shell);
             await EventuallyAsync(()=>Elements(shell).OfType<GridControl>().Any(g=>g.Visible&&g.DataSource is CatalogProduct[] {Length:>0}),"products");
             var workspace = await VisibleWorkspaceAsync<CatalogWorkspace>(shell);
             var grid = Elements(workspace).OfType<GridControl>().Single(g => g.Visible);
@@ -108,6 +109,8 @@ public sealed partial class StaffWinFormsTests
             Click(workspace, "Yenile");
             await EventuallyAsync(() => grid.DataSource is CatalogProduct[] {Length:1} list && list[0].Id == sample.Id, "filter");
             NavigateRail(shell,"Stok Yönetimi");
+            await EventuallyAsync(()=>Elements(shell).OfType<GridControl>().Any(g=>g.Visible&&g.DataSource is StockModel[] {Length:>0}),"style list");
+            Click(await VisibleWorkspaceAsync<CatalogWorkspace>(shell),"Beden ve konumları aç");
             await EventuallyAsync(()=>Elements(shell).OfType<GridControl>().Any(g=>g.Visible&&g.DataSource is StockRow[] {Length:>0}),"stock");
             var balances = Elements(shell).OfType<GridControl>().Single(g=>g.Visible && g.DataSource is StockRow[]);
             var stock = (StockRow)((GridView)balances.MainView).GetRow(0);
@@ -152,6 +155,7 @@ public sealed partial class StaffWinFormsTests
             await EvidenceAsync(dir, "dark-home",reopened);
             Assert.Equal(new Size(1920,1080), reopened.Size);
             NavigateRail(reopened, "Ürünler");
+            await SwitchToProductTableAsync(reopened);
             await EventuallyAsync(() => Elements(reopened).OfType<GridControl>().Any(g => g.Visible && g.DataSource is CatalogProduct[] {Length:>0}), "dark grid");
             await Task.Delay(600);
             await EvidenceAsync(dir, "dark-products",reopened);

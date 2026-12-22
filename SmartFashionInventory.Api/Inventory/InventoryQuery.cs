@@ -8,6 +8,7 @@ internal class InventoryQuery
     [FromQuery] public int? LocationId { get; set; }
     [FromQuery] public int? ProductId { get; set; }
     [FromQuery] public string? StyleCode { get; set; }
+    [FromQuery] public bool? ByStyle { get; set; }
     [FromQuery] public string? ProductType { get; set; }
     [FromQuery] public long? MinKurus { get; set; }
     [FromQuery] public long? MaxKurus { get; set; }

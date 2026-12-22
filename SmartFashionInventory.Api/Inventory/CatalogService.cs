@@ -51,6 +51,13 @@ internal sealed partial class CatalogService(InventoryDbContext db, StaffIdentit
                 (s.OnHand - s.Reserved <= s.LowStockThreshold) == low));
         }
 
+        if (input.ByStyle == true)
+        {
+            // Choose one authorized SKU per model before counting, sorting and paging cards.
+            var idsByStyle = products.GroupBy(p => p.StyleCode).Select(g =>
+                g.Min(p => p.IsActive ? (int?)p.Id : null) ?? g.Min(p => p.Id));
+            products = products.Where(p => idsByStyle.Contains(p.Id));
+        }
         // Showcase one available catalog entry per type before listing the other sizes.
         // Apply exactly the same site/role and search filters to the representatives.
         var representatives = products.Where(p => p.IsActive).GroupBy(p => p.ProductType).Select(g => g.Min(p => p.Id));
@@ -243,8 +250,25 @@ internal sealed partial class CatalogService(InventoryDbContext db, StaffIdentit
                     join image in db.Set<ProductImage>().AsNoTracking() on product.Id equals image.ProductId
                     where product.Id == id
                     select image.Png;
-        return new ProductImagePayload(await query.SingleOrDefaultAsync(stop) ?? throw StaffFailure.Missing());
+        var bytes = await query.SingleOrDefaultAsync(stop) ?? throw StaffFailure.Missing();
+        if (IsSeedPlaceholder(bytes))
+        {
+            var original = await Products(actor, location).SingleAsync(p => p.Id == id, stop);
+            var substitute = await (from p in Products(actor, location)
+                join i in db.Set<ProductImage>().AsNoTracking() on p.Id equals i.ProductId
+                where p.CategoryId == original.CategoryId && p.ProductType == original.ProductType &&
+                      p.Color == original.Color && p.StyleCode.StartsWith("AKD-") && p.IsActive && i.Png.Length > 40000
+                orderby p.Id select i.Png).FirstOrDefaultAsync(stop);
+            bytes = substitute ?? throw StaffFailure.Missing();
+        }
+        return new ProductImagePayload(bytes);
     }
+
+    // The original sample files remain intact. A real replacement upload immediately takes precedence.
+    internal static bool IsSeedPlaceholder(byte[] png) => png.Length is 191 or 35689 &&
+        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(png)) is
+            "008f96b276bd84accb73cea60be22c5af0a7ded4f0b8977c7a99ca3f730b8ad3" or
+            "ca38a9b27c144e96742a9833b25e6b749095cf9eea862c88dd502e251f26eaed";
 
     internal async Task<CatalogCost> CostAsync(string hash, int id, CancellationToken stop)
     {

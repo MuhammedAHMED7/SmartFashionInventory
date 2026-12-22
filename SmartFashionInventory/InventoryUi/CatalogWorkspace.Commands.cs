@@ -30,7 +30,8 @@ internal sealed partial class CatalogWorkspace
                 });
                 AddButton(panel, "Ürün Düzenle", async () =>
                 {
-                    if (Selected<CatalogProduct>(view) is { } item) await EditProductAsync(item, null);
+                    var item = GalleryActive ? _inspected ?? Selected<CatalogProduct>(view) : Selected<CatalogProduct>(view);
+                    if (item != null) await EditProductAsync(item, null);
                 });
                 AddButton(panel, "Varyant Düzenle", async () =>
                 {
@@ -74,7 +75,7 @@ internal sealed partial class CatalogWorkspace
         {
             if (_productCards is { Visible: true }) _productCards.SelectProduct((listing.Rows.GetFocusedRow() as CatalogProduct)?.Id);
         };
-        var cards = new ProductCards(Client, item => { SelectItem(item); Preview(listing, item); }, async item =>
+        var cards = new ProductCards(Client, SelectGalleryItem, async item =>
         {
             SelectItem(item);
             await RunAsync(() => ProductDetailsAsync(item));
@@ -106,7 +107,9 @@ internal sealed partial class CatalogWorkspace
         (nameof(StockRow.LowStock), "Stok Durumu", null), (nameof(StockRow.OnHand), "Mevcut Stok", "onHand"),
         (nameof(StockRow.Reserved), "Rezerve Stok", null),
         (nameof(StockRow.LowStockThreshold), "Kritik Stok Limiti", null));
+        _breakdown=stock;
         ConnectDetails(stock);
+        stock.Rows.Columns[nameof(StockRow.HasImage)].Visible=false;
     }
 
     private void AddMovements()

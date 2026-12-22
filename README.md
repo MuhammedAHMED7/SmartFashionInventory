@@ -1,4 +1,4 @@
-# SmartFashionInventory Pro · MVP V4
+# SmartFashionInventory Pro · MVP V4 · 4.17.13
 
 ![SmartFashionInventory](docs/diagrams/phase12/smartfashion-logo.svg)
 
@@ -18,9 +18,9 @@ DevExpress WinForms istemcisi, HTTPS üzerinden merkezi ASP.NET Core Web API'ye 
 
 Personel **Kaydol** üzerinden başvurur. Ayrı **Yönetim Girişi** ana yönetici içindir. İşlevler konum bazlı katalog ve stok, kısmi sevk/teslim, satın alma, kasa, iade, PostgreSQL'de saklanan ve SignalR ile bildirilen olaylar, denetim, rapor ve dışa aktarmadır. Crimson Noir açık/koyu görünüm ve merkezi mağaza ayarlarını destekler.
 
-![Crimson Noir Cream ürün kartları](docs/screenshots/refinement/collection.png)
+![Crimson Noir Cream ürün kartları](docs/screenshots/studio/products-day.png)
 
-![Premium koyu tema ve yönetici panosu](docs/screenshots/phase15/dark/manager-dark-collapsed.png)
+![Koyu tema ve yönetici panosu](docs/screenshots/studio/manager-night.png)
 
 ## Mimari ve teknoloji
 
@@ -40,11 +40,17 @@ C# · .NET 10 · Visual Studio 2026 · WinForms · DevExpress 26.1.7 · ASP.NET 
 
 Yerel mağaza bilgisayarında Docker Desktop'ı açın ve mevcut `sfi-v3-dev` konteynerinin çalıştığını doğrulayın. API kapalıysa **SmartFashionInventory Sunucu** kısayolunu, ardından **SmartFashionInventory Pro** kısayolunu açın. Visual Studio gerekmez. Bağlantı kesilirse istemci otomatik yeniden dener. Kurulumu tamamlanan mağazada **Personel Girişi** veya **Yönetim Girişi** kullanılabilir. Yeni mağazada ilk yönetici kurulumunu sahibi tamamlar. [Türkçe kurulum kılavuzu](docs/SETUP_GUIDE_TR.md)
 
-## Fashion mağazası · 4.17.9
+## Fashion mağazası · 4.17.13
+
+[Akademik teslim içeriği](docs/DELIVERY.md) · [Menü tasarımları ve test sonuçları](docs/MENU_DESIGN_REPORT.md)
+
+[Ana sayfa, model bazlı stok ve asistan](docs/STORE_EXPERIENCE_REPORT.md) · [Ortak vitrin](docs/screenshots/studio/shop-night.png) · [Yönetim](docs/screenshots/studio/manager-day.png)
+
+Ana Sayfa'da **Mağaza** ortak vitrini açar. **Yönetim** yalnızca mağaza yöneticisinde görünür. Personel **Görevim** ile kendi paneline döner. **Stok Durumu** her model için tek satır, tek fotoğraf ve stokta bulunan / tanımlı çeşit sayılarını gösterir. **Beden ve konumları aç** düğmesi SKU ayrıntılarına götürür. Gemini açıkken serbest soru metni ve önceki sohbet sorusu Google'a gönderilebilir. Kişisel veya gizli bilgi girmeyin.
 
 [Panel, ürünler ve ayarlar](docs/PREMIUM_DASHBOARD_REPORT.md) · [Personel kılavuzu](docs/STAFF_GUIDE_TR.md)
 
-Satış danışmanı ana sayfadan yeni satışa, ürün aramasına ve beden rehberine ulaşır. Ürün veya stok satırına tıklayarak sağ paneli, çift tıklayarak ayrıntı penceresini açın. Görünüm ve bildirim tercihlerini **Ayarlar** üzerinden kaydedin. İstemci ve yerel API için birlikte 4.17.9 sürümünü kullanın.
+Satış danışmanı ana sayfada **Ctrl+K** ile ürün adı, SKU veya barkod arayabilir. Ana sayfadaki **Yapay Zekâ Asistanı** düğmesi sohbeti açar. **Kritik stok** ve **Çok satanlar** kartlarından doğrudan ürün ayrıntılarını açabilir. [Panel ve ekran görüntüleri](docs/PREMIUM_DASHBOARD_REPORT.md) Ürün satırına tıklayarak sağ paneli, çift tıklayarak ayrıntı penceresini açın. Görünüm ve bildirim tercihlerini **Ayarlar** üzerinden kaydedin. Kaynak paketi 4.17.13 olarak derlenir. Mevcut mağazada 4.17.13 istemcisi 4.17.12 API ile çalışır. [Ürün kartları ve kontroller](docs/PRODUCT_GALLERY_REPORT.md)
 
 [Giriş ekranı ve test sonuçları](docs/FINAL_CORRECTIONS_REPORT.md#4178) · [Gündüz](docs/screenshots/entry/day.png) · [Gece](docs/screenshots/entry/maximized.png)
 
@@ -71,7 +77,9 @@ Docker Desktop hazırken **SmartFashionInventory Akademik Demo** kısayolunu aç
 
 ## Durum
 
-**4.17.9 · Akademik sürüm** — Phase 00–17 yerel sonuçları onaylıdır. Yeni karşılama ekranı, yedi görev için sohbet, kategori kartları ve yöneticinin Onay Merkezi yerel Windows ortamında doğrulandı. Gerçek Gemini yönlendirmesi bir soruyla sınandı. Ücretsiz kota ve ağ bağlantısı gerekir. DevExpress DX1000 ve bağımsız ikinci cihaz sınırlamaları sürüyor. [Son kontroller](docs/FINAL_REFINEMENT_REPORT.md) · [Önceki hazırlık](docs/ACADEMIC_FINALIZATION_REPORT.md) · [Phase 17](docs/PHASE_17_REPORT.md)
+**4.17.13 · Onaylı akademik kaynak sürümü** — İki görünümde menüler, ürün kartları ve sepet güncellendi. Son yerel arayüz doğrulamasında 15 farklı hedefli test geçti.
+
+**Önceki 4.17.11 doğrulaması** — Phase 00–17 yerel sonuçları onaylıdır. Yeni karşılama ekranı, yedi görev için sohbet, kategori kartları ve yöneticinin Onay Merkezi yerel Windows ortamında doğrulandı. Gerçek Gemini yönlendirmesi bir soruyla sınandı. Ücretsiz kota ve ağ bağlantısı gerekir. DevExpress DX1000 ve bağımsız ikinci cihaz sınırlamaları sürüyor. [Son kontroller](docs/FINAL_REFINEMENT_REPORT.md) · [Önceki hazırlık](docs/ACADEMIC_FINALIZATION_REPORT.md) · [Phase 17](docs/PHASE_17_REPORT.md)
 
 Phase 11 yerel doğrulaması öğrenci tarafından onaylandı: **30 PASS / 0 FAIL / 0 SKIP**. Phase 12 ayrı V3-T28 kabulü **1 PASS / 0 FAIL / 0 SKIP**: HTTPS, yedi gerçek rol paneli ve geri yükleme. Akademik kaynak teslimi, daha sonra öğretim elemanının örneğine göre hazırlanacak dönem raporu ve sunum ile tamamlanacaktır. Fiziksel ikinci cihaz, fiziksel aksesuarlar ve Windows Service doğrulaması açıklanan kapsamda bekliyor. DevExpress DX1000 değerlendirme uyarısı ile dağıtım izni ayrı takip edilir. [Phase 12 raporu](docs/PHASE_12_REPORT.md) · [Ticari hazırlık](docs/COMMERCIAL_READINESS.md)
 

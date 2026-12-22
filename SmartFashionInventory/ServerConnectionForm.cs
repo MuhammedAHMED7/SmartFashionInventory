@@ -56,7 +56,7 @@ internal sealed class ServerConnectionForm : CrimsonForm
     public ServerConnectionForm()
     {
         _scene = new EntryScene(this, "Hoş Geldiniz");
-        Text = "SmartFashionInventory Pro";
+        Text = Program.WindowTitle("SmartFashionInventory Pro");
         StartPosition = FormStartPosition.CenterScreen;
         _scene.Place(_personnel,46,394,502,86);
         _scene.Place(_management,46,500,502,86);

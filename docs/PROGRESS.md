@@ -1,5 +1,21 @@
 # Phase tracker
 
+## 22 Aralık 2026 · Menü tasarımları · Pro 4.17.13
+
+[Uygulama ve doğrulama](MENU_DESIGN_REPORT.md). 24 tasarım için iki tema, 3 ek rol görünümü, 54 yerel Windows görüntüsü. Hedefli 15 farklı testin son sonuçları PASS, 0 FAIL, 0 SKIP. Tercih şeması kontrolü ve sepet genişliği düzeltildi. Release derlemesi 0 hata, DX1000 devam ediyor. Pro kısayolu 4.17.13 ile çalıştı. API 4.17.12 sağlıklı, kurulu mağaza hazır. Gerçek hesaba girilmedi. Tüm DPI ve cihaz kombinasyonları, canlı Gemini ve tam regresyon NOT RUN. Öğrenci son değişiklikleri onayladı. [Akademik kaynak teslimi](DELIVERY.md) 4.17.13 olarak güncellendi. Yeni aşama açılmadı.
+
+## 21 Aralık 2026 · Mağaza, yönetim ve sohbet · 4.17.12
+
+[Değişiklikler, Windows ekranları ve sonuçlar](STORE_EXPERIENCE_REPORT.md). İki ana sayfa görünümü, model bazlı stok, dört bozuk fotoğraf için yetkili temsili görsel ve serbest Gemini sohbeti. 25 seçili test ve 2 canlı Gemini testi başarılı. Son vitrin kontrolü tekrar geçti. DX1000 sürüyor. Pro, Sunucu ve Akademik Demo kısayolları güncellendi. İstemci ve API 4.17.12, mağaza ready. Gerçek hesap testi, tam regresyon, ikinci cihaz ve tüm DPI oranları NOT RUN. Yeni aşama açılmadı. Kullanıcı incelemesi bekleniyor.
+
+## 21 Aralık 2026 · Ürünler ve asistan · 4.17.11
+
+[Windows görüntüleri ve seçici doğrulama](PRODUCT_GALLERY_REPORT.md). Kart görünümü, renk/beden/konum, sepete adet aktarımı ve ana sayfadan asistana erişim eklendi. ProductGalleryNavigation, PremiumWorkspace ve SalesHomeNavigation birlikte 3 PASS / 0 FAIL / 0 SKIP. Release 0 hata, DX1000 sürüyor. Pro kısayolundan 4.17.11 açıldı, iki giriş düğmesi etkin. Akademik Demo hedefi de güncellendi. Mağaza API'si 4.17.10, mevcut veriler ve açık eski istemciler korundu. Gerçek hesapla satış, canlı Gemini, tüm DPI oranları, ikinci cihaz ve tam regresyon NOT RUN. Yeni aşama açılmadı.
+
+## 21 Aralık 2026 · Satış danışmanı ana sayfası · 4.17.10
+
+[Ekranlar ve test kanıtları](PREMIUM_DASHBOARD_REPORT.md). Yeni ana sayfada ürün arama, stok ve satış kartlarından ayrıntılara geçiş, yedi günlük grafik ve kasa kuyruğu var. Windows Release derlemesi 0 hata, 1 uyarı (DX1000). PremiumWorkspace ve SalesHomeNavigation son koşuda 2 PASS / 0 FAIL / 0 SKIP. Yerel API 4.17.10 çalışıyor, canlılık ve hazırlık healthy, mağaza ready. Üç masaüstü kısayolunun hedefi 4.17.10. Açık eski istemciler korunmuştur. Veritabanı şeması değişmedi. Yeni aşama açılmadı.
+
 ## 21 Aralık 2026 · Panel, ürünler ve ayarlar · 4.17.9
 
 [Değişiklikler, önce/sonra ekranları ve testler](PREMIUM_DASHBOARD_REPORT.md). Yedi rolü kapsayan seçici Windows, API ve izole PostgreSQL senaryosu 1 PASS / 0 FAIL / 0 SKIP. Release derlemesi 0 hata, DX1000 sürüyor. 1366×768 açık ve 1920×1080 koyu yerleşim doğrulandı. Yerel API ve üç kısayol 4.17.9. Pro kısayolu iki kez açıldı. Fiziksel ikinci cihaz, tüm DPI kombinasyonları ve tam regresyon NOT RUN. Yeni aşama veya veri göçü yok.

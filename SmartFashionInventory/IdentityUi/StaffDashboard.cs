@@ -12,7 +12,7 @@ using SmartFashionInventory.TransferUi;
 
 namespace SmartFashionInventory.IdentityUi;
 
-internal sealed class StaffDashboard : CrimsonForm
+internal sealed partial class StaffDashboard : CrimsonForm
 {
     private readonly TableLayoutPanel _shell = new() { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
     private readonly FlowLayoutPanel _rail = new() { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
@@ -32,7 +32,11 @@ internal sealed class StaffDashboard : CrimsonForm
     private readonly Stack<Page> _history = new();
     private readonly CancellationTokenSource _lifetime = new();
     private Page? _current;
-    private WorkspaceHome? _home;
+    private Panel? _home;
+    private bool _seller;
+    private TextEdit? _quickSearch;
+    private readonly Panel _connection = new() { Dock = DockStyle.Top, Height = 33, Margin = Padding.Empty };
+
     private bool _compact;
     private bool? _preferredCompact = DesktopAppearance.Current.Preferences.Compact;
     private bool _closed;
@@ -55,10 +59,17 @@ internal sealed class StaffDashboard : CrimsonForm
         var identity = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = false, Margin = new Padding(0, 10, 0, 16) };
         identity.Controls.Add(_mark);
         _brand.AutoSizeMode = LabelAutoSizeMode.None;
-        _brand.Size = new Size(157, 35);
+        _brand.Size = new Size(164, 36);
+        _brand.Appearance.Font = CrimsonTheme.Brand;
         _brand.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
         _brand.Appearance.TextOptions.Trimming = DevExpress.Utils.Trimming.EllipsisCharacter;
-        identity.Controls.Add(_brand);
+        var brandBlock=new Panel { Size=new Size(166,54), Margin=Padding.Empty };
+        _brand.Location=Point.Empty;
+        var signature=CrimsonTheme.Label("S M A R T   I N V E N T O R Y",Studio.Micro,true);
+        signature.Location=new Point(3,36);
+        signature.AutoSizeMode=LabelAutoSizeMode.Default;
+        brandBlock.Controls.AddRange([_brand,signature]);
+        identity.Controls.Add(brandBlock);
         sidebar.Controls.Add(identity, 0, 0);
         sidebar.Controls.Add(_rail, 0, 1);
         sidebar.Controls.Add(_logout, 0, 2);
@@ -88,6 +99,7 @@ internal sealed class StaffDashboard : CrimsonForm
         work.Controls.Add(header, 0, 0);
         _shell.Controls.Add(work, 1, 0);
         Header = header;
+        TitleStrip(work);
 
         IconOnly(_collapse, "menu", "Menüyü daralt / genişlet (Ctrl+B)");
         IconOnly(_back, "back", "Önceki sayfa (Alt+Sol)");
@@ -96,11 +108,12 @@ internal sealed class StaffDashboard : CrimsonForm
         CrimsonTheme.WithButton(_inbox, icon: "bell");
         _collapse.Click += (_, _) => { _preferredCompact = !_compact; UpdateRail(); };
         _back.Click += (_, _) => GoBack();
-        _logout.Click += (_, _) => Close();
+        _logout.Click += (_, _) => RequestLogout();
         _back.Enabled = false;
         _inbox.Enabled = false;
         _logout.Dock = DockStyle.Top;
         _logout.Margin = new Padding(0, 8, 0, 0);
+        _rail.Margin=Padding.Empty;
         _rail.SizeChanged += (_, _) => SizeRailItems();
         _content.Resize += (_, _) => FitWorkspace();
         ClientSizeChanged += (_, _) => AdjustRail();
@@ -109,26 +122,19 @@ internal sealed class StaffDashboard : CrimsonForm
 
     internal StaffDashboard(StaffApiClient client, StaffProfile profile, DesktopApiClient? connection = null) : this()
     {
-        Text = RoleTitle(profile.Role.Code);
+        Text = Program.WindowTitle(RoleTitle(profile.Role.Code));
+        _metricsClient=client;
+        _seller = profile.Role.Code == "salesperson";
         var sites = profile.Locations.Select(x => x.Name).ToArray();
         var employee = new Label
         {
             Text = $"Çalışan: {profile.DisplayName}   ·   {profile.Role.Name}   ·   {(sites.Length == 0 ? "Konum atanmamış" : string.Join("  ·  ", sites))}",
             Dock = DockStyle.Fill, Height = 22, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, AccessibleName = "Personel, rol ve çalışma konumu"
         };
+        _scope=string.Join("  ·  ",sites);
         var account = StaffUi.Button("Hesap");
         CrimsonTheme.WithButton(account, icon: "staff");
-        var menu = new ContextMenuStrip();
-        if (profile.Role.Code != "manager") menu.Items.Add("Yönetim Devrini Kabul Et", null, async (_, _) => await AcceptTransferAsync(client));
-        menu.Items.Add("Şifreyi Değiştir", null, async (_, _) => await ChangePasswordAsync(client));
-        menu.Items.Add("Çıkış Yap", null, (_, _) => Close());
-        account.Click += (_, _) =>
-        {
-            menu.BackColor = CrimsonTheme.Palette.Card;
-            menu.ForeColor = CrimsonTheme.Palette.Text;
-            menu.Show(account, new Point(0, account.Height));
-        };
-        Disposed += (_, _) => menu.Dispose();
+
         ((FlowLayoutPanel)Header.GetControlFromPosition(1, 0)!).Controls.Add(account);
         Header.Controls.Add(employee, 0, 1);
         _tips.SetToolTip(employee, employee.Text);
@@ -168,31 +174,77 @@ internal sealed class StaffDashboard : CrimsonForm
                 Navigate(sellerPage);
                 if (sellerPage.View is SalesWorkspace workspace) await workspace.OpenSizeGuideAsync();
             } : null;
-        Add("Yapay Zekâ Asistanı", "assistant", () => new RetailAssistantForm(client, profile, openSizeGuide));
+        var assistant = Add("Yapay Zekâ Asistanı", "assistant", () => new RetailAssistantForm(client, profile, openSizeGuide));
         var store = profile.Role.Code == "manager"
             ? Add("Mağaza Ayarları", "settings", () => new StoreSettingsForm(client)) : null;
         var checking = false;
         NoticeForm? noticeView = null;
         var notifications = Add("Bildirimler", "bell", () => noticeView = new NoticeForm(client, Refresh));
-        Add("Ayarlar", "settings", () => new PersonalSettings(profile, () => ChangePasswordAsync(client), Close,
+        var settings=Add("Ayarlar", "settings", () => new PersonalSettings(profile, () => ChangePasswordAsync(client), RequestLogout,
             read => { Navigate(notifications); noticeView?.SelectRead(read); },
             store == null ? null : () => Navigate(store),
             () => { _preferredCompact = DesktopAppearance.Current.Preferences.Compact; UpdateRail(); }));
-        var shortcuts = Shortcuts(profile.Role.Code, _pages)
-            .Select(page => (page.Title, page.Icon, (Action)(() => Navigate(page)))).ToList();
-        if (profile.Role.Code == "salesperson")
+        GroupRail();
+        var personal = new Page("Hesap","staff",account,()=>Account(profile,async ()=>await ChangePasswordAsync(client),
+            async ()=>{
+                if(profile.Role.Code!="manager") await AcceptTransferAsync(client);
+                else if(_pages.FirstOrDefault(p=>p.Title=="Çalışanlar") is { } staff) Navigate(staff);
+            },()=>Navigate(settings)));
+        account.Click+=(_,_)=>Navigate(personal);
+        if (_seller && sales != null &&
+            _pages.FirstOrDefault(p => p.Title == "Ürünler") is { } products &&
+            _pages.FirstOrDefault(p => p.Title == "Stok Yönetimi") is { } stock)
         {
-            shortcuts.Clear();
-            if (cart != null) shortcuts.Add(("Yeni Satış", "sale", async () => await StartSale(null)));
-            if (_pages.FirstOrDefault(p => p.Title == "Ürünler") is { } products)
-                shortcuts.Add(("Ürün Ara", "catalog", () =>
-                {
-                    Navigate(products);
-                    if (products.View is CatalogWorkspace catalog) catalog.FocusSearch();
-                }));
-            if (openSizeGuide != null) shortcuts.Add(("Beden Rehberi", "shirt", async () => await openSizeGuide()));
+            void Search(string term)
+            {
+                Navigate(products);
+                ((CatalogWorkspace)products.View!).FindProducts(term, false);
+            }
+            void LowStock()
+            {
+                Navigate(stock);
+                ((CatalogWorkspace)stock.View!).FindProducts("", true);
+            }
+            void Queue()
+            {
+                Navigate(sales);
+                ((SalesWorkspace)sales.View!).ShowQueue();
+            }
+            async Task Detail(int id, int? location)
+            {
+                Prepare(products);
+                await ((CatalogWorkspace)products.View!).ShowProductAsync(id, location);
+            }
+
+            ConfigureSalesHeader(profile, employee, account, Search);
+            _home = new SalesHome(client, profile, cart == null ? null : () => StartSale(null), openSizeGuide,
+                LowStock, Queue, Detail, () => Navigate(assistant), () => Navigate(notifications));
         }
-        _home = new WorkspaceHome(client, profile, Text, shortcuts);
+        else
+        {
+            if(_pages.FirstOrDefault(p=>p.Title=="Ürünler") is { } catalogPage)
+                ConfigureSalesHeader(profile,employee,account,term=>{
+                    Navigate(catalogPage);
+                    ((CatalogWorkspace)catalogPage.View!).FindProducts(term,false);
+                });
+            var shortcuts = Shortcuts(profile.Role.Code, _pages)
+                .Select(page => (page.Title, page.Icon, (Action)(() => Navigate(page))));
+            _home = new WorkspaceHome(client, profile, Text, shortcuts);
+        }
+        var productPage=_pages.FirstOrDefault(p=>p.Title=="Ürünler");
+        void OpenCollection(int? category)
+        {
+            if (productPage==null) return;
+            Navigate(productPage);
+            ((CatalogWorkspace)productPage.View!).FindProducts("",false,category);
+        }
+        async Task ShowFeatured(int productId)
+        {
+            if (productPage==null) return;
+            Prepare(productPage);
+            await ((CatalogWorkspace)productPage.View!).ShowProductAsync(productId,null);
+        }
+        _home = new HomeHub(_home,client,profile,OpenCollection,ShowFeatured,()=>Navigate(assistant),()=>Navigate(notifications));
         _inbox.Enabled = true;
         _inbox.Click += (_, _) => Navigate(notifications);
         var appearance = DesktopAppearance.Current;
@@ -214,9 +266,11 @@ internal sealed class StaffDashboard : CrimsonForm
                 }
                 var count = await client.GetAsync<NoticeCount>("/notifications/count");
                 if (IsDisposed) return;
-                _inbox.Text = count.Unread == 0 ? "Bildirimler" : $"Bildirimler ({count.Unread})";
+                _inbox.Text = _quickSearch != null ? (count.Unread == 0 ? "" : count.Unread.ToString()) : count.Unread == 0 ? "Bildirimler" : $"Bildirimler ({count.Unread})";
+                if (_quickSearch != null) CrimsonTheme.WithButton(_inbox, icon: "bell");
                 _inbox.AccessibleName = count.Unread == 0 ? "Bildirimler" : $"{count.Unread} okunmamış bildirim";
-                DesktopLayout.Status(_online, "Çevrimiçi", Tone.Success);
+                _tips.SetToolTip(_inbox, _inbox.AccessibleName);
+                DesktopLayout.Status(_online, _quickSearch != null ? "●  Çevrimiçi" : "Çevrimiçi", Tone.Success);
                 if (noticeView is { Visible: true } inbox) inbox.RefreshFromSignal();
             }
             catch (StaffApiException ex)
@@ -257,6 +311,89 @@ internal sealed class StaffDashboard : CrimsonForm
         };
     }
 
+    private void ConfigureSalesHeader(StaffProfile profile, Label employee, SimpleButton account, Action<string> search)
+    {
+        var work = (TableLayoutPanel)Header.Parent!;
+        work.RowStyles[0].Height = CrimsonTheme.Pixels(this, 60);
+        Header.RowStyles[1].Height = 0;
+        employee.Visible = false;
+        _brand.Appearance.Font = CrimsonTheme.Brand;
+        var sidebar = (TableLayoutPanel)_rail.Parent!;
+        sidebar.RowCount = 4;
+        sidebar.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        sidebar.SetRow(_logout, 3);
+        _online.AutoSizeMode = LabelAutoSizeMode.None;
+        _online.Size = new Size(189, 24);
+        _online.Margin = Padding.Empty;
+        _online.Location = new Point(8, 7);
+        _connection.Controls.Add(_online);
+        sidebar.RowStyles[2] = new RowStyle(SizeType.Absolute, 35);
+        sidebar.Controls.Add(_connection, 0, 2);
+        var controls = Header.GetControlFromPosition(1, 0)!;
+        Header.ColumnCount = 3;
+        Header.ColumnStyles[0].Width = 38;
+        Header.ColumnStyles.Insert(1, new ColumnStyle(SizeType.Percent, 62));
+        Header.SetColumn(controls, 2);
+        var leading = (FlowLayoutPanel)Header.GetControlFromPosition(0, 0)!;
+        leading.WrapContents = false;
+        account.Text = string.Concat(profile.DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2).Select(n => n[..1])).ToUpper(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
+        _tips.SetToolTip(account, employee.Text);
+        var initials=account.Text;
+        void AccountLabel(){
+            account.Text=ClientSize.Width>CrimsonTheme.Pixels(this,1250) && profile.DisplayName.Length<=24 ? initials+"   "+profile.DisplayName+"  ▾" : initials;
+            account.AutoSize=false;
+            account.Size=new Size(TextRenderer.MeasureText(account.Text, CrimsonTheme.Strong).Width+CrimsonTheme.Pixels(this,22), CrimsonTheme.Pixels(this,38));
+        }
+        ClientSizeChanged+=(_,_)=>AccountLabel();
+        AccountLabel();
+        account.MinimumSize = new Size(50, 38);
+        _inbox.MinimumSize = new Size(64, 38);
+        _inbox.Text = "";
+        foreach (var button in new[] { _mode, _inbox, account, _back, _collapse })
+            button.ButtonStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+        account.ImageOptions.SvgImage = null;
+        CrimsonTheme.WithButton(account);
+        var bar = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1,
+            Padding = new Padding(6,0,4,0), Margin = new Padding(6, 2, 32, 4) };
+        Studio.Corners(bar,10);
+        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 35));
+        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 54));
+        CrimsonTheme.WithSurface(bar, Surface.Raised);
+        _quickSearch = new TextEdit { AccessibleName = "Genel ürün araması", Anchor = AnchorStyles.Left | AnchorStyles.Right };
+        _quickSearch.Properties.NullValuePrompt = "Ürün adı, SKU veya barkod ara";
+        _quickSearch.Properties.MaxLength = 100;
+        _quickSearch.Properties.Appearance.Font = CrimsonTheme.Body;
+        _quickSearch.Properties.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+        void Submit()
+        {
+            var query = _quickSearch.Text.Trim();
+            _quickSearch.Text = "";
+            search(query);
+        }
+        _quickSearch.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Submit(); }
+            if (e.KeyCode == Keys.Escape) { e.SuppressKeyPress = true; _quickSearch.Text = ""; }
+        };
+        var submit = new HomeAction("Ürün Ara", "search", iconOnly: true);
+        submit.AutoSize = false;
+        submit.MinimumSize = Size.Empty;
+        submit.Dock = DockStyle.Fill;
+        submit.Margin = Padding.Empty;
+        submit.ButtonStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+        submit.Click += (_, _) => Submit();
+        _tips.SetToolTip(submit, "Ürün Ara (Enter)");
+        var hint = CrimsonTheme.Label("Ctrl K", CrimsonTheme.Caption, true);
+        hint.Anchor = AnchorStyles.None;
+        hint.AutoSizeMode = LabelAutoSizeMode.Default;
+        bar.Controls.Add(submit, 0, 0);
+        bar.Controls.Add(_quickSearch, 1, 0);
+        bar.Controls.Add(hint, 2, 0);
+        Header.Controls.Add(bar, 1, 0);
+    }
+
     private TableLayoutPanel Header { get; }
     internal string ActivePage => _current?.Title ?? "";
     internal bool SidebarCollapsed => _compact;
@@ -266,6 +403,7 @@ internal sealed class StaffDashboard : CrimsonForm
     private void UpdateBrand()
     {
         _brand.Text = DesktopAppearance.Current.StoreName;
+        _brand.Appearance.Font = _brand.Text.Length > 11 ? CrimsonTheme.Strong : CrimsonTheme.Brand;
         _tips.SetToolTip(_brand, _brand.Text);
         _mark.Reload();
     }
@@ -281,7 +419,10 @@ internal sealed class StaffDashboard : CrimsonForm
 
     private SimpleButton RailButton(string title, string icon)
     {
-        var button = StaffUi.Button(title);
+        var button = new HomeNavigation(title, title switch
+        {
+            "Ürünler" => "shirt", "Satışlar" => "purchase", "Yapay Zekâ Asistanı" => "sparkle", _ => icon
+        });
         button.Tag = title;
         button.AutoSize = false;
         button.MinimumSize = Size.Empty;
@@ -302,7 +443,14 @@ internal sealed class StaffDashboard : CrimsonForm
             if (remember) _history.Push(old);
             if (old.View is not null) old.View.Hide();
             CrimsonTheme.Select(old.Button, false);
+            if (old.Button is HomeNavigation previous) previous.SetActive(false);
         }
+        Prepare(page);
+        ShowPage(page);
+    }
+
+    private void Prepare(Page page)
+    {
         if (page.View is null || page.View.IsDisposed)
         {
             page.View = page.Create();
@@ -317,16 +465,25 @@ internal sealed class StaffDashboard : CrimsonForm
             page.View.Dock = DockStyle.Fill;
             _content.Controls.Add(page.View);
         }
+    }
+
+    private void ShowPage(Page page)
+    {
         _current = page;
-        _pageTitle.Text = page.Title;
+        _ = LoadRibbonAsync(page);
+        _titleSize?.Invoke();
+        _pageTitle.Appearance.Font=CrimsonTheme.Strong;
+        _pageTitle.Text = (_quickSearch!=null && ClientSize.Width>CrimsonTheme.Pixels(this,1190) ? "Fashion   ›   " : "")+page.Title;
         _pageTitle.AccessibleName = page.Title;
         AccessibleDescription = page.Title;
         CrimsonTheme.Select(page.Button, true);
+        if (page.Button is HomeNavigation active) active.SetActive(true);
         _back.Enabled = _history.Count > 0;
-        page.View.Show();
+        if (_quickSearch != null) _back.Visible = page.View != _home && _back.Enabled;
+        page.View!.Show();
         page.View.BringToFront();
         FitWorkspace();
-        if (page.View is WorkspaceHome home) _ = home.LoadAsync();
+        if (page.View is HomeHub hub) _ = hub.RefreshPageAsync();
         if (page.View is NoticeForm notices) notices.RefreshFromSignal();
     }
 
@@ -346,7 +503,8 @@ internal sealed class StaffDashboard : CrimsonForm
     {
         _compact = ShouldCollapse();
         _shell.ColumnStyles[0].Width = CrimsonTheme.Pixels(this, _compact ? CrimsonTheme.CompactSidebarWidth : CrimsonTheme.SidebarWidth);
-        _brand.Visible = !_compact;
+        _brand.Parent!.Visible = !_compact;
+        if (_quickSearch != null) _connection.Visible = !_compact;
         var canExpand = ClientSize.Width >= CrimsonTheme.Pixels(this, 990);
         _collapse.Enabled = canExpand;
         _collapse.AccessibleName = !canExpand ? "Menü küçük pencerede daraltıldı" : _compact ? "Menüyü genişlet" : "Menüyü daralt";
@@ -372,19 +530,30 @@ internal sealed class StaffDashboard : CrimsonForm
 
     private void SizeRailItems()
     {
-        var count = Math.Max(1, _rail.Controls.Count);
-        var height = Math.Clamp(_rail.ClientSize.Height / count - 3, CrimsonTheme.Pixels(this, 32), CrimsonTheme.Pixels(this, 40));
+        var count = Math.Max(1,_pages.Count);
+        var labels = _rail.Controls.OfType<LabelControl>().ToArray();
+        var grouped=!_compact && _rail.ClientSize.Height>=CrimsonTheme.Pixels(this,count*35+labels.Length*29);
+        foreach(var label in labels) label.Visible=grouped;
+        var used=grouped ? labels.Sum(l=>l.Height+l.Margin.Vertical):0;
+        var height = Math.Clamp((_rail.ClientSize.Height-used) / count - 3, CrimsonTheme.Pixels(this, 32), CrimsonTheme.Pixels(this, 40));
         foreach (var button in _rail.Controls.OfType<SimpleButton>())
         {
             button.Height = height;
-            var permitted = CrimsonTheme.Pixels(this, (_compact ? CrimsonTheme.CompactSidebarWidth : CrimsonTheme.SidebarWidth) - 19);
-            button.Width = Math.Max(28, Math.Min(permitted, _rail.ClientSize.Width) - (_rail.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0));
+            var permitted = CrimsonTheme.Pixels(this, (_compact ? CrimsonTheme.CompactSidebarWidth : CrimsonTheme.SidebarWidth) - 22);
+            button.Width = Math.Max(28, Math.Min(permitted, _rail.ClientSize.Width-2));
             button.Appearance.TextOptions.HAlignment = _compact ? DevExpress.Utils.HorzAlignment.Center : DevExpress.Utils.HorzAlignment.Near;
         }
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (keyData == Keys.F5 && _current?.View is HomeHub hub) { _ = hub.RefreshPageAsync(); return true; }
+        if (keyData == (Keys.Control | Keys.K) && _quickSearch is { CanFocus: true })
+        {
+            _quickSearch.Focus();
+            _quickSearch.SelectAll();
+            return true;
+        }
         if (keyData == (Keys.Control | Keys.B)) { _collapse.PerformClick(); return true; }
         if (keyData == (Keys.Alt | Keys.Left) && _back.Enabled) { GoBack(); return true; }
         if (keyData == Keys.F6 && _current?.View is { } view) return view.SelectNextControl(null, true, true, true, true);
@@ -421,7 +590,7 @@ internal sealed class StaffDashboard : CrimsonForm
             "warehouse-supervisor" => ["Stok Talepleri", "Satın Alma", "Stok Yönetimi"],
             _ => ["Satın Alma", "Tedarikçiler", "Bildirimler"]
         };
-        return titles.SelectMany(title => pages.Where(page => page.Title == title)).ToArray();
+        return titles.Append("Yapay Zekâ Asistanı").SelectMany(title => pages.Where(page => page.Title == title)).ToArray();
     }
 
     private static string RoleTitle(string role) => role switch

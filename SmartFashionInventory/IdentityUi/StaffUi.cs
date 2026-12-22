@@ -82,7 +82,7 @@ internal static class StaffUi
 
     internal static SimpleButton Button(string title, bool primary = false)
     {
-        var button = new SimpleButton
+        var button = new StudioButton
         {
             Text = title, AccessibleName = title, AutoSize = true,
             MinimumSize = new Size(104, CrimsonTheme.ActionHeight),

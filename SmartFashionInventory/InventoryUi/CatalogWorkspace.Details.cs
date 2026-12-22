@@ -11,7 +11,7 @@ internal sealed partial class CatalogWorkspace
 {
     private readonly SemaphoreSlim _imageSlots = new(3);
 
-    private void ConnectDetails(View view)
+    private void ConnectDetails(View view, bool models = false)
     {
         var grid = view.Grid;
         var rows = view.Rows;
@@ -37,7 +37,7 @@ internal sealed partial class CatalogWorkspace
             });
             if (column.FieldName is "HasImage" or "SalePriceKurus") column.Fixed = FixedStyle.Left;
         }
-        rows.Columns["SalePriceKurus"].AppearanceCell.Font = CrimsonTheme.Strong;
+        if (!models) rows.Columns["SalePriceKurus"].AppearanceCell.Font = CrimsonTheme.Strong;
         rows.CustomColumnDisplayText += (_, e) =>
         {
             if (e.Column.FieldName == "SalePriceKurus" && e.Value is long value) e.DisplayText = Price(value);
@@ -46,9 +46,9 @@ internal sealed partial class CatalogWorkspace
         {
             if (e.RowHandle < 0 || e.RowHandle != rows.FocusedRowHandle) return;
             e.HighPriority = true;
-            e.Appearance.BackColor = CrimsonTheme.Crimson;
-            e.Appearance.BackColor2 = CrimsonTheme.Crimson;
-            e.Appearance.ForeColor = Color.White;
+            e.Appearance.BackColor = CrimsonTheme.Palette.Selected;
+            e.Appearance.BackColor2 = CrimsonTheme.Palette.Selected;
+            e.Appearance.ForeColor = CrimsonTheme.Palette.Text;
         };
         var thumbnails = new Dictionary<int, Bitmap?>();
         var generation = 0;
@@ -103,6 +103,7 @@ internal sealed partial class CatalogWorkspace
             finally { _imageSlots.Release(); }
         }
 
+        if (models) return;
         rows.RowClick += (_, e) =>
         {
             if (e.RowHandle < 0 || e.Button != MouseButtons.Left || rows.GetRow(e.RowHandle) is not { } item) return;
@@ -123,7 +124,12 @@ internal sealed partial class CatalogWorkspace
         foreach (var child in panel.Controls.Cast<Control>().ToArray()) child.Dispose();
     }
 
-    private (int Id, int? Location) Key(object row) => row is StockRow b ? (b.ProductId, b.LocationId) : (((CatalogProduct)row).Id, SelectedSite);
+    private (int Id, int? Location) Key(object row) => row switch
+    {
+        StockModel m => (m.PhotoId, SelectedSite),
+        StockRow b => (b.ProductId,b.LocationId),
+        _ => (((CatalogProduct)row).Id,SelectedSite)
+    };
 
     private async void Preview(View view, object row)
     {
@@ -143,9 +149,16 @@ internal sealed partial class CatalogWorkspace
         catch (Exception error) { if (!pending.IsDisposed) pending.Text = StaffUi.ErrorMessage(error); }
     }
 
-    private async Task ProductDetailsAsync(object row)
+    internal async Task ShowProductAsync(int id, int? location)
     {
-        using var detail = await DescribeAsync(row, full: true);
+        var query = location is int site ? $"?locationId={site}" : "";
+        var row = await Client.GetAsync<CatalogProduct>($"/catalog/variants/{id}" + query);
+        if (!IsDisposed) await ProductDetailsAsync(row, location, fromHome: true);
+    }
+
+    private async Task ProductDetailsAsync(object row, int? site = null, bool fromHome = false)
+    {
+        using var detail = await DescribeAsync(row, true, site, fromHome);
         if (IsDisposed) return;
         using var dialog = new CrimsonForm { Text = "Ürün Detayları", ClientSize = new Size(620, 625),
             StartPosition = FormStartPosition.CenterParent, AutoScroll = true, Padding = new Padding(15) };
@@ -154,12 +167,13 @@ internal sealed partial class CatalogWorkspace
         dialog.ShowDialog(DialogOwner);
     }
 
-    private async Task<ProductDetail> DescribeAsync(object row, bool full = false)
+    private async Task<ProductDetail> DescribeAsync(object row, bool full = false, int? site = null, bool fromHome = false)
     {
         var (id, location) = Key(row);
+        if (fromHome) location = site;
         var path = $"/catalog/variants/{id}";
         var scope = location is int l ? $"locationId={l}" : "";
-        var item = Has(InventoryPermissions.CatalogRead)
+        var item = fromHome ? (CatalogProduct)row : Has(InventoryPermissions.CatalogRead)
             ? await Client.GetAsync<CatalogProduct>(path + "?" + scope) : null;
         var stock = row as StockRow;
         var detail = new ProductDetail();

@@ -23,6 +23,14 @@ public sealed record SaveCatalogProduct(string StyleCode, string Sku, string Nam
     string ProductType, int SizeId, int ColorId, string? Description, long SalePriceKurus, uint? ExpectedVersion, long? PurchasePriceKurus = null, byte[]? Image = null);
 public sealed record SetCatalogStatus(bool Active, uint ExpectedVersion);
 public sealed record ProductImagePayload(byte[] Png);
+public sealed record StockModel(string StyleCode, string Product, int PhotoId, bool HasImage, long MinPrice, long MaxPrice,
+    long Available, long OnHand, long Reserved, int SizeCount, int SizesInStock, int ColorCount, int ColorsInStock,
+    int Locations, int Critical)
+{
+    public string Sizes => $"{SizesInStock} / {SizeCount}";
+    public string Colors => $"{ColorsInStock} / {ColorCount}";
+    public string State => Available <= 0 ? "Tükendi" : Critical > 0 ? $"{Critical} kritik" : "Stokta";
+}
 public sealed record StockRow(int ProductId, string Sku, string Product, int LocationId, string Location, int OnHand, int Reserved,
     int Available, int LowStockThreshold, bool LowStock, uint Version, string Size = "", string Color = "", long SalePriceKurus = 0, bool HasImage = false);
 public sealed record StockMovementRow(int Id, int ProductId, string Sku, string Product, int LocationId, string Location, string Kind,

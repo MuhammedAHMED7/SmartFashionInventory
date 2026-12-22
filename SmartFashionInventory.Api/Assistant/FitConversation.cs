@@ -18,7 +18,7 @@ internal static class FitConversation
 
     private static readonly (string Key, string Name)[] Names = Garments.Select(g => (Fold(g), g)).ToArray();
 
-    private static string? Garment(string q)
+    internal static string? Garment(string q)
     {
         var tokens = Regex.Replace(Fold(q), @"[^a-z]+", " ").Trim();
         var words = Regex.Replace(tokens, @"\bt ?s(hir|or)t\b", "tisort")

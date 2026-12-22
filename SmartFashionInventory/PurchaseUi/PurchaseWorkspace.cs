@@ -80,6 +80,7 @@ internal sealed partial class PurchaseWorkspace : CrimsonForm
             ConfigureMode();
             await LoadAsync();
         });
+        Studio.Pair(layout,grid,1,Studio.Inspector(grid,_rows,"Seçili kayıt", "purchase",async()=>await RunAsync(OpenDetailsAsync)));
         _rows.DoubleClick += async (_, _) => await RunAsync(OpenDetailsAsync);
         Shown += async (_, _) => await RunAsync(async () => { ConfigureMode(); await LoadAsync(); });
     }

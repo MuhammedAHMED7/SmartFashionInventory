@@ -647,6 +647,7 @@ public sealed partial class StaffWinFormsTests
                     "open DevExpress catalog workspace");
                 var tabs = Elements(workspace!).OfType<XtraTabControl>().Single();
                 var products = SelectPage(tabs, "Ürünler");
+                await SwitchToProductTableAsync(dashboard);
                 var grid = Grid(products);
                 await EventuallyAsync(() => tabs.Enabled && grid.DataSource is CatalogProduct[] rows && rows.Length > 0, "catalog rows");
                 Assert.Contains(Elements(workspace!), control => control.Text == "Kritik Stok");
@@ -663,7 +664,9 @@ public sealed partial class StaffWinFormsTests
                 });
                 await EventuallyAsync(() => tabs.Enabled && grid.DataSource is CatalogProduct[] values &&
                     values.Any(product => product.Sku == "UI-P4-001" && product.SalePriceKurus == 1021), "saved catalog grid row");
-                var levels = SelectPage(tabs, "Stok Durumu");
+                var models = SelectPage(tabs,"Stok Durumu");
+                await EventuallyAsync(()=>tabs.Enabled && Grid(models).DataSource is StockModel[] { Length: > 0 },"model navigation");
+                var levels = SelectPage(tabs, "Beden ve Konum");
                 await EventuallyAsync(() => tabs.Enabled && Grid(levels).DataSource is StockRow[] balances && balances.Length > 0, "stock tab navigation");
             }
             finally { NavigateRail(dashboard, "Ana Sayfa"); }

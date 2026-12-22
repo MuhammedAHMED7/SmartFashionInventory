@@ -54,7 +54,8 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
         var actor = await identity.InventoryActorAsync(hash, stop);
         reads.Take(actor.User.Id);
         if (request.Question is { Length: > 400 } || request.Question?.Any(ch => char.IsControl(ch) && ch is not ('\r' or '\n')) == true ||
-            request.Topic is { Length: > 24 } || request.LocationId is <= 0)
+            request.Topic is { Length: > 24 } || request.PreviousTopic is { Length: > 24 } ||
+            request.PreviousQuestion is { Length: > 400 } || request.LocationId is <= 0)
             throw StaffFailure.Invalid("En fazla 400 karakterlik tek bir soru yazın.");
 
         var topic = request.Topic is null ? RetailTopics.Match(request.Question) :
@@ -64,7 +65,58 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
             topic = RetailTopics.Catalog.Single(x => x.Code == "guide");
         var routed = false;
         var offline = false;
-        if (topic is null && request.Topic is null && request.UseGemini && !export && ProviderEnabled
+        string? conversationNote=null;
+        string? answerText=null;
+        var chat=request.Chat && !export && request.Topic==null && normalized.Length>0;
+        if (chat)
+        {
+            var role=actor.Profile.Role.Code;
+            var general=Conversation.GeneralQuestion(normalized) && topic?.Code!="guide";
+            if (general) topic=null;
+            var prior=RetailTopics.Catalog.FirstOrDefault(t=>t.Code==request.PreviousTopic && !t.Snapshot);
+            if (prior!=null && Conversation.NextPeriod(normalized)) topic=prior;
+            if (normalized is "ne yapmalıyım" or "ne yapmaliyim" or "nereden başlamalıyım")
+                topic=RetailTopics.Catalog.FirstOrDefault(t=>t.Code==(prior?.Code ?? (actor.IsOwner?"performance":"help")));
+            if (role=="salesperson" && topic?.Code=="stock") topic=RetailTopics.Catalog.Single(t=>t.Code=="products");
+            if (role!="salesperson" && topic?.Code=="products") topic=RetailTopics.Catalog.Single(t=>t.Code=="stock");
+            var allowed=RetailTopics.Catalog.Where(t=>t.Code!="help" && RetailTopics.Locations(actor,t)
+                .Any(l=>request.LocationId==null || l.Id==request.LocationId)).Select(t=>t.Code).ToArray();
+            if (request.LocationId is int selected && !actor.Profile.Locations.Any(l=>l.Id==selected)) throw StaffFailure.Denied();
+            if (topic != null && topic.Code!="help" && !allowed.Contains(topic.Code)) throw StaffFailure.Denied();
+            bool free = topic==null || topic.Code=="help" || Conversation.WantsAdvice(normalized) ||
+                topic.Code is "products" or "stock" && !normalized.Contains("stok") && !normalized.Contains("kaç") && !normalized.Contains("kaldı");
+            bool safe = Conversation.CanShare(request.Question);
+            if (free && request.UseGemini && ProviderEnabled && safe && topic?.Code!="guide")
+            {
+                try
+                {
+                    using var lease=budget.Begin(actor.User.Id);
+                    var reply=await gemini.DiscussAsync(request.Question!,
+                        request.PreviousTopic=="conversation" && Conversation.CanShare(request.PreviousQuestion)
+                            ? request.PreviousQuestion : null,role,allowed,stop);
+                    if (topic==null || topic.Code=="help" || reply.Topic=="conversation" &&
+                        topic.Code is "stock" or "products" or "sales" or "movements" or "returns" or "purchase")
+                        topic=RetailTopics.Catalog.FirstOrDefault(t=>allowed.Contains(t.Code) && t.Code==reply.Topic);
+                    answerText=reply.Answer;
+                    routed=true;
+                }
+                catch (StaffFailure failure) { offline=true; conversationNote=Conversation.Notice(failure.Code); }
+            }
+            if (topic==null || topic.Code=="help")
+            {
+                var guidance = !safe ? "Gizli veya kişisel bilgiler içerebilecek metni göndermedim. Özel bilgileri çıkarıp sorunuzu yeniden yazın." :
+                    general ? "Bu konuda serbest sohbet gerekiyor. Gemini açıkken sorunuzu yeniden gönderebilirsiniz." :
+                    normalized.StartsWith("merhaba") || normalized.StartsWith("selam") ? "Merhaba! Size nasıl yardımcı olabilirim?" :
+                    Conversation.LocalAdvice(prior?.Code ?? "",role,Help(role));
+                if (answerText==null && !offline && safe) conversationNote="Yerel rehber · Serbest sohbet için Gemini'yi açın.";
+                var originalScope=NoticePolicy.SessionScope(actor);
+                db.ChangeTracker.Clear();
+                if (NoticePolicy.SessionScope(await identity.InventoryActorAsync(hash,stop))!=originalScope) throw StaffFailure.Denied();
+                return new("conversation","Mağaza sohbeti",answerText ?? guidance,"Sohbet",actor.Profile.Role.Name,
+                    null,null,clock.GetUtcNow(),[],null,[],routed?"gemini":offline?"offline":"local",conversationNote);
+            }
+        }
+        if (!chat && topic is null && request.Topic is null && request.UseGemini && !export && ProviderEnabled
             && RetailTopics.Signals(request.Question) is { Length: >= 2 } terms)
         {
             var allowed = RetailTopics.Catalog.Where(t => RetailTopics.Locations(actor, t).Length > 0)
@@ -108,6 +160,18 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
 
         var effective = locations.Where(l => request.LocationId is null || l.Id == request.LocationId).ToArray();
         var text = RetailTopics.Normalize(request.Question);
+        var focus = request.Chat && Conversation.NextPeriod(text) ? RetailTopics.Normalize(request.PreviousQuestion) : text;
+        var garment = request.Chat && topic.Code is "products" or "stock" or "shortage" or "overstock" or "reservations" or "replenish" or "best" or "slow" or "mix"
+            ? FitConversation.Garment(focus) : null;
+        if (request.Chat)
+        {
+            var names = new[]{"erkek","kadın","çocuk"}.Where(n=>focus.Contains(n+" reyon")).ToArray();
+            if (names.Length>0)
+            {
+                effective=effective.Where(l=>names.Any(n=>RetailTopics.Normalize(l.Name).StartsWith(n+" "))).ToArray();
+                if (effective.Length==0) throw StaffFailure.Denied();
+            }
+        }
         if (topic.Code is "stock" or "products" or "shortage" or "replenish" or "overstock" or "reservations")
         {
             var warehouse = text.Contains("depoda") || text.Contains("depomuzda");
@@ -149,11 +213,17 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
         var group = topic.Code is "monthly" || text.Contains("aylık") ? "month" :
             topic.Code is "weekly" || text.Contains("haftalık") ? "week" : "day";
         var evidence = await reports.RetailAsync(actor, topic, effective.Select(l => l.Id).ToArray(),
-            new ReportQuery { From = topic.Snapshot ? null : start, To = topic.Snapshot ? null : end }, group, stop);
+            new ReportQuery { From = topic.Snapshot ? null : start, To = topic.Snapshot ? null : end }, group, stop, garment);
         var advice = evidence.Advice;
         var mode = routed ? "gemini" : "local";
-        string? notice = null;
-        if (!routed && !export && request.UseGemini && advice.Length > 0)
+        string? notice = conversationNote;
+        if (chat)
+        {
+            if (offline) mode="offline";
+            if (answerText!=null || topic.Code is "slow" or "best" or "shortage" || Conversation.WantsAdvice(normalized))
+                advice=[new(answerText ?? Conversation.LocalAdvice(topic.Code,actor.Profile.Role.Code,Help(actor.Profile.Role.Code)),null)];
+        }
+        if (!chat && !routed && !export && request.UseGemini && advice.Length > 0)
         {
             if (!ProviderEnabled) notice = "Gemini kapalı veya yapılandırılmamış. Yerel rapor gösteriliyor.";
             else
@@ -174,10 +244,10 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
                     advice = choices!.Select(id => advice[id - 1]).ToArray();
                     mode = cached ? "cached" : "gemini";
                 }
-                catch (StaffFailure)
+                catch (StaffFailure failure)
                 {
                     mode = "offline";
-                    notice = "Gemini bağlantısı kullanılamıyor · PostgreSQL yerel raporu";
+                    notice = Conversation.Notice(failure.Code) + " Yerel rapor gösteriliyor.";
                 }
             }
         }
@@ -190,7 +260,7 @@ internal sealed class RetailAssistant(StaffIdentity identity, ReportService repo
         if (export && page is not null)
             page = page with { Brand = await reports.ExportBrandAsync(stop) };
         var scopeLabel = effective.Length == 1 ? effective[0].Name : $"Yetkili {effective.Length} konum";
-        return new(topic.Code, topic.Title, evidence.Summary, evidence.Source, scopeLabel,
+        return new(topic.Code, topic.Title, garment==null ? evidence.Summary : $"{garment} · {evidence.Summary}", evidence.Source, scopeLabel,
             topic.Snapshot ? null : start, topic.Snapshot ? null : end, clock.GetUtcNow(),
             evidence.Metrics, page, advice, mode, notice);
     }

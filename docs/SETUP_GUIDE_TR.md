@@ -3,13 +3,13 @@
 ## Kurulu mağaza istemcisi
 
 1. Yerel mağaza bilgisayarında Docker Desktop'ı açın. Mevcut `sfi-v3-dev` konteynerinin çalıştığını kontrol edin ve durmuşsa aynı konteyneri başlatın. Kalıcı volume'u koruyun.
-2. API henüz çalışmıyorsa **SmartFashionInventory Sunucu** (yerel API 4.17.9) kısayolunu açın. Mevcut API hazırsa bu adımı atlayın. Sunucu kısayolu yerel PostgreSQL dışındaki yapılandırmayı reddeder.
-3. **SmartFashionInventory Pro** (4.17.9) kısayolunu açın. **Hoş Geldiniz** ekranında mağaza adı geldiğinde giriş yapın. Kurulu mağazada ilk kurulum düğmesi gizli kalır.
+2. API henüz çalışmıyorsa **SmartFashionInventory Sunucu** (yerel API 4.17.12) kısayolunu açın. Mevcut API hazırsa bu adımı atlayın. Sunucu kısayolu yerel PostgreSQL dışındaki yapılandırmayı reddeder.
+3. **SmartFashionInventory Pro** (4.17.13) kısayolunu açın. **Hoş Geldiniz** ekranında mağaza adı geldiğinde giriş yapın. Kurulu mağazada ilk kurulum düğmesi gizli kalır.
 4. Uygulamayı normal şekilde kapatın. Sunucuya ihtiyaç yoksa kendi sunucu konsolunu kapatabilirsiniz. Günlük çalıştırmada Visual Studio gerekli değildir. Bu bilgisayarda iki kısayol da Visual Studio kapalıyken açıldı. DevExpress değerlendirme bildirimi görünürse ürünün normal kapatma düğmesiyle devam edin. Lisans koşulları geçerlidir.
 
 Yetkili PowerShell çalıştırma ortamında önceden derlenen yerel API için `./tools/Start-LocalStore.ps1` aynı yerel konteyneri ve HTTPS API'yi denetleyip gerektiğinde başlatabilir. Çalıştırma ilkesi kısıtlı Windows ortamında doğrudan yerel EXE kısayollarını kullanın. Çalıştırma ilkesi veya HTTPS güvenini gevşetmeyin.
 
-Fashion için [kabul düzeltmeleri](FINAL_CORRECTIONS_REPORT.md) uygulanmıştır. Günlük kullanımda veri hazırlama ve aktarım komutu çalıştırmayın. 4.17.9 istemcisi yeni panel verileri için aynı sürümdeki API ile çalışır. Eski sürüm açıksa işlemleri bitirip uygulamayı kapattıktan sonra güncel sunucu ve istemci kısayollarını kullanın. Şema değişikliği gerekmez.
+Fashion için [kabul düzeltmeleri](FINAL_CORRECTIONS_REPORT.md) uygulanmıştır. Günlük kullanımda veri hazırlama ve aktarım komutu çalıştırmayın. [Güncel ekranlar](MENU_DESIGN_REPORT.md) için Pro istemcisi 4.17.13, mağaza API’si 4.17.12 kullanılır. Giriş penceresinde ve görev panelinin başlığında 4.17.13 görünür. Ayrı Akademik Demo kısayolu bu değişikliğe dahil değildir. Açık bir eski sürüm yeni kısayol seçildiğinde kendiliğinden güncellenmez. Eski sürüm açıksa işlemleri bitirip uygulamayı kapattıktan sonra güncel sunucu ve istemci kısayollarını kullanın. Şema değişikliği gerekmez.
 
 ## Akademik gösterim
 
@@ -24,12 +24,12 @@ Bu adımlar kaynak ZIP'ini yeni bir Windows profili altında derlemek içindir. 
 ~~~powershell
 dotnet restore SmartFashionInventory.slnx
 dotnet dev-certs https --trust
-dotnet build SmartFashionInventory.slnx -c Release --no-restore -p:Version=4.17.9
+dotnet build SmartFashionInventory.slnx -c Release --no-restore -p:Version=4.17.13
 ./tools/Prepare-AcademicDemo.ps1 -Showcase -NoBuild
-$package = Join-Path $env:LOCALAPPDATA 'SmartFashionInventory/refinement/4.17.9'
+$package = Join-Path $env:LOCALAPPDATA 'SmartFashionInventory/refinement/4.17.13'
 if (Test-Path -LiteralPath $package) { throw 'Bu sürüm daha önce hazırlandı.' }
-dotnet publish SmartFashionInventory/SmartFashionInventory.csproj -c Release --no-build -p:Version=4.17.9 -o "$package/Desktop"
-dotnet publish SmartFashionInventory.Api/SmartFashionInventory.Api.csproj -c Release --no-build -p:Version=4.17.9 -o "$package/Server"
+dotnet publish SmartFashionInventory/SmartFashionInventory.csproj -c Release --no-build -p:Version=4.17.13 -o "$package/Desktop"
+dotnet publish SmartFashionInventory.Api/SmartFashionInventory.Api.csproj -c Release --no-build -p:Version=4.17.13 -o "$package/Server"
 ./tools/Install-Showcase.ps1 -Package $package
 ~~~
 

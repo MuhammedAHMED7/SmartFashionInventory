@@ -9,7 +9,7 @@ using SmartFashionInventory.TransferUi;
 
 namespace SmartFashionInventory.SalesUi;
 
-internal sealed record SizeGuideSelection(int LocationId, SizeGuideProduct Product);
+internal sealed record SizeGuideSelection(int LocationId, SizeGuideProduct Product, int Quantity = 1);
 
 internal sealed class SizeGuideForm : CrimsonForm
 {
@@ -68,7 +68,7 @@ internal sealed class SizeGuideForm : CrimsonForm
         Controls.Add(outer);
         var title = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 1, RowCount = 2 };
         title.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        title.Controls.Add(new LabelControl { Text = Text, Dock = DockStyle.Fill, Appearance = { Font = CrimsonTheme.Title } }, 0, 0);
+        title.Controls.Add(new LabelControl { Text = Text, Dock = DockStyle.Fill, Appearance = { Font = Studio.Display } }, 0, 0);
         var lead = CrimsonTheme.Label("Müşteriye, seçilen reyondaki ürünler arasından yaklaşık bir beden önerin.", muted: true);
         lead.Dock = DockStyle.Top;
         title.Controls.Add(lead, 0, 1);
@@ -338,6 +338,7 @@ internal sealed class SizeGuideForm : CrimsonForm
     private void RenderEmpty(string title, string detail)
     {
         ClearResult();
+        _result.Add(Studio.Badge("fit","BEDEN REHBERİ"));
         StaffUi.Heading(_result, title);
         _result.Add(CrimsonTheme.Label(detail, muted: true));
     }

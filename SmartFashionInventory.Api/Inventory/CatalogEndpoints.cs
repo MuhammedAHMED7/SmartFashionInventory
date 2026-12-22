@@ -48,6 +48,8 @@ internal static class CatalogEndpoints
         }).WithMetadata(new ProductImageUpload());
 
         var inventory = app.MapGroup("/api/v1/inventory").RequireAuthorization();
+        inventory.MapGet("/models", ([AsParameters] InventoryQuery q, CatalogService svc, HttpContext http, CancellationToken stop) =>
+            svc.ModelsAsync(Hash(http), q, stop));
         inventory.MapGet("/balances", ([AsParameters] InventoryQuery q, CatalogService svc, HttpContext http, CancellationToken stop) =>
             svc.StocksAsync(Hash(http), q, stop));
         inventory.MapGet("/{locationId:int}/balances", (int locationId, [AsParameters] InventoryQuery q, CatalogService svc,

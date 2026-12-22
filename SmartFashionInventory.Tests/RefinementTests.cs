@@ -111,6 +111,7 @@ public sealed partial class StaffWinFormsTests
                 {
                     NavigateRail(window, "Ürünler");
                     var catalog = await VisibleWorkspaceAsync<CatalogWorkspace>(window);
+                    await SwitchToProductTableAsync(window);
                     await EventuallyAsync(() => Elements(catalog).OfType<SimpleButton>().Any(b => b.Enabled && b.Text.StartsWith("Kadın ")), "category cards");
                     var women = Field<SimpleButton>(catalog, "Kadın kategorisi");
                     Assert.Contains("20 ürün", women.Text);

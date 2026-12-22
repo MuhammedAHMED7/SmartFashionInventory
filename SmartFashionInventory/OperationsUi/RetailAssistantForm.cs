@@ -44,6 +44,8 @@ internal sealed class RetailAssistantForm : CrimsonForm
     private RetailTopic[] _available = [];
     private WorkLocation[] _locations = [];
     private FitContext? _fit;
+    private string? _previousQuestion, _previousTopic;
+    private readonly FlowLayoutPanel _ideas=new() {Dock=DockStyle.Fill,FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoScroll=true};
     private Action<bool> _preview = _ => { };
     private RetailQuestion? _last;
     private CancellationTokenSource? _operation;
@@ -114,13 +116,26 @@ internal sealed class RetailAssistantForm : CrimsonForm
         _metrics.Appearance.Font = CrimsonTheme.Strong;
         chat.Margin = new Padding(0, 0, CrimsonTheme.Gap, 0);
         content.Controls.Add(chat, 0, 0);
-        content.Controls.Add(report, 1, 0);
+        var side=new Panel{Dock=DockStyle.Fill,Margin=Padding.Empty};
+        var ideas=Card("Soru önerileri",_ideas);
+        side.Controls.Add(report);
+        side.Controls.Add(ideas);
+        content.Controls.Add(side,1,0);
+        bool showing=false;
         _preview = show =>
         {
-            report.Visible = show;
-            content.ColumnStyles[0].Width = show ? 48 : 100;
-            content.ColumnStyles[1].Width = show ? 52 : 0;
+            showing=show;
+            report.Visible=show;
+            ideas.Visible=!show;
+            bool showIdeas=!show && _available.Length>0 && content.Width>CrimsonTheme.Pixels(this,790);
+            var width=show?52:showIdeas?33:0;
+            if(content.ColumnStyles[1].Width!=width)
+            {
+                content.ColumnStyles[0].Width=100-width;
+                content.ColumnStyles[1].Width=width;
+            }
         };
+        content.Resize+=(_,_)=>_preview(showing);
         _preview(false);
         root.Controls.Add(content, 0, 1);
         _table.MainView = _rows;
@@ -144,12 +159,14 @@ internal sealed class RetailAssistantForm : CrimsonForm
         _new.Click += (_, _) =>
         {
             _fit = null;
+            _previousQuestion = _previousTopic = null;
             _conversation.Clear();
             _dialog.Text = _question.Text = "";
             _topics.SelectedIndex = -1;
             _sites.SelectedIndex = 0;
             _dates.Checked = false;
             ResetReport();
+            Append("Asistan","Sorunuzu yazın. Gemini açıkken serbest sorular Google'a gönderilebilir. Kişisel veya gizli bilgi yazmayın.");
             DesktopLayout.Status(_status, "");
             _question.Focus();
         };
@@ -194,7 +211,11 @@ internal sealed class RetailAssistantForm : CrimsonForm
     {
         _client = client;
         _openSizeGuide = openSizeGuide;
-        Append("Asistan", $"{profile.Role.Name} · Yetkinize uygun bir soru seçin veya kendi sorunuzu yazın.");
+        Append("Asistan", "Merhaba! Sorunuzu doğrudan yazın. Satış, stok, beden veya günlük işleriniz hakkında konuşabiliriz.\n" +
+            "Gemini açıkken serbest sorunuz ve önceki sorunuz Google'a gönderilebilir. Kişisel veya gizli bilgi yazmayın.");
+        _provider.ToolTip="Serbest sohbet için Gemini kullanılır. Kapatırsanız yerel raporlar ve beden tahmini kullanılabilir.";
+        _sites.SelectedIndexChanged += (_,_) => { _previousQuestion = _previousTopic = null; _fit = null; };
+        _provider.CheckedChanged += (_,_) => _previousQuestion = _previousTopic = null;
         Shown += async (_, _) => { _question.Focus(); await LoadOptionsAsync(); };
     }
 
@@ -231,6 +252,19 @@ internal sealed class RetailAssistantForm : CrimsonForm
             var options = await _client.RetailOptionsAsync(_lifetime.Token);
             if (_closed) return;
             _available = options.Topics;
+            foreach(Control old in _ideas.Controls.Cast<Control>().ToArray())old.Dispose();
+            foreach(var topic in _available)
+            {
+                var idea=StaffUi.Button(topic.Title);
+                CrimsonTheme.WithButton(idea,icon:"sparkle");
+                idea.MinimumSize=new Size(CrimsonTheme.Pixels(this,194),CrimsonTheme.Pixels(this,43));
+                idea.Click+=(_,_)=>{
+                    _topics.SelectedIndex=Array.IndexOf(_available,topic);
+                    _suggest.PerformClick();
+                };
+                _ideas.Controls.Add(idea);
+            }
+            _preview(false);
             StaffUi.Fill(_topics, _available.Select(t => t.Title));
             _topics.Properties.NullValuePrompt = "Önerilen sorulardan seçin";
             _guide.Enabled = _openSizeGuide is not null && options.SizeGuideLocations.Length > 0;
@@ -276,7 +310,7 @@ internal sealed class RetailAssistantForm : CrimsonForm
         var matchedTopic = SelectedTopic is { } topic && text == topic.Question ? topic.Code : null;
         var input = new RetailQuestion(text, matchedTopic, _sites.SelectedIndex > 0 ? _locations[_sites.SelectedIndex - 1].Id : null,
             _dates.Checked ? DateOnly.FromDateTime(_from.DateTime) : null, _dates.Checked ? DateOnly.FromDateTime(_to.DateTime) : null,
-            _provider.Enabled && _provider.Checked, _fit);
+            _provider.Enabled && _provider.Checked, _fit, true, _previousQuestion, _previousTopic);
         await RunAsync(async stop =>
         {
             ResetReport();
@@ -286,6 +320,8 @@ internal sealed class RetailAssistantForm : CrimsonForm
             stop.ThrowIfCancellationRequested();
             if (_question.Text.Trim() == text) _question.Text = "";
             if (result.Topic != "unknown") _fit = result.Fit;
+            _previousQuestion = result.Topic=="guide" ? null : text;
+            _previousTopic = result.Topic;
             _preview(result.Table != null);
             var period = RangeText(result);
             _source.Text = $"{result.Title} · {result.Scope}\n{period}\n{result.Source.Replace("PostgreSQL · ", "")}";
@@ -294,7 +330,7 @@ internal sealed class RetailAssistantForm : CrimsonForm
             if (result.Table is { } table)
             {
                 ReportForm.FillGrid(_table, _rows, table, compact: true);
-                _rows.OptionsView.ColumnAutoWidth = _rows.Columns.Count <= 3;
+                _rows.OptionsView.ColumnAutoWidth = _rows.Columns.Count <= 4;
                 _last = input with { Topic = result.Topic, From = result.From, To = result.To };
             }
             var advice = string.Join(Environment.NewLine, result.Advice.Select(a => "• " + a.Text + (a.Evidence is null ? "" : $" [{a.Evidence}]")));
@@ -313,7 +349,7 @@ internal sealed class RetailAssistantForm : CrimsonForm
                 _ when result.Table != null || result.Metrics.Length > 0 => "PostgreSQL yerel raporu",
                 _ => "Yerel değerlendirme"
             };
-            Append("Asistan", _answer + "\n" + source);
+            Append("Asistan", _answer + "\n" + (result.Notice ?? source));
             _copy.Enabled = true;
             DesktopLayout.Status(_status, result.Notice ?? source, result.Mode == "offline" || result.Notice != null ? Tone.Warning : Tone.Success);
         });
@@ -388,12 +424,21 @@ internal sealed class RetailAssistantForm : CrimsonForm
         foreach (var (speaker, message) in _conversation)
         {
             _dialog.Select(_dialog.TextLength, 0);
+            bool reply = speaker == "Asistan";
+            int pad = CrimsonTheme.Pixels(this,12);
+            _dialog.SelectionAlignment = reply ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            _dialog.SelectionIndent = reply ? pad : pad*3;
+            _dialog.SelectionRightIndent = reply ? pad*3 : pad;
+            _dialog.SelectionBackColor = palette.Card;
             _dialog.SelectionFont = CrimsonTheme.Strong;
             _dialog.SelectionColor = speaker == "Asistan" ? palette.Focus : palette.InfoInk;
             _dialog.AppendText(speaker + "\n");
             _dialog.SelectionFont = CrimsonTheme.Body;
             _dialog.SelectionColor = palette.Text;
-            _dialog.AppendText(message + "\n\n");
+            _dialog.SelectionBackColor = reply ? palette.Raised : palette.Selected;
+            _dialog.AppendText(message);
+            _dialog.SelectionBackColor = palette.Card;
+            _dialog.AppendText("\n\n");
         }
         _dialog.SelectionStart = _dialog.TextLength;
         _dialog.ScrollToCaret();

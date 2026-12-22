@@ -9,7 +9,7 @@ using DevExpress.XtraGrid.Views.Grid;
 
 namespace SmartFashionInventory.Presentation;
 
-internal enum Surface { Canvas, Card, Raised, Sidebar, Divider }
+internal enum Surface { Canvas, Card, Raised, Sidebar, Wine, Divider }
 internal enum Tone { Neutral, Info, Success, Warning, Danger }
 
 internal sealed record CrimsonPalette(Color Canvas, Color Card, Color Raised, Color Border, Color Text, Color Muted,
@@ -41,12 +41,12 @@ internal static class CrimsonTheme
     internal static readonly Font Brand = new("Georgia", 21f, FontStyle.Regular);
     internal const int Unit = 4, Gap = 8, SectionGap = 16, Gutter = 20;
     internal const int IconSize = 18, RowHeight = 34, ActionHeight = 38;
-    internal const int SidebarWidth = 228, CompactSidebarWidth = 68;
-    private static readonly CrimsonPalette Light = new(Cream, Ivory, Beige, Hex(0xD0C1AE), Charcoal,
-        Hex(0x5F5148), Ink, Hex(0xF2DDE0), Maroon, Hex(0x827062),
+    internal const int SidebarWidth = 242, CompactSidebarWidth = 68;
+    private static readonly CrimsonPalette Light = new(Cream, Hex(0xFFFCF7), Hex(0xF4ECE1), Hex(0xE6DCCF), Charcoal,
+        Hex(0x655B54), Hex(0x141416), Hex(0xFBE6E8), Maroon, Hex(0x827062),
         Hex(0x13634E), Hex(0x774705), Hex(0x245789), Hex(0x8E2134));
-    private static readonly CrimsonPalette Dark = new(Ink, RichBlack, Hex(0x302925), Hex(0x51433A), Ivory,
-        SidebarMuted, Ink, Hex(0x472A33), Champagne, Hex(0x9C8777),
+    private static readonly CrimsonPalette Dark = new(Hex(0x121214), Hex(0x1E1E21), Hex(0x2B292A), Hex(0x433E3F), Ivory,
+        SidebarMuted, Hex(0x141416), Hex(0x4C232D), Champagne, Hex(0x9C8777),
         Hex(0x85D5B7), Hex(0xF4C078), Hex(0xAACDF4), Hex(0xFFAAB5));
     private static readonly ConditionalWeakTable<Control, DesignStyle> Styles = new();
     private static readonly ConditionalWeakTable<GridView, object> Grids = new();
@@ -74,11 +74,14 @@ internal static class CrimsonTheme
     internal static void WithCard(Panel panel)
     {
         WithSurface(panel, Surface.Card);
+        Studio.Corners(panel);
         panel.Paint += (_, args) =>
         {
             if (panel.ClientSize.Width < 2 || panel.ClientSize.Height < 2) return;
             using var border = new Pen(Palette.Border);
-            args.Graphics.DrawRectangle(border, 0, 0, panel.ClientSize.Width - 1, panel.ClientSize.Height - 1);
+            args.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            var radius=Math.Min(Pixels(panel,14),Math.Min(panel.Width,panel.Height)/2);
+            args.Graphics.DrawRoundedRectangle(border,new Rectangle(0,0,panel.Width-1,panel.Height-1),new Size(radius,radius));
         };
     }
 
@@ -103,6 +106,8 @@ internal static class CrimsonTheme
         Style(button);
     }
 
+    internal static string? ButtonIcon(SimpleButton b) => Styles.GetOrCreateValue(b).Icon;
+
     internal static void Select(SimpleButton button, bool selected)
     {
         Styles.GetOrCreateValue(button).Selected = selected;
@@ -118,6 +123,7 @@ internal static class CrimsonTheme
             control.ControlAdded += (_, e) => { if (e.Control is { } added) Refresh(added); };
         }
         Style(control);
+        control.Invalidate();
         foreach (Control child in control.Controls)
             Refresh(child);
     }
@@ -129,18 +135,19 @@ internal static class CrimsonTheme
         var surface = style.Surface ?? ParentSurface(control.Parent);
         var back = surface switch
         {
-            Surface.Card => p.Card, Surface.Raised => p.Raised, Surface.Sidebar => p.Sidebar,
+            Surface.Card => p.Card, Surface.Raised => p.Raised, Surface.Sidebar => p.Sidebar, Surface.Wine => Color.FromArgb(91,22,39),
             Surface.Divider => p.Border, _ => p.Canvas
         };
-        var fore = surface == Surface.Sidebar ? SidebarText : p.Text;
-        var subdued = surface == Surface.Sidebar ? SidebarMuted : p.Muted;
+        var fore = (surface is Surface.Sidebar or Surface.Wine) ? SidebarText : p.Text;
+        var subdued = (surface is Surface.Sidebar or Surface.Wine) ? SidebarMuted : p.Muted;
         switch (control)
         {
             case SimpleButton button:
                 StyleButton(button, style, p);
                 break;
             case LabelControl label:
-                label.Appearance.ForeColor = style.Tone switch
+                label.Appearance.ForeColor = (surface is Surface.Sidebar or Surface.Wine) && style.Tone == Tone.Success ? Dark.SuccessInk :
+                    (surface is Surface.Sidebar or Surface.Wine) && style.Tone == Tone.Warning ? Dark.WarningInk : style.Tone switch
                 {
                     Tone.Success => p.SuccessInk, Tone.Warning => p.WarningInk, Tone.Info => p.InfoInk, Tone.Danger => p.DangerInk,
                     _ => style.Muted ? subdued : fore
@@ -250,14 +257,14 @@ internal static class CrimsonTheme
         var p = Palette;
         view.OptionsView.EnableAppearanceEvenRow = true;
         var large = DesktopAppearance.Current.Preferences.LargeText;
-        view.RowHeight = Pixels(view.GridControl, view.Columns["HasImage"] != null ? 54 : large ? 40 : RowHeight);
+        view.RowHeight = Pixels(view.GridControl, view.Columns["HasImage"] != null ? 64 : large ? 52 : 46);
         view.Appearance.Row.Font = large ? LargeBody : Body;
         view.Appearance.EvenRow.Font = view.Appearance.Row.Font;
-        view.ColumnPanelRowHeight = Pixels(view.GridControl, RowHeight);
+        view.ColumnPanelRowHeight = Pixels(view.GridControl, 40);
         view.Appearance.HeaderPanel.Font = Strong;
         Paint(view.Appearance.HeaderPanel, p.Raised, p.Text);
         Paint(view.Appearance.Row, p.Card, p.Text);
-        Paint(view.Appearance.EvenRow, p.Canvas, p.Text);
+        Paint(view.Appearance.EvenRow, p.Card, p.Text);
         Paint(view.Appearance.FocusedRow, p.Selected, p.Text);
         Paint(view.Appearance.FocusedCell, p.Selected, p.Text);
         Paint(view.Appearance.HideSelectionRow, p.Selected, p.Text);
@@ -289,7 +296,15 @@ internal static class CrimsonTheme
                 "Active" => e.CellValue is true ? "Aktif" : "Pasif",
                 _ => view.GetRowCellDisplayText(e.RowHandle, e.Column)
             };
-            if (!string.IsNullOrEmpty(label)) e.DisplayText = Symbol(tone) + "  " + label;
+            if(string.IsNullOrEmpty(label)) return;
+            var p=Palette;
+            var ink=tone switch { Tone.Success=>p.SuccessInk,Tone.Warning=>p.WarningInk,Tone.Danger=>p.DangerInk,_=>p.InfoInk };
+            var chip=Symbol(tone)+"  "+label;
+            var width=TextRenderer.MeasureText(e.Graphics,chip,Caption).Width+14;
+            if (width>e.Bounds.Width-4 || e.Bounds.Height<28) { e.DisplayText=label;return; }
+            e.Appearance.DrawBackground(e.Cache,e.Bounds);
+            Studio.Chip(e.Graphics,new Rectangle(e.Bounds.X+3,e.Bounds.Y+(e.Bounds.Height-26)/2,width,26),chip,ink,Caption);
+            e.Handled=true;
         };
         view.CustomDrawEmptyForeground += (_, e) =>
         {
@@ -307,7 +322,7 @@ internal static class CrimsonTheme
                 "Active" => e.CellValue is true ? Tone.Success : Tone.Warning,
                 _ => StatusTone(e.CellValue?.ToString())
             };
-            e.Appearance.ForeColor = view.Columns["HasImage"] != null && e.RowHandle == view.FocusedRowHandle ? Color.White : tone switch
+            e.Appearance.ForeColor = tone switch
             {
                 Tone.Success => Palette.SuccessInk, Tone.Warning => Palette.WarningInk, Tone.Danger => Palette.DangerInk, _ => Palette.InfoInk
             };

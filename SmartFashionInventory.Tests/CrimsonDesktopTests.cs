@@ -55,7 +55,8 @@ public sealed partial class StaffWinFormsTests
                 Assert.InRange(imported.Width, 1, 512);
                 var json = File.ReadAllText(Path.Combine(directory, "appearance.json"));
                 using var data = JsonDocument.Parse(json);
-                Assert.Equal(2, data.RootElement.EnumerateObject().Count());
+                Assert.Equal(new[] { "Compact", "Dark", "LargeText", "StoreName", "Toasts" },
+                    data.RootElement.EnumerateObject().Select(entry => entry.Name).Order(StringComparer.Ordinal).ToArray());
 
                 foreach (var dark in new[] { false, true })
                 {
@@ -326,6 +327,7 @@ public sealed partial class StaffWinFormsTests
 
                 NavigateRail(shell, "Ürünler");
                 var catalog = await VisibleWorkspaceAsync<CatalogWorkspace>(shell);
+                await SwitchToProductTableAsync(shell);
                 await EventuallyAsync(() => Elements(catalog).OfType<GridControl>().Any(g => g.Visible && g.DataSource is CatalogProduct[] { Length: > 0 }), "catalog data");
                 var productActions = Button(catalog, "Ürün Ekle").Parent!;
                 Assert.Same(Button(catalog, "Ürün Ekle"), productActions.Controls[0]);
@@ -339,6 +341,8 @@ public sealed partial class StaffWinFormsTests
                 await EventuallyAsync(() => !cards.Visible, "grid toggle");
                 NavigateRail(shell, "Stok Yönetimi");
                 var stock = await VisibleWorkspaceAsync<CatalogWorkspace>(shell);
+                await EventuallyAsync(() => Elements(stock).OfType<GridControl>().Any(g => g.Visible && g.DataSource is StockModel[] { Length: > 0 }), "stock models");
+                Click(stock,"Beden ve konumları aç");
                 await EventuallyAsync(() => Elements(stock).OfType<GridControl>().Any(g => g.Visible && g.DataSource is StockRow[] { Length: > 0 }), "stock data");
                 await CaptureAsync("stock", shell);
                 NavigateRail(shell, "Raporlar");

@@ -1,5 +1,27 @@
 # SmartFashionInventory Pro · Panel, ürünler ve ayarlar
 
+## 21 Aralık 2026 · Satış danışmanı ana sayfası · 4.17.10
+
+Ana sayfa, danışmanın yetkili reyonlarını ve günlük işlerini öne çıkarır. Beş gösterge, son yedi günün satış adedi, kritik ürünlerin beden ve renkleri, son 30 günün en çok satan dört ürünü ve son iki işlem aynı ekrandadır. Kasaya gönderilen talepler satış onaylanana kadar ciroya eklenmez. Stok önerisi yerel kuralla üretilir ve yeni bir Gemini çağrısı yapmaz.
+
+![Açık görünüm, 1366×768](screenshots/home/seller-day.png)
+![Koyu görünüm, 1366×768](screenshots/home/seller-night.png)
+[1920×1080 pencere, dar menü](screenshots/home/dark-home.png) · [Önceki yerleşim](screenshots/premium/after-home.png)
+
+Görüntüler yalıtılmış PostgreSQL test mağazasında gerçek WinForms kontrollerinden alındı. Hesap ve satışlar örnektir. 1920×1080 bir test penceresi boyutudur.
+
+| Seçici doğrulama | Sonuç |
+| --- | --- |
+| Release 4.17.10 | PASS · 0 hata, 1 DX1000 lisans uyarısı |
+| StaffWinFormsTests.PremiumWorkspace | PASS · yedi rol, konum ve maliyet kapsamı, ürün ve stok, sepet, filtreler, görünüm tercihleri ve yeniden açılış |
+| StaffWinFormsTests.SalesHomeNavigation | PASS · Ctrl+K, SKU araması, iki karttan doğru ürün ayrıntıları, kritik stok listesi, kasa kuyruğu, tema ve bağlantı etiketi |
+| Yerel kurulum | PASS · Pro, Sunucu ve Akademik Demo kısayol hedefleri 4.17.10. HTTPS live ve ready healthy, mağaza ready |
+| Yeni kısayoldan gerçek hesapla giriş, bağımsız ikinci cihaz, tüm DPI oranları ve tam regresyon | NOT RUN · Açık oturumlar korundu. Seçici testlerde deneme hesapları kullanıldı. |
+
+İlk koşuda DevExpress alan grafiğinde işaretçi ayarına erişim hatası düzeltildi. İşaretçiler ayrı çizgide gösteriliyor. Küçük penceredeki başlık ve tarih sıkışıklığı giderildi. Son iki test birlikte 2 PASS / 0 FAIL / 0 SKIP (33,74 sn). Mevcut hesaplar ve mağaza şeması değişmedi. Eski sürüme dönüş için istemci ve sunucu birlikte 4.17.9 sürümüne alınabilir.
+
+## Önceki sürüm · 4.17.9
+
 21 Aralık 2026 · İstemci ve API 4.17.9 · Akademik arayüz düzeltmesi
 
 ## Sonuç

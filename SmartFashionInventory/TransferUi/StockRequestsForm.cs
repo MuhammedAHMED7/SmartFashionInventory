@@ -68,6 +68,7 @@ internal sealed partial class StockRequestsForm : CrimsonForm
             if (_pending is { } pending) await SendAsync(pending.Path, pending.Body, pending.Key);
         });
         _retry.Enabled = false;
+        Studio.Pair(layout,grid,1,Studio.Inspector(grid,_rows,"Talep bilgileri","transfer",async()=>await RunAsync(DetailAsync)));
         _rows.DoubleClick += async (_, _) => await RunAsync(DetailAsync);
         Shown += async (_, _) => await RunAsync(LoadAsync);
     }

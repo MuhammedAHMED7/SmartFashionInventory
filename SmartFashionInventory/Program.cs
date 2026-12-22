@@ -9,6 +9,10 @@ namespace SmartFashionInventory;
 
 internal static class Program
 {
+    internal static string WindowTitle(string title) =>
+        System.Reflection.Assembly.GetEntryAssembly() == typeof(Program).Assembly
+            ? $"{title}   ·   {typeof(Program).Assembly.GetName().Version?.ToString(3)}" : title;
+
     [STAThread]
     private static void Main(string[] args)
     {

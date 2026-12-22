@@ -288,7 +288,10 @@ internal sealed class StaffManagementForm : CrimsonForm
         foreach (var (field, caption) in columns)
             view.Columns.AddVisible(field, caption);
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(6) };
-        page.Controls.Add(grid);
+        var host=Studio.Line(100);
+        page.Controls.Add(host);
+        host.Controls.Add(grid,0,0);
+        Studio.Pair(host,grid,0,Studio.Inspector(grid,view,"Seçili kayıt","staff"),29);
         page.Controls.Add(bar);
         _tabs.TabPages.Add(page);
         return new ManagementPage<T>(grid, view, bar, async work => await RunAsync(async () =>

@@ -48,10 +48,18 @@ internal sealed partial class ReportService
             where owner || db.Stocks.Any(b => b.ProductId == p.Id && catalog.Contains(b.LocationId))
             orderby rank.Units descending, p.Id
             select new PopularItem(p.Id, p.Name, p.Sku, rank.Units, p.SalePriceKurus,
-                db.Set<ProductImage>().Any(i => i.ProductId == p.Id))).Take(3).ToArrayAsync(stop);
-        var latest = await sales.OrderByDescending(s => s.At).ThenByDescending(s => s.Id)
-            .Select(s => new { s.At, Units = s.Lines.Sum(l => l.Quantity) }).Take(2).ToArrayAsync(stop);
-        var activity = latest.Select(s => $"{TimeZoneInfo.ConvertTime(s.At, Istanbul):dd.MM HH:mm}  ·  Satış tamamlandı ({s.Units} adet)").ToArray();
+                db.Set<ProductImage>().Any(i => i.ProductId == p.Id))).Take(!owner && selling.Length > 0 ? 4 : 3).ToArrayAsync(stop);
+        var events = sales.Select(s => new { s.At, s.Id, Queued = false, Units = s.Lines.Sum(l => l.Quantity) });
+        if (!owner && selling.Length > 0)
+        {
+            var waiting = db.Set<SaleOrder>().AsNoTracking()
+                .Where(o => o.SellerId == userId && selling.Contains(o.LocationId) && o.Status == CheckoutState.Queued)
+                .Select(o => new { At = o.UpdatedAt, o.Id, Queued = true, Units = o.Lines.Sum(l => l.Quantity) });
+            events = events.Concat(waiting);
+        }
+        var latest = await events.OrderByDescending(s => s.At).ThenByDescending(s => s.Id).Take(2).ToArrayAsync(stop);
+        var activity = latest.Select(s => $"{TimeZoneInfo.ConvertTime(s.At, Istanbul):dd.MM HH:mm}  ·  " +
+            (s.Queued ? "Satış kasaya gönderildi" : $"Satış tamamlandı ({s.Units} adet)")).ToArray();
         return new([new("Bugünkü satış adedi", current?.Units ?? 0),
             new("Bugünkü satış tutarı", current?.Gross ?? 0, true)], week, categories, popular, activity);
     }

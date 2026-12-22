@@ -4,6 +4,7 @@ using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using SmartFashionInventory.Contracts;
 using SmartFashionInventory.IdentityUi;
+using SmartFashionInventory.InventoryUi;
 using SmartFashionInventory.Services;
 using SmartFashionInventory.TransferUi;
 
@@ -18,10 +19,10 @@ internal sealed class SaleCartForm : CrimsonForm
     private readonly SimpleButton _find;
     internal SaveSaleRequest? Result { get; private set; }
 
-    internal SaleCartForm(StaffApiClient client, WorkLocation[] sites, SaleRequestDetail? detail, SizeGuideSelection? recommendation = null)
+    internal SaleCartForm(StaffApiClient client, WorkLocation[] sites, SaleRequestDetail? detail, SizeGuideSelection? recommendation = null, bool showCollection=false)
     {
         Text = detail is null ? "Yeni Satış Talebi" : "Sepeti Düzenle";
-        ClientSize = new Size(1040, 655);
+        ClientSize = new Size(showCollection?Math.Min(1520,(Screen.PrimaryScreen?.WorkingArea.Width??1366)-42):1040, 655);
         MinimumSize = new Size(760, 492);
         StartPosition = FormStartPosition.CenterParent;
         var split = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(CrimsonTheme.Gutter) };
@@ -53,21 +54,39 @@ internal sealed class SaleCartForm : CrimsonForm
         var lookupActions = StaffUi.Actions(layout);
         var cart = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4,
             Padding = new Padding(CrimsonTheme.Gap), Margin = Padding.Empty };
+        cart.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         cart.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         cart.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         cart.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         cart.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         CrimsonTheme.WithCard(cart);
         split.Controls.Add(cart, 1, 0);
-        cart.Controls.Add(DesktopLayout.Section("Sepet"), 0, 0);
+        cart.Controls.Add(Studio.Badge("sale","SATIŞ SEPETİ"), 0, 0);
         var grid = new GridControl { Dock = DockStyle.Fill, AccessibleName = "Sepet" };
         var view = new GridView();
         StockRequestsForm.ConfigureGrid(grid, view, ("Sku", "SKU"), ("Name", "Ürün"), ("Size", "Beden"), ("Color", "Renk"),
             ("Quantity", "Adet"), ("UnitPrice", "Birim Fiyat ₺"), ("Total", "Toplam ₺"));
         view.OptionsView.ColumnAutoWidth = true;
-        view.Columns["Name"].Width = 125;
-        view.Columns["Size"].Width = 43;
-        view.Columns["Quantity"].Width = 56;
+        view.Columns["Sku"].Visible=view.Columns["Size"].Visible=view.Columns["Color"].Visible=false;
+        view.Columns["Name"].Width=218;
+        view.Columns["Quantity"].Width=53;
+        view.Columns["UnitPrice"].Width=92;
+        view.Columns["Total"].Width=98;
+        view.Columns["UnitPrice"].MinWidth=78;
+        view.Columns["Total"].MinWidth=84;
+        view.Columns["Quantity"].MinWidth=51;
+        view.Columns["UnitPrice"].Caption="Birim ₺";
+        view.Columns["Name"].Caption="Ürün ve seçenekler";
+        view.CustomColumnDisplayText+=(_,e)=>{
+            if(e.Column.FieldName=="Name" && e.ListSourceRowIndex>=0 &&
+                view.GetRow(view.GetRowHandle(e.ListSourceRowIndex)) is CartItem line)
+                e.DisplayText=$"{line.Name}\n{line.Sku}  ·  {line.Size}  ·  {line.Color}";
+            if(e.Column.FieldName is "UnitPrice" or "Total" && e.Value is decimal value)e.DisplayText=value.ToString("N2");
+        };
+        var multiline=new DevExpress.XtraEditors.Repository.RepositoryItemMemoEdit {ReadOnly=true};
+        grid.RepositoryItems.Add(multiline);
+        view.Columns["Name"].ColumnEdit=multiline;
+        view.OptionsView.RowAutoHeight=true;
         cart.Controls.Add(grid, 0, 1);
         var estimate = CrimsonTheme.Label("", CrimsonTheme.Metric);
         estimate.AccessibleName = "Tahmini Toplam";
@@ -80,8 +99,8 @@ internal sealed class SaleCartForm : CrimsonForm
         cart.Controls.Add(controls, 0, 3);
         var find = _find = StaffUi.Button("Ürün Ara");
         var add = StaffUi.Button("Sepete Ekle / Güncelle");
-        var update = StaffUi.Button("Seçili Miktarı Güncelle");
-        var remove = StaffUi.Button("Seçili Ürünü Çıkar");
+        var update = StaffUi.Button("Miktarı Güncelle");
+        var remove = StaffUi.Button("Ürünü Çıkar");
         var save = StaffUi.Button("Taslağı Kaydet", primary: true);
         var close = StaffUi.Button("Vazgeç");
         close.DialogResult = DialogResult.Cancel;
@@ -179,6 +198,55 @@ internal sealed class SaleCartForm : CrimsonForm
             RefreshCart();
         }
 
+        if(showCollection)
+        {
+            int revision=0;
+            async void Pick(CatalogProduct row)
+            {
+                if(searchInProgress || !lookupActions.Enabled)return;
+                results=[];
+                StaffUi.Fill(product,[]);
+                search.Text=row.Sku;
+                await SearchAsync();
+                if(IsDisposed)return;
+                int match=Array.FindIndex(results,x=>x.Id==row.Id);
+                if(match>=0) product.SelectedIndex=match;
+                else DesktopLayout.Status(status,"Seçilen ürün bu konumda bulunamadı.",Tone.Warning);
+            }
+            var cards=new ProductCards(client,Pick,Pick){Dock=DockStyle.Fill};
+            split.ColumnCount=3;
+            split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,39));
+            split.SetColumn(cart,2);
+            split.Controls.Add(cards,1,0);
+            void Arrange()
+            {
+                bool wide=split.Width>=CrimsonTheme.Pixels(this,1160);
+                cards.Visible=wide;
+                split.ColumnStyles[0].Width=wide?26:39;
+                split.ColumnStyles[1].Width=wide?35:0;
+                split.ColumnStyles[2].Width=wide?39:61;
+            }
+            async Task LoadModels()
+            {
+                int stamp=++revision;
+                cards.Bind([],null);
+                if(location.SelectedIndex<0)return;
+                int site=sites[location.SelectedIndex].Id;
+                try
+                {
+                    var page=await client.GetAsync<PageResult<CatalogProduct>>(
+                        $"/catalog/variants?active=true&byStyle=true&sort=collection&pageSize=6&locationId={site}");
+                    if(!IsDisposed && stamp==revision)cards.Bind(page.Items,site);
+                }
+                catch(Exception ex) when(ex is StaffApiException or System.Net.Http.HttpRequestException or OperationCanceledException)
+                {
+                    if(!IsDisposed && stamp==revision)cards.Hide();
+                }
+            }
+            split.Resize+=(_,_)=>Arrange();
+            Shown+=async(_,_)=>{Arrange();await LoadModels();};
+            location.SelectedIndexChanged+=async(_,_)=>{Arrange();await LoadModels();};
+        }
         find.Click += async (_, _) => await SearchAsync();
         search.PreviewKeyDown += (_, e) =>
         {
@@ -240,10 +308,15 @@ internal sealed class SaleCartForm : CrimsonForm
                 return;
             }
             product.SelectedIndex = match;
-            amount.Value = 1;
+            if (pick.Quantity < 1 || pick.Quantity > Math.Min(10000, results[match].Available))
+            {
+                DesktopLayout.Status(status, "Seçilen miktar için yeterli stok yok. Miktarı kontrol edin.", Tone.Warning);
+                return;
+            }
+            amount.Value = pick.Quantity;
             AddItem();
             DesktopLayout.Status(status, results[match].PriceKurus != pick.Product.PriceKurus
-                ? "Ürün güncel fiyatla sepete eklendi." : "Önerilen ürün sepete eklendi. Satış henüz oluşturulmadı.", Tone.Success);
+                ? "Ürün güncel fiyatla sepete eklendi." : "Ürün sepete eklendi. Satış henüz oluşturulmadı.", Tone.Success);
         };
     }
 

@@ -152,6 +152,7 @@ public sealed partial class StaffWinFormsTests
                     }
                     NavigateRail(window,"Ürünler");
                     var catalog = await VisibleWorkspaceAsync<CatalogWorkspace>(window);
+                    await SwitchToProductTableAsync(window);
                     await EventuallyAsync(() => Elements(catalog).OfType<GridControl>().Any(g => g.Visible && g.DataSource is CatalogProduct[] {Length:>2}),"grid");
                     var grid = Elements(catalog).OfType<GridControl>().First(g=>g.Visible && g.DataSource is CatalogProduct[]);
                     Field<SimpleButton>(catalog,"Erkek kategorisi").PerformClick();
